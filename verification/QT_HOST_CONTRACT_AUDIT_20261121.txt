@@ -1,0 +1,126 @@
+Qt 上位机与 D 盘 FPGA 工程协议核查
+日期：2026-11-21（Asia/Shanghai）
+
+一、范围和结论
+FPGA：D:/vivado_project/H7_KU5P/project_1.xpr
+Qt：D:/vivado_project/H7_CaptureControl
+FPGA RTL 基线提交：579a4c4。
+本次未修改 FPGA RTL；修改了 Qt 接收流程和测试，并重新生成 AXI-Lite IP 的综合结果及导出文件。
+源代码协议核对、Qt 模拟传输回归、现有 RTL 仿真和寄存器 IP 局部综合已完成。
+这些是分别执行的软件测试和 RTL 仿真，并非 Qt 与 RTL 联合仿真，也不是实板整链路验证。
+
+二、控制寄存器（user BAR，32 位小端）
+FPGA AXI-Lite 地址段为 0x40000000，Qt 对 user 设备使用下列偏移，不再叠加该基地址。
+0x00：写 1 发送 START，进入外部 J8 上升沿触发采集。
+0x04：写 1 发送 STOP。
+0x08：窗口样点数，8..251200，必须为 8 的倍数，复位默认 5000。
+      500 MSPS 下 5000 点对应 10 us，每点 4 字节，因此默认每帧 20000 字节。
+0x0C：触发延迟周期数，完整 uint32 范围，每周期 4 ns，复位默认 0。
+0x10：寄存器状态，包含 busy、ready、armed、配置及采集故障；位定义与 DDR 邮箱 flags 不同。
+采集或收尾期间不允许修改配置。改变窗口长度还要求所有已发布帧均已消费。
+Qt 先准备内存和写盘线程，再写 0x08、0x0C，读回两个实际寄存器确认，最后发送 START。
+这两次配置读回用于确认 posted BAR 写的实际结果，不是数据影子读回或整帧自校验。
+
+三、触发延迟和停止语义
+RTL 在 ADC 域识别触发边沿 E 后，于 E+D+1 周期开始接收样点对，D 为 0x0C 配置值。
+D=0 仍存在固定逻辑延迟；4 ns 是可编程步进，不代表外部引脚到文件的绝对零延迟。
+异步外部边沿、ADC 和解调流水线的实际绝对时延未上板标定。
+STOP 取消尚未开始的触发等待/延迟；已经开始的窗口完成后继续排空。
+Qt 等最终完整帧读完、邮箱空闲、AXI-Lite busy 清零以及写盘线程结束。
+START/STOP 均不清零累计 produced/consumed。
+
+四、状态邮箱和 ACK
+C2H 从 DDR 0x20 读 32 字节；8 个 uint32 均为小端：
+word0 = 0x31504143（CAP1）
+word1 = 2（窗口协议版本）
+word2 = 0x00100000（数据区基地址）
+word3 = frame_bytes = window_samples * 4
+word4 = slot_count = floor(0x7FF00000 / frame_bytes)
+word5 = produced 的低 32 位（累计已完整写好并发布的帧数）
+word6 = consumed 的低 32 位（FPGA 已接受的累计 ACK）
+word7 = flags
+flags：bit0 ready，bit1 窗口采样中，bit2 ADC/延迟/FIFO 尚未空闲；
+bit3 FIFO 溢出，bit4 有效数据间断，bit5 写超时，bit6 环满，bit7 ACK 错误，
+bit8 邮箱读超时，bit9 邮箱写超时，bit10 armed，bit11 触发重叠，
+bit12 配置错误，bit13 配置处理中，bit14..15 保留，bit16..31 命令序号。
+状态快照锁存后用一次 256 位写发布；Qt 校验版本、基地址、帧长、槽数及可用帧数。
+
+H2C 向 DDR 0x00 写 32 字节 ACK：
+{0x314B4341, 1, cursor_low32, 0, 0, 0, 0, 0}。
+只有 C2H 成功完成整次读取后才推进 ACK；短读不确认部分数据。
+FPGA 只接受不超过 produced-consumed 的模 2^32 ACK 前移量。
+同为 0x00 的 user BAR START 和 H2C DDR ACK 属于不同设备节点/地址空间。
+
+五、数据读取与写盘
+数据区大小 0x7FF00000 字节，起始地址 0x00100000，位于 2 GiB DDR 范围内。
+第 k 帧地址 = 0x00100000 + (k % slot_count) * frame_bytes，k 为扩展的 64 位累计帧号。
+默认 5000 点：frame_bytes=20000，slot_count=107321。
+最小 8 点：frame_bytes=32，slot_count=67076096。
+最大 251200 点：frame_bytes=1004800，slot_count=2136。
+每帧按实际窗口长度紧密存放，不填充到旧协议的 1 MiB。
+4/8 MiB 是单次 C2H 请求上限；按完整帧取整，到环形区末尾拆分，有不足一批的完整帧也读取。
+无新帧约等待 1 ms；存在积压则连续读取，未限制为每毫秒一帧。
+主机内存收到整批后可 ACK，写盘线程使用该内存直到保存完成，再归还缓冲。
+bin 文件为连续原始数据，无帧头：每点依次为 16 位幅度、16 位相位；每帧边界由配套元数据给出。
+256 位打包为 4 个 {ph1, mag1, ph0, mag0} 样点对，低位先写入低地址。
+
+六、本次发现并处理的问题
+1. Windows XDMA BAR 写是 posted 写，WriteFile 成功本身不能证明 FPGA 接受配置。
+   已增加 0x08/0x0C 实际值读回；不一致或读取失败均禁止 START。
+2. 新命令序号和 AXI-Lite busy 可早于参数跨域完成，旧故障快照也可继续存在。
+   已改为等待邮箱中的 ADC 活动/新帧及正确帧布局，再确认配置激活。
+   上轮可由 START 清除的环满、触发重叠和配置错误，不再仅凭新命令序号误判为本轮故障。
+   硬故障仍立即处理；长触发延迟时不要求 armed 始终为高。
+3. 新 Qt 进程无法从仅低 32 位邮箱可靠恢复累计帧号高位。
+   已拒绝没有历史游标、但 mailbox 非初始状态的采集，避免取模槽地址错误。
+   使用约束：新开 Qt 程序首次采集前复位 FPGA 采集链；仅 STOP/START 不满足此条件。
+   同一 Qt 进程内继续采集和计数回卷有回归覆盖。
+   协议没有复位代次/计数高位；全零快照本身也无法数学上排除长期运行后的别名。
+   如需跨进程无复位恢复，后续需扩展协议，不能仅靠当前低 32 位推断。
+4. D 盘工程的 AXI-Lite OOC DCP、stub、综合网表仍是 11 月 18 日旧接口，
+   而 Vivado 报告该 run 已完成且 NEEDS_REFRESH=0。旧仿真导出还引用 ipshared/87c3。
+   已备份旧产物，reset/launch 该 IP 的 OOC 综合，并执行 export_ip_user_files。
+   新 stub 包含 window_samples、trigger_delay、capture_status 和 12 位 AXI 地址。
+   新 XSIM vlog.prj 引用 ipshared/8403；活跃源文件、生成副本、导出副本 SHA256 相同：
+   349D84A298E4A5EBAFDA3ACA39E94871C0F74797CC87D1C022779A42132DE71D。
+   新 DCP SHA256：903CD7E0B1AC73556A60F9AB30B1963988DE44565B1E9919B49320A82E98C40A。
+
+七、验证证据
+Qt 修复前新增回归复现 4 项失败；修复后 33 项通过、0 项失败。
+覆盖配置写未实际生效、读回失败、早到命令序号、残留故障、新进程游标、
+窗口最小/默认/最大值、完整 uint32 延迟、环形区拆分、计数回卷、ACK 落后、
+C2H 短读、H2C 失败、STOP 收尾、磁盘队列内存所有权及文件保护。
+测试通过 FakeTransport 模拟 DMA，并实际写临时文件核对字节；没有访问 XDMA 设备。
+日志：D:/vivado_project/H7_CaptureControl/review/fpga_match/before_fix_tests.log
+      D:/vivado_project/H7_CaptureControl/review/fpga_match/after_fix_tests.log
+
+FPGA 执行现有脚本：
+python -X utf8 verification/run_window_checks.py --vivado E:/2026.1/Vivado --output D:/vivado_project/H7_KU5P/_report/qt_host_match_20261121
+脚本退出码 0；以下检查全部通过：
+- tb_window_capture：模式 0..4，实际 AMD XPM CDC/FIFO，正常窗口/有效数据间断/溢出/超时/在途异常。
+- tb_window_config：完整 2 GiB 布局的 6 项配置、最大延迟、累计游标回卷。
+- tb_axi_lite_reg：75 次写、73 次读，AW/W 顺序、WSTRB、非法地址/配置错误响应。
+- tb_fdma_window_boundary：20000 字节帧从 0x00104E20 开始，读写各 6 个 burst，无 4 KiB 越界。
+- tb_continuous_ring：已发布帧、ACK、环满及状态快照一致性兼容回归。
+- verify_axi_lite_reg.py：源文件、XPR、BD/IP 接口设置静态检查。
+- window_capture_model.py：独立窗口和环形区数学模型。
+各仿真日志见上述 output 目录对应 testbench 子目录。
+
+AXI-Lite IP OOC 综合：synth_design 成功，0 Warnings、0 Critical Warnings、0 Errors。
+日志：D:/vivado_project/H7_KU5P/project_1.runs/system_axi_lite_reg_0_0_synth_1/runme.log
+Qt Release x64 构建成功；发布包与当前构建 exe 以及逐项源文件 SHA256 核对一致。
+
+readable-verilog-generator 原生只读 review（capture_window_config.v）：
+compile/profile passed；ast/readability/comment/naming failed；testbench/toolchain not_requested。
+原生严格风格门禁未通过，不能把独立 xsim 仿真通过描述为技能全部门禁通过。
+报告：D:/vivado_project/H7_CaptureControl/review/fpga_match/config_native.json
+本次保持 RTL 行为及风格，不为满足模板而重构已验证模块。
+
+八、交付与未执行范围
+运行包：D:/vivado_project/H7_CaptureControl/packages/H7_CaptureControl_Win64_20261121_215912.zip
+源码包：D:/vivado_project/H7_CaptureControl/packages/H7_CaptureControl_Source_20261121_215912.zip
+旧的 ZIP 归入 packages/archive，当前目录保留本次两个 ZIP。
+未安装驱动、未访问板卡、未验证 PCIe 枚举、未进行真实 DMA/DDR/磁盘吞吐测试。
+未执行全工程重新综合、布局布线、时序收敛或生成新 bitstream。
+本次局部综合和仿真通过不能证明整机已达到目标采集速率。
+若 Vivado GUI 在刷新前已打开该工程，关闭后重开 D 盘 XPR，以重新加载磁盘上的新生成产物。
