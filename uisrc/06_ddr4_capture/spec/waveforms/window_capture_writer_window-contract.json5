@@ -1,0 +1,40 @@
+{
+  "signal": [
+    {
+      "name": "clk_adc",
+      "wave": "p.........."
+    },
+    {
+      "name": "recognized edge",
+      "wave": "010........"
+    },
+    {
+      "name": "D=1 delay",
+      "wave": "0.10......."
+    },
+    {
+      "name": "capture (N=8)",
+      "wave": "0..1...0..."
+    },
+    {
+      "name": "sample pairs",
+      "wave": "x..====x...",
+      "data": [
+        "0,1",
+        "2,3",
+        "4,5",
+        "6,7"
+      ]
+    },
+    {
+      "name": "FIFO beat pending",
+      "wave": "0......10.."
+    }
+  ],
+  "head": {
+    "text": "E=recognized edge; first pair=E+D+1; illustrative contract"
+  },
+  "config": {
+    "hscale": 2
+  }
+}

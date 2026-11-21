@@ -1,0 +1,38 @@
+{
+  "signal": [
+    {
+      "name": "control phase",
+      "wave": "=.=.=.=.=.=.",
+      "data": [
+        "STOPPED",
+        "CONFIG",
+        "ARMED",
+        "DELAY",
+        "WINDOW",
+        "DRAIN"
+      ]
+    },
+    {
+      "name": "START",
+      "wave": "010........."
+    },
+    {
+      "name": "external edge (recognized)",
+      "wave": "0....10....."
+    },
+    {
+      "name": "capture window",
+      "wave": "0.......1.0."
+    },
+    {
+      "name": "DDR committed",
+      "wave": "0..........1"
+    }
+  ],
+  "head": {
+    "text": "Contract phases (compressed), not a measured waveform"
+  },
+  "config": {
+    "hscale": 2
+  }
+}

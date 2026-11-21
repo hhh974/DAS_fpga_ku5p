@@ -1,0 +1,103 @@
+# window_capture_writer 模块规范
+
+> RTL: `window_capture_writer.v`
+
+## 1. 模块目的
+
+J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
+
+## 2. 参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| — | — | 本模块没有可配置参数。 |
+
+## 3. 时钟与复位
+
+- 时钟：`{"name": "clk_adc", "edge": "posedge", "additional_domains": ["host_clk", "ui_clk", "clk_adc"]}`
+- 复位：`{"name": "rstn_adc", "active": "low", "synchronous": true}`
+
+## 4. 接口信号规范
+
+| 信号 | 方向 | 位宽 | 时钟域 | 语义角色 | 描述 |
+| --- | --- | --- | --- | --- | --- |
+| `clk_adc` | input | 1 | clk_adc | clock | 相邻两个幅相样点的处理时钟 |
+| `rstn_adc` | input | 1 | clk_adc | reset | ADC 域低有效同步复位 |
+| `enable` | input | 1 | clk_adc | control_or_data | 武装电平；撤销后完成已开始的窗口 |
+| `sync_fpga` | input | 1 | clk_adc | control_or_data | J8 异步同步脉冲，识别上升沿 |
+| `cfg_samples_adc` | input | [31:0] | clk_adc | control_or_data | 当前运行固定的窗口样点数 |
+| `cfg_delay_adc` | input | [31:0] | clk_adc | control_or_data | 同步沿之后增加的4ns延迟周期数 |
+| `cfg_slot_count_adc` | input | [31:0] | clk_adc | control_or_data | 当前紧密环容量 |
+| `valid` | input | 1 | clk_adc | control_or_data | 本拍相邻两个幅相样点同时有效 |
+| `mag0` | input | [ 15:0] | clk_adc | control_or_data | 第一路幅度 |
+| `ph0` | input | [ 15:0] | clk_adc | control_or_data | 第一路相位 |
+| `mag1` | input | [ 15:0] | clk_adc | control_or_data | 第二路幅度 |
+| `ph1` | input | [ 15:0] | clk_adc | control_or_data | 第二路相位 |
+| `ui_clk` | input | 1 | clk_adc | clock | FIFO 读端及 FDMA 写入时钟 |
+| `ui_rstn` | input | 1 | clk_adc | reset | UI 域低有效同步复位 |
+| `cfg_apply_ui` | input | 1 | ui_clk | control_or_data | 排空后提交写端运行时几何 |
+| `cfg_samples_ui` | input | [31:0] | ui_clk | control_or_data | 窗口样点数，按8点对齐 |
+| `cfg_slot_bytes_ui` | input | [31:0] | ui_clk | control_or_data | 一个窗口的字节数 |
+| `cfg_first_addr_ui` | input | [31:0] | ui_clk | control_or_data | 累计帧游标所对应的下一个写地址 |
+| `cfg_last_addr_ui` | input | [31:0] | ui_clk | control_or_data | 当前环最后一槽的起始地址 |
+| `consumed_blocks_ui` | input | [ 31:0] | ui_clk | control_or_data | 主机已消费块数，允许一次前进多个块 |
+| `fdma_waddr` | output | [ 31:0] | clk_adc | control_or_data | 当前环形槽起始字节地址 |
+| `fdma_wareq` | output | 1 | clk_adc | control_or_data | 持续请求，等待 busy 接单 |
+| `fdma_wsize` | output | [ 15:0] | clk_adc | control_or_data | 本块长度，单位为 256 bit 拍 |
+| `fdma_wbusy` | input | 1 | clk_adc | control_or_data | 写事务在途，拉低表示应答结束 |
+| `fdma_wdata` | output | [255:0] | clk_adc | control_or_data | 当前发送数据拍 |
+| `fdma_wvalid` | output | 1 | clk_adc | control_or_data | 当前拍有效，与 ready 同高才传输 |
+| `fdma_wready` | input | 1 | clk_adc | control_or_data | FDMA 本拍接受数据 |
+| `st_frame_wr_cnt` | output | [ 31:0] | clk_adc | control_or_data | 已写完并允许发布的累计块数 |
+| `st_fifo_overflow` | output | 1 | clk_adc | control_or_data | FIFO 溢出故障，锁存后同步到 UI 域 |
+| `st_sample_gap` | output | 1 | clk_adc | control_or_data | 块内源样点缺拍故障，锁存到复位 |
+| `st_capture_active` | output | 1 | clk_adc | control_or_data | ADC 块采集进行中，同步到 UI 域 |
+| `st_write_timeout` | output | 1 | clk_adc | control_or_data | 底层写事务无进展超时 |
+| `st_ring_full` | output | 1 | clk_adc | control_or_data | 环满锁存，需显式停启并已有空槽才能恢复 |
+| `st_idle` | output | 1 | clk_adc | control_or_data | 整链连续四个 UI 周期确认空闲 |
+| `st_armed` | output | 1 | clk_adc | control_or_data | 当前可以接受新的外部同步沿 |
+| `st_trigger_overrun` | output | 1 | clk_adc | control_or_data | 窗口/延迟阶段出现额外同步沿 |
+| `st_writer_state` | output | [  1:0] | clk_adc | control_or_data | 底层写入状态，保留原有调试编码 |
+
+## 5. 周期行为与延迟
+
+- sync_fpga两级同步并检测上升沿，持续高电平仅产生一次触发。未武装时的边沿忽略。
+- 识别沿E，增加延迟D后，从E+D+1采样N/2个连续周期；每周期两个32位样点。
+- N为8点倍数，8..251200，默认5000。四对样点组成256bit，先到点置低位。
+- 仅进入实际采样时预留一个槽；延迟期间STOP取消，不产生虚假预留。采样期间STOP完整收尾。
+- 窗口/延迟期间额外上升沿锁存overrun，当前窗口仍完成，随后不再接触发；新一轮STOP/START清除。
+- 累计预留减消费达到配置槽数时拒绝下一窗口，不覆盖旧数据；ACK本身不解除环满。
+- 缺拍/溢出/写超时锁存且坏帧不发布；u_fifo及u_writer层次保持。
+
+## 6. WaveDrom 时序图
+
+### 窗口采集控制阶段
+
+配置和DDR阶段按功能压缩，仅说明合同，不是仿真或实测波形。
+
+![窗口采集控制阶段](waveforms/window_capture_writer_window-contract.svg)
+
+- WaveJSON：[window_capture_writer_window-contract.json5](waveforms/window_capture_writer_window-contract.json5)
+
+## 7. 边界、反压与错误
+
+- STOP/配置/触发交界按文档优先级处理；半帧不作为正常帧发布。
+- 环尾、32位累计游标回卷、参数非法和总线反压须有对应验证。
+
+## 8. CDC 与综合约束
+
+- 保留项目复位、数据格式及FDMA握手合同，旧公开接口不因通用命名规则而改名。
+- 跨域多位配置使用稳定载荷握手；异步同步脉冲仅第一同步级设输入false-path。
+- 本合同不宣称实现时序或上板验证已经通过。
+
+## 9. 验证与验收
+
+- tb_window_capture：真实XPM/FIFO，独立采样点黄金值，窗口、延迟、满环和ACK。
+- AXI-Lite协议回归及静态BD/IP-XACT/XPR/XDC核对。
+- 原生技能门禁与本地Vivado检查分开记录，不用静态解析代替仿真。
+
+## 10. 可追溯性
+
+- 规格模块：`window_capture_writer`
+- RTL 路径：`window_capture_writer.v`
+- 交付要求：本文档、WaveJSON 和 SVG 必须与同一版本规格一同发布。

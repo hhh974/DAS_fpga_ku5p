@@ -635,6 +635,75 @@
           </spirit:wireTypeDefs>
         </spirit:wire>
       </spirit:port>
+      <spirit:port>
+        <spirit:name>window_samples</spirit:name>
+        <spirit:wire>
+          <spirit:direction>out</spirit:direction>
+          <spirit:vector><spirit:left>31</spirit:left><spirit:right>0</spirit:right></spirit:vector>
+          <spirit:wireTypeDefs><spirit:wireTypeDef>
+            <spirit:typeName>wire</spirit:typeName>
+            <spirit:viewNameRef>xilinx_verilogsynthesis</spirit:viewNameRef>
+            <spirit:viewNameRef>xilinx_verilogbehavioralsimulation</spirit:viewNameRef>
+          </spirit:wireTypeDef></spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
+      <spirit:port>
+        <spirit:name>trigger_delay</spirit:name>
+        <spirit:wire>
+          <spirit:direction>out</spirit:direction>
+          <spirit:vector><spirit:left>31</spirit:left><spirit:right>0</spirit:right></spirit:vector>
+          <spirit:wireTypeDefs><spirit:wireTypeDef>
+            <spirit:typeName>wire</spirit:typeName>
+            <spirit:viewNameRef>xilinx_verilogsynthesis</spirit:viewNameRef>
+            <spirit:viewNameRef>xilinx_verilogbehavioralsimulation</spirit:viewNameRef>
+          </spirit:wireTypeDef></spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
+      <spirit:port>
+        <spirit:name>capture_busy</spirit:name>
+        <spirit:wire>
+          <spirit:direction>in</spirit:direction>
+          <spirit:wireTypeDefs><spirit:wireTypeDef>
+            <spirit:typeName>wire</spirit:typeName>
+            <spirit:viewNameRef>xilinx_verilogsynthesis</spirit:viewNameRef>
+            <spirit:viewNameRef>xilinx_verilogbehavioralsimulation</spirit:viewNameRef>
+          </spirit:wireTypeDef></spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
+      <spirit:port>
+        <spirit:name>capture_ready</spirit:name>
+        <spirit:wire>
+          <spirit:direction>in</spirit:direction>
+          <spirit:wireTypeDefs><spirit:wireTypeDef>
+            <spirit:typeName>wire</spirit:typeName>
+            <spirit:viewNameRef>xilinx_verilogsynthesis</spirit:viewNameRef>
+            <spirit:viewNameRef>xilinx_verilogbehavioralsimulation</spirit:viewNameRef>
+          </spirit:wireTypeDef></spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
+      <spirit:port>
+        <spirit:name>capture_empty</spirit:name>
+        <spirit:wire>
+          <spirit:direction>in</spirit:direction>
+          <spirit:wireTypeDefs><spirit:wireTypeDef>
+            <spirit:typeName>wire</spirit:typeName>
+            <spirit:viewNameRef>xilinx_verilogsynthesis</spirit:viewNameRef>
+            <spirit:viewNameRef>xilinx_verilogbehavioralsimulation</spirit:viewNameRef>
+          </spirit:wireTypeDef></spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
+      <spirit:port>
+        <spirit:name>capture_status</spirit:name>
+        <spirit:wire>
+          <spirit:direction>in</spirit:direction>
+          <spirit:vector><spirit:left>31</spirit:left><spirit:right>0</spirit:right></spirit:vector>
+          <spirit:wireTypeDefs><spirit:wireTypeDef>
+            <spirit:typeName>wire</spirit:typeName>
+            <spirit:viewNameRef>xilinx_verilogsynthesis</spirit:viewNameRef>
+            <spirit:viewNameRef>xilinx_verilogbehavioralsimulation</spirit:viewNameRef>
+          </spirit:wireTypeDef></spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
     </spirit:ports>
     <spirit:modelParameters>
       <spirit:modelParameter xsi:type="spirit:nameValueTypeType" spirit:dataType="integer">
@@ -801,7 +870,7 @@
         <xilinx:taxonomy>AXI_Peripheral</xilinx:taxonomy>
       </xilinx:taxonomies>
       <xilinx:displayName>axi_lite_reg_v1.0</xilinx:displayName>
-      <xilinx:coreRevision>5</xilinx:coreRevision>
+      <xilinx:coreRevision>6</xilinx:coreRevision>
       <xilinx:coreCreationDateTime>2026-11-17T12:03:25Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>

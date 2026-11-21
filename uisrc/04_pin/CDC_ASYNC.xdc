@@ -13,3 +13,6 @@ set_clock_groups -asynchronous \
     -group [get_clocks -include_generated_clocks jesd_sys_clk] \
     -group [get_clocks -include_generated_clocks sys_clk_100m] \
     -group [get_clocks -include_generated_clocks gth_refclk]
+
+# J8是异步事件，只豁免到第一级同步寄存器；第二级路径继续正常计时。
+set_false_path -from [get_ports sync_fpga] -to [get_pins -hier -regexp {^.*/sync_pipe_adc_reg\[0\]/D$}]

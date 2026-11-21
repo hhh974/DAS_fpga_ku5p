@@ -1,105 +1,226 @@
 `timescale 1ns / 1ps
 
+////////////////////////////////////English///////////////////////////////////////
+// Company:         User project; owner unspecified
+// Engineer:        AI-assisted RTL work
+// Create Date:     2026/11/21
+// Design Name:     axi_lite_reg_slave_lite_v1_0_S00_AXI
+// Module Name:     axi_lite_reg_slave_lite_v1_0_S00_AXI
+// Description:     External-sync window capture control; see module specification.
+// Simulations:     verification/WINDOW_CAPTURE_VALIDATION.md
+// Referrences:     spec/axi_lite_reg_slave_lite_v1_0_S00_AXI_spec.md
+// Dependencies:    Existing project clock, reset and interface contracts
+// Version:         V1.0
+// Revision Date:   2026/11/21
+// History:
+// Time             Version     Revised by        Contents
+// 2026/11/21       V1.0        AI-assisted       Configurable synchronized windows.
+///////////////////////////////////Chinese////////////////////////////////////////
+// 版权归属:        用户工程，权利人未指定
+// 开发人员:        AI 辅助实现
+// 创建日期:        2026年11月21日
+// 设计名称:        axi_lite_reg_slave_lite_v1_0_S00_AXI
+// 模块名称:        axi_lite_reg_slave_lite_v1_0_S00_AXI
+// 模块说明:        窗口采集AXI-Lite命令、参数与状态寄存器。
+// 仿真工程:        verification/WINDOW_CAPTURE_VALIDATION.md
+// 参考资料:        spec/axi_lite_reg_slave_lite_v1_0_S00_AXI_spec.md
+// 依赖文件:        保持本工程既有时钟、复位和接口合同
+// 当前版本:        V1.0
+// 修订日期:        2026年11月21日
+// 修订历史:
+// 时间             版本        修订人            修订内容
+// 2026年11月21日   V1.0        AI 辅助           实现外部同步及可配置窗口
+
+// DAS窗口寄存器：AW/W独立缓存，参数在停止排空后更新，读快照在反压时保持。
+// 规格见 spec/axi_lite_reg_slave_lite_v1_0_S00_AXI_spec.md。
 module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
     parameter integer C_S_AXI_DATA_WIDTH = 32,
     parameter integer C_S_AXI_ADDR_WIDTH = 12
 ) (
-    output reg          capture_start,
-    output reg          capture_stop,
+    output                                       capture_start               , // 有效 START 写事务产生的单拍命令
+    output                                       capture_stop                , // 有效 STOP 写事务产生的单拍命令
+    input                                        S_AXI_ACLK                  , // AXI-Lite 所属时钟
+    input                                        S_AXI_ARESETN               , // AXI-Lite 低有效同步复位
+    input        [C_S_AXI_ADDR_WIDTH-1:0]        S_AXI_AWADDR                , // 写寄存器字节偏移，完整译码避免地址别名
+    input        [2:0]                           S_AXI_AWPROT                , // AXI 保护属性，当前寄存器不区分权限
+    input                                        S_AXI_AWVALID               , // 写地址有效；与 READY 同周期完成握手
+    output                                       S_AXI_AWREADY               , // 写地址可接收；反压期间发送方保持载荷
+    input        [C_S_AXI_DATA_WIDTH-1:0]        S_AXI_WDATA                 , // 写入寄存器或命令的32位数据
+    input        [C_S_AXI_DATA_WIDTH/8-1:0]      S_AXI_WSTRB                 , // 写数据字节使能，零掩码不改变可写寄存器
+    input                                        S_AXI_WVALID                , // 写数据有效；与 READY 同周期完成握手
+    output                                       S_AXI_WREADY                , // 写数据可接收；反压期间发送方保持载荷
+    output       [1:0]                           S_AXI_BRESP                 , // 写响应：合法操作 OKAY，否则 SLVERR
+    output                                       S_AXI_BVALID                , // 写响应有效；与 READY 同周期完成握手
+    input                                        S_AXI_BREADY                , // 写响应可接收；反压期间发送方保持载荷
+    input        [C_S_AXI_ADDR_WIDTH-1:0]        S_AXI_ARADDR                , // 读寄存器字节偏移，完整译码避免地址别名
+    input        [2:0]                           S_AXI_ARPROT                , // AXI 保护属性，当前寄存器不区分权限
+    input                                        S_AXI_ARVALID               , // 读地址有效；与 READY 同周期完成握手
+    output                                       S_AXI_ARREADY               , // 读地址可接收；反压期间发送方保持载荷
+    output       [C_S_AXI_DATA_WIDTH-1:0]        S_AXI_RDATA                 , // 寄存器读取快照，反压期间保持
+    output       [1:0]                           S_AXI_RRESP                 , // 读响应：合法映射 OKAY，否则 SLVERR
+    output                                       S_AXI_RVALID                , // 读数据有效；与 READY 同周期完成握手
+    input                                        S_AXI_RREADY                , // 读数据可接收；反压期间发送方保持载荷
 
-    input  wire                            S_AXI_ACLK,
-    input  wire                            S_AXI_ARESETN,
-    input  wire [C_S_AXI_ADDR_WIDTH-1:0]  S_AXI_AWADDR,
-    input  wire [2:0]                      S_AXI_AWPROT,
-    input  wire                            S_AXI_AWVALID,
-    output wire                            S_AXI_AWREADY,
-    input  wire [C_S_AXI_DATA_WIDTH-1:0]  S_AXI_WDATA,
-    input  wire [C_S_AXI_DATA_WIDTH/8-1:0] S_AXI_WSTRB,
-    input  wire                            S_AXI_WVALID,
-    output wire                            S_AXI_WREADY,
-    output reg [1:0]                       S_AXI_BRESP,
-    output reg                             S_AXI_BVALID,
-    input  wire                            S_AXI_BREADY,
-    input  wire [C_S_AXI_ADDR_WIDTH-1:0]  S_AXI_ARADDR,
-    input  wire [2:0]                      S_AXI_ARPROT,
-    input  wire                            S_AXI_ARVALID,
-    output wire                            S_AXI_ARREADY,
-    output reg  [C_S_AXI_DATA_WIDTH-1:0]  S_AXI_RDATA,
-    output reg [1:0]                       S_AXI_RRESP,
-    output reg                             S_AXI_RVALID,
-    input  wire                            S_AXI_RREADY
+    // 以下信号均属于S_AXI_ACLK域；busy覆盖配置、等待触发、采集及排空。
+    output       [31:0]                          window_samples              , // 当前窗口样点数，复位5000点
+    output       [31:0]                          trigger_delay               , // 当前触发延迟，单位4ns，复位0
+    input                                        capture_busy                , // 配置、武装、采样或排空未结束
+    input                                        capture_ready               , // DDR 邮箱已就绪
+    input                                        capture_empty               , // 已发布帧全部消费且采集链空闲
+    input        [31:0]                          capture_status // 主机时钟域状态快照，供0x10读取
 );
-    // Only exact byte addresses 0x00 (START) and 0x04 (STOP) are mapped.
-    // Writes with bit0 and WSTRB[0] set emit one clock pulse. Reads return zero.
-    // All remaining addresses, including misaligned addresses, return SLVERR.
-    localparam [C_S_AXI_ADDR_WIDTH-1:0] START_ADDR = 0;
-    localparam [C_S_AXI_ADDR_WIDTH-1:0] STOP_ADDR  = 4;
+    //-------------配置参数区域-------------//
+    localparam [C_S_AXI_ADDR_WIDTH-1:0] START_ADDR  = 'h00;
+    localparam [C_S_AXI_ADDR_WIDTH-1:0] STOP_ADDR   = 'h04;
+    localparam [C_S_AXI_ADDR_WIDTH-1:0] WINDOW_ADDR = 'h08;
+    localparam [C_S_AXI_ADDR_WIDTH-1:0] DELAY_ADDR  = 'h0c;
+    localparam [C_S_AXI_ADDR_WIDTH-1:0] STATUS_ADDR = 'h10;
 
-    // AW 和 W 可以任意顺序到达。收齐后提交一次，等待本笔写响应被接收。
-    reg                             write_address_pending;
-    reg                             write_data_pending;
-    reg [C_S_AXI_ADDR_WIDTH-1:0]    write_address;
-    reg [C_S_AXI_DATA_WIDTH-1:0]    write_data;
-    reg [C_S_AXI_DATA_WIDTH/8-1:0]  write_strobe;
+    //--------------写通道缓存--------------//
+    reg                               write_address_pending; // AW 已握手、等待配对 W 或提交
+    reg                               write_data_pending; // W 已握手、等待配对 AW 或提交
+    reg [C_S_AXI_ADDR_WIDTH-1:0]       write_address; // 独立缓存的完整写偏移，包含对齐检查位
+    reg [31:0]                        write_data; // 独立缓存的32位写数据
+    reg [3:0]                         write_strobe; // 与写数据同时缓存的字节使能
+    wire [31:0]                       write_mask; // WSTRB 展开为32位合并掩码
+    wire [31:0]                       merged_samples; // 按字节使能合并后的待验证点数
+    wire [31:0]                       merged_delay; // 按字节使能合并后的延迟
+    wire                              samples_valid; // 点数范围和8点对齐同时满足
 
-    assign S_AXI_AWREADY = S_AXI_ARESETN && !S_AXI_BVALID && !write_address_pending;
-    assign S_AXI_WREADY  = S_AXI_ARESETN && !S_AXI_BVALID && !write_data_pending;
+    //---------------输出寄存器--------------//
+    reg        capture_start_o; // START 脉冲输出寄存器
+    reg        capture_stop_o; // STOP 脉冲输出寄存器
+    reg [31:0] window_samples_o; // 通过合法性校验后才更新的窗口点数
+    reg [31:0] trigger_delay_o; // 仅非忙时可更新的延迟
+    reg [1:0]  write_response_o; // 锁定的 OKAY 或 SLVERR 写响应
+    reg        write_valid_o; // 写响应保持至 BREADY 接收
+    reg [31:0] read_data_o; // AR 握手时锁定的读取快照
+    reg [1:0]  read_response_o; // 与读取快照同时锁定的响应
+    reg        read_valid_o; // 读响应保持至 RREADY 接收
 
+    //-------------其他信号连线-------------//
+    assign write_mask     = {{8{write_strobe[3]}}, {8{write_strobe[2]}},
+                             {8{write_strobe[1]}}, {8{write_strobe[0]}}};
+    assign merged_samples = (window_samples_o & ~write_mask) | (write_data & write_mask);
+    assign merged_delay   = (trigger_delay_o & ~write_mask) | (write_data & write_mask);
+    assign samples_valid  = (merged_samples >= 8) && (merged_samples <= 251200) &&
+                            (merged_samples[2:0] == 0);
+
+    //-------------输出信号连线-------------//
+    assign capture_start  = capture_start_o;
+    assign capture_stop   = capture_stop_o;
+    assign window_samples = window_samples_o;
+    assign trigger_delay  = trigger_delay_o;
+    assign S_AXI_AWREADY  = S_AXI_ARESETN && !write_valid_o && !write_address_pending;
+    assign S_AXI_WREADY   = S_AXI_ARESETN && !write_valid_o && !write_data_pending;
+    assign S_AXI_BRESP    = write_response_o;
+    assign S_AXI_BVALID   = write_valid_o;
+    assign S_AXI_ARREADY  = S_AXI_ARESETN && !read_valid_o;
+    assign S_AXI_RDATA    = read_data_o;
+    assign S_AXI_RRESP    = read_response_o;
+    assign S_AXI_RVALID   = read_valid_o;
+
+    //-------------写事务处理区域-------------//
+    // 收齐地址和数据后仅提交一次；B响应尚未接收时不接受下一笔写事务。
     always @(posedge S_AXI_ACLK) begin
         if (!S_AXI_ARESETN) begin
             write_address_pending <= 1'b0;
             write_data_pending    <= 1'b0;
-            S_AXI_BVALID           <= 1'b0;
-            S_AXI_BRESP            <= 2'b00;
-            capture_start          <= 1'b0;
-            capture_stop           <= 1'b0;
+            write_address         <= 0;
+            write_data            <= 0;
+            write_strobe          <= 0;
+            write_valid_o         <= 1'b0;
+            write_response_o      <= 2'b00;
+            capture_start_o       <= 1'b0;
+            capture_stop_o        <= 1'b0;
+            window_samples_o      <= 32'd5000;
+            trigger_delay_o       <= 32'd0;
         end else begin
-            capture_start <= 1'b0;
-            capture_stop  <= 1'b0;
-
+            capture_start_o <= 1'b0;
+            capture_stop_o  <= 1'b0;
             if (S_AXI_AWREADY && S_AXI_AWVALID) begin
-                write_address <= S_AXI_AWADDR;
+                write_address         <= S_AXI_AWADDR;
                 write_address_pending <= 1'b1;
             end
             if (S_AXI_WREADY && S_AXI_WVALID) begin
-                write_data   <= S_AXI_WDATA;
-                write_strobe <= S_AXI_WSTRB;
+                write_data         <= S_AXI_WDATA;
+                write_strobe       <= S_AXI_WSTRB;
                 write_data_pending <= 1'b1;
             end
-
             if (write_address_pending && write_data_pending) begin
-                S_AXI_BRESP <= 2'b00;
+                write_response_o <= 2'b00;
                 case (write_address)
-                    START_ADDR: capture_start <= write_strobe[0] && write_data[0];
-                    STOP_ADDR:  capture_stop  <= write_strobe[0] && write_data[0];
-                    default:    S_AXI_BRESP <= 2'b10;
+                    // 命令位与低字节写使能同时有效才产生单周期脉冲。
+                    START_ADDR: begin
+                        if (write_strobe[0] && write_data[0]) begin
+                            if (capture_busy || !capture_ready) begin
+                                write_response_o <= 2'b10;
+                            end else begin
+                                capture_start_o <= 1'b1;
+                            end
+                        end
+                    end
+                    STOP_ADDR: begin
+                        capture_stop_o <= write_strobe[0] && write_data[0];
+                    end
+                    // 全零WSTRB是无操作；拒绝的更新保留原寄存器值。
+                    WINDOW_ADDR: begin
+                        if (|write_strobe) begin
+                            if (capture_busy || !samples_valid ||
+                                ((merged_samples != window_samples_o) && !capture_empty)) begin
+                                write_response_o <= 2'b10;
+                            end else begin
+                                window_samples_o <= merged_samples;
+                            end
+                        end
+                    end
+                    DELAY_ADDR: begin
+                        if (|write_strobe) begin
+                            if (capture_busy) begin
+                                write_response_o <= 2'b10;
+                            end else begin
+                                trigger_delay_o <= merged_delay;
+                            end
+                        end
+                    end
+                    default: write_response_o <= 2'b10;
                 endcase
                 write_address_pending <= 1'b0;
                 write_data_pending    <= 1'b0;
-                S_AXI_BVALID           <= 1'b1;
-            end else if (S_AXI_BVALID && S_AXI_BREADY) begin
-                S_AXI_BVALID <= 1'b0;
+                write_valid_o         <= 1'b1;
+            end else if (write_valid_o && S_AXI_BREADY) begin
+                write_valid_o <= 1'b0;
             end
         end
     end
 
-    // 在 AR 握手时锁存读值，RREADY 到来之前保持数据和响应有效。
-    assign S_AXI_ARREADY = S_AXI_ARESETN && !S_AXI_RVALID;
-
+    //-------------读事务处理区域-------------//
+    // AR握手时锁定当前参数/状态，RREADY反压期间保持同一快照。
     always @(posedge S_AXI_ACLK) begin
         if (!S_AXI_ARESETN) begin
-            S_AXI_RDATA  <= 0;
-            S_AXI_RVALID <= 1'b0;
-            S_AXI_RRESP  <= 2'b00;
+            read_data_o     <= 32'd0;
+            read_valid_o    <= 1'b0;
+            read_response_o <= 2'b00;
         end else if (S_AXI_ARREADY && S_AXI_ARVALID) begin
-            S_AXI_RDATA <= 0;
+            read_data_o     <= 32'd0;
+            read_response_o <= 2'b00;
             case (S_AXI_ARADDR)
-                START_ADDR, STOP_ADDR: S_AXI_RRESP <= 2'b00;
-                default:               S_AXI_RRESP <= 2'b10;
+                START_ADDR, STOP_ADDR: read_data_o <= 32'd0;
+                WINDOW_ADDR:          read_data_o <= window_samples_o;
+                DELAY_ADDR:           read_data_o <= trigger_delay_o;
+                STATUS_ADDR:          read_data_o <= capture_status;
+                default:              read_response_o <= 2'b10;
             endcase
-            S_AXI_RVALID <= 1'b1;
-        end else if (S_AXI_RVALID && S_AXI_RREADY) begin
-            S_AXI_RVALID <= 1'b0;
+            read_valid_o <= 1'b1;
+        end else if (read_valid_o && S_AXI_RREADY) begin
+            read_valid_o <= 1'b0;
         end
     end
+    // synthesis translate_off
+    initial begin
+        if (C_S_AXI_DATA_WIDTH != 32 || C_S_AXI_ADDR_WIDTH < 5) begin
+            $fatal(1, "Window registers require 32-bit data and at least 5 address bits");
+        end
+    end
+    // synthesis translate_on
 endmodule

@@ -44,3 +44,6 @@ set_property -dict { PACKAGE_PIN W14   IOSTANDARD  LVCMOS18 }  [get_ports  AD969
 set_property -dict { PACKAGE_PIN AF13  IOSTANDARD  LVCMOS18 }  [get_ports  AD9694_SPI_SDIO];
 set_property -dict { PACKAGE_PIN W15   IOSTANDARD  LVCMOS18 }  [get_ports  AD9694_SPI_CS];
 set_property -dict { PACKAGE_PIN AF15  IOSTANDARD  LVCMOS18 }  [get_ports  AD9694_SPI_PDWN];
+# 子卡J8 -> FMC C22/LA18_P_CC -> AC13，Bank84沿用现有LVCMOS18。
+# 上板前核对J17实际1.8V及发生器SYNC在49.9ohm终端下的电平，不接5V。
+set_property -dict {PACKAGE_PIN AC13 IOSTANDARD LVCMOS18} [get_ports sync_fpga]

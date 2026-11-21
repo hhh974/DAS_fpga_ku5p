@@ -2,7 +2,7 @@
 //Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-//Date        : Thu Nov 19 05:08:15 2026
+//Date        : Sat Nov 21 21:20:43 2026
 //Host        : happy running 64-bit major release  (build 9200)
 //Command     : generate_target system_wrapper.bd
 //Design      : system_wrapper
@@ -25,7 +25,11 @@ module system_wrapper
     S_FDMA_0_o_fdma_rvalid,
     S_FDMA_0_o_fdma_wbusy,
     S_FDMA_0_o_fdma_wready,
+    capture_busy_0,
+    capture_empty_0,
+    capture_ready_0,
     capture_start_0,
+    capture_status_0,
     capture_stop_0,
     ddr4_rtl_0_act_n,
     ddr4_rtl_0_adr,
@@ -55,10 +59,12 @@ module system_wrapper
     reset_rtl_0,
     sysclk,
     sysrst_n,
+    trigger_delay_0,
     ui_clk,
     user_lnk_up_0,
     usr_irq_ack_0,
-    usr_irq_req_0);
+    usr_irq_req_0,
+    window_samples_0);
   input [31:0]S_FDMA_0_i_fdma_raddr;
   input S_FDMA_0_i_fdma_rareq;
   input S_FDMA_0_i_fdma_rready;
@@ -73,7 +79,11 @@ module system_wrapper
   output S_FDMA_0_o_fdma_rvalid;
   output S_FDMA_0_o_fdma_wbusy;
   output S_FDMA_0_o_fdma_wready;
+  input capture_busy_0;
+  input capture_empty_0;
+  input capture_ready_0;
   output capture_start_0;
+  input [31:0]capture_status_0;
   output capture_stop_0;
   output ddr4_rtl_0_act_n;
   output [16:0]ddr4_rtl_0_adr;
@@ -103,10 +113,12 @@ module system_wrapper
   input reset_rtl_0;
   input sysclk;
   input sysrst_n;
+  output [31:0]trigger_delay_0;
   output ui_clk;
   output user_lnk_up_0;
   output [0:0]usr_irq_ack_0;
   input [0:0]usr_irq_req_0;
+  output [31:0]window_samples_0;
 
   wire [31:0]S_FDMA_0_i_fdma_raddr;
   wire S_FDMA_0_i_fdma_rareq;
@@ -122,7 +134,11 @@ module system_wrapper
   wire S_FDMA_0_o_fdma_rvalid;
   wire S_FDMA_0_o_fdma_wbusy;
   wire S_FDMA_0_o_fdma_wready;
+  wire capture_busy_0;
+  wire capture_empty_0;
+  wire capture_ready_0;
   wire capture_start_0;
+  wire [31:0]capture_status_0;
   wire capture_stop_0;
   wire ddr4_rtl_0_act_n;
   wire [16:0]ddr4_rtl_0_adr;
@@ -152,10 +168,12 @@ module system_wrapper
   wire reset_rtl_0;
   wire sysclk;
   wire sysrst_n;
+  wire [31:0]trigger_delay_0;
   wire ui_clk;
   wire user_lnk_up_0;
   wire [0:0]usr_irq_ack_0;
   wire [0:0]usr_irq_req_0;
+  wire [31:0]window_samples_0;
 
   system system_i
        (.S_FDMA_0_i_fdma_raddr(S_FDMA_0_i_fdma_raddr),
@@ -172,7 +190,11 @@ module system_wrapper
         .S_FDMA_0_o_fdma_rvalid(S_FDMA_0_o_fdma_rvalid),
         .S_FDMA_0_o_fdma_wbusy(S_FDMA_0_o_fdma_wbusy),
         .S_FDMA_0_o_fdma_wready(S_FDMA_0_o_fdma_wready),
+        .capture_busy_0(capture_busy_0),
+        .capture_empty_0(capture_empty_0),
+        .capture_ready_0(capture_ready_0),
         .capture_start_0(capture_start_0),
+        .capture_status_0(capture_status_0),
         .capture_stop_0(capture_stop_0),
         .ddr4_rtl_0_act_n(ddr4_rtl_0_act_n),
         .ddr4_rtl_0_adr(ddr4_rtl_0_adr),
@@ -202,8 +224,10 @@ module system_wrapper
         .reset_rtl_0(reset_rtl_0),
         .sysclk(sysclk),
         .sysrst_n(sysrst_n),
+        .trigger_delay_0(trigger_delay_0),
         .ui_clk(ui_clk),
         .user_lnk_up_0(user_lnk_up_0),
         .usr_irq_ack_0(usr_irq_ack_0),
-        .usr_irq_req_0(usr_irq_req_0));
+        .usr_irq_req_0(usr_irq_req_0),
+        .window_samples_0(window_samples_0));
 endmodule

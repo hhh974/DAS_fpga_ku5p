@@ -39,7 +39,8 @@ module fdma_frame_wr #(
     parameter   integer   FRAME_BEATS    = 6400             , // 复位后的每块 256 bit 拍数
     parameter   integer   STALL_CYCLES   = 333250           , // 在途连续无进展周期上限
     parameter   integer   RUNTIME_CONFIG = 0                , // 非零时允许空闲提交块长度
-    parameter   integer   SLOT_BYTES     = FRAME_BEATS * 32  // 相邻数据槽的固定字节跨度
+    parameter   integer   SLOT_BYTES     = FRAME_BEATS * 32 , // 相邻数据槽的固定字节跨度
+    parameter   integer   RUNTIME_GEOMETRY = 0               // 非零时配置紧密槽地址和跨度
 ) (
     // UI 域控制及可选长度配置。
     input                     clk              , // FDMA UI 域时钟
@@ -65,7 +66,12 @@ module fdma_frame_wr #(
     input                     fdma_wbusy       , // 在途标志，拉低表示写应答收齐
     output      [255:0]       fdma_wdata       , // 当前真实数据或故障补零数据
     output                    fdma_wvalid      , // 当前发送拍有效
-    input                     fdma_wready       // FDMA 本拍接受数据
+    input                     fdma_wready      , // FDMA 本拍接受数据
+
+    // 运行时几何由上层在全部旧数据消费后计算，默认关闭以兼容固定块路径。
+    input       [31:0]        cfg_slot_bytes  , // 新槽跨度，等于有效帧字节数
+    input       [31:0]        cfg_last_addr   , // 新环最后一槽起始地址
+    input       [31:0]        cfg_start_addr    // 按累计帧序号计算的下一槽地址
 );
 
     //-------------配置参数区域-------------//
@@ -92,6 +98,8 @@ module fdma_frame_wr #(
 
     //--------------寄存器信号--------------//
     // 长度仅在安全配置提交时改变，补零选择一旦开启就持续到本块结束。
+    reg       [31:0]                     active_slot_bytes   ; // 当前槽跨度，完整配置期间保持
+    reg       [31:0]                     active_last_addr    ; // 当前环最后一槽地址
     reg       [15:0]                     active_frame_beats  ; // 当前有效的块长度
     reg                                  zero_fill_active    ; // 故障且 FIFO 耗尽后的补零模式
 
@@ -120,7 +128,9 @@ module fdma_frame_wr #(
     assign last_beat_index  = active_frame_beats - 16'd1; // 长度非零时的末拍比较值
     assign cfg_commit       = RUNTIME_CONFIG && cfg_apply && // 仅安全空闲时接受非零且不超出槽容量的新长度
                               (state == ST_WAIT_FRAME) && fifo_empty && !fdma_wbusy &&
-                              (cfg_frame_beats != 0) && (cfg_frame_beats <= SLOT_BYTES / 32);
+                              (cfg_frame_beats != 0) &&
+                              (RUNTIME_GEOMETRY ? (cfg_slot_bytes == {11'd0, cfg_frame_beats, 5'd0}) :
+                                                  (cfg_frame_beats <= SLOT_BYTES / 32));
     assign frame_invalid    = source_fault || write_timeout_o;           // 源故障或写超时均禁止发布
     assign can_start_frame  = !frame_invalid && !fifo_empty && !fdma_wbusy; // 新请求的准入条件
     assign request_accepted = fdma_wareq && fdma_wbusy;                  // busy 确认已接单
@@ -138,7 +148,10 @@ module fdma_frame_wr #(
     assign fdma_wsize       = active_frame_beats;       // 每个事务期间长度固定
     assign fdma_wvalid      = (state == ST_WRITE_DATA) && (zero_fill_active || !fifo_empty); // 数据阶段有真实 FIFO 数据或已进入补零模式才有效
     assign fdma_wdata       = zero_fill_active ? 256'd0 : fifo_dout; // 补零不读取真实 FIFO 数据
-    assign fifo_rd_en       = data_accepted && !zero_fill_active;   // 只弹出真正被接受的队首数据
+    // 故障可能发生在第一笔请求发出前；此时丢弃残留，避免 STOP 永远等不到 FIFO 空。
+    // 已发出的事务仍由数据握手逐拍排空，不能在反压期间提前弹出。
+    assign fifo_rd_en       = (data_accepted && !zero_fill_active) ||
+                             ((state == ST_WAIT_FRAME) && frame_invalid && !fifo_empty && !fdma_wbusy);
 
     //--------------状态机区域--------------//
     // 第一段：状态同步更新；保留原复位方式和初始状态。
@@ -201,6 +214,8 @@ module fdma_frame_wr #(
     // 第三段：配置、拍索引、补零选择与完成发布均使用更新前的状态。
     always @(posedge clk) begin
         if (!rstn) begin
+            active_slot_bytes  <= SLOT_BYTES;
+            active_last_addr   <= LAST_FRAME_ADDR;
             active_frame_beats <= FRAME_BEATS; // 复位恢复默认长度
             fdma_waddr_o       <= FRAME_BASE;  // 从首个环形槽开始
             beat_index         <= 16'd0;       // 第一拍索引为零
@@ -214,6 +229,11 @@ module fdma_frame_wr #(
                     zero_fill_active <= 1'b0;
                     if (cfg_commit) begin
                         active_frame_beats <= cfg_frame_beats;
+                        if (RUNTIME_GEOMETRY != 0) begin
+                            active_slot_bytes <= cfg_slot_bytes;
+                            active_last_addr  <= cfg_last_addr;
+                            fdma_waddr_o      <= cfg_start_addr;
+                        end
                     end
                 end
 
@@ -235,10 +255,10 @@ module fdma_frame_wr #(
                 ST_WAIT_RESPONSE: begin
                     if (frame_write_done && !frame_invalid && !zero_fill_active) begin
                         frame_wr_cnt_o     <= frame_wr_cnt_o + 1'b1;
-                        if (fdma_waddr_o == LAST_FRAME_ADDR) begin
+                        if (fdma_waddr_o == active_last_addr) begin
                             fdma_waddr_o <= FRAME_BASE;                  // 末槽完成后回卷
                         end else begin
-                            fdma_waddr_o <= fdma_waddr_o + SLOT_BYTES; // 其他槽按固定跨度推进
+                            fdma_waddr_o <= fdma_waddr_o + active_slot_bytes; // 其他槽按固定跨度推进
                         end
                     end
                 end

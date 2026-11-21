@@ -11,7 +11,7 @@ ports = {
     p.findtext("spirit:name", namespaces=ns)
     for p in tree.findall(".//spirit:model/spirit:ports/spirit:port", ns)
 }
-assert {"capture_start", "capture_stop"} <= ports
+assert {"capture_start", "capture_stop", "window_samples", "trigger_delay", "capture_busy", "capture_ready", "capture_empty", "capture_status"} <= ports
 assert not {"current_frame", "user_reg0", "user_reg1", "user_reg2", "user_reg3", "user_reg4"} & ports
 params = {
     p.findtext("spirit:name", namespaces=ns): p.findtext("spirit:value", namespaces=ns)
@@ -27,15 +27,29 @@ assert xdma["pl_link_cap_max_link_speed"]["value"] == "8.0_GT/s"
 assert design["components"]["ddr4_0"]["parameters"]["C0.DDR4_MemoryPart"]["value"] == "MT40A512M16HA-083E"
 assert not {"current_frame_0", "user_reg0_0", "user_reg1_0", "user_reg2_0", "user_reg3_0", "user_reg4_0"} & design["ports"].keys()
 project = ET.parse(root / "project_1.xpr")
+assert project.find(".//FileSet[@Name='sources_1']/Config/Option[@Name='TopModule']").attrib['Val'] == 'top'
+assert "_report/window_sync_20261121/candidate" not in (root / "project_1.xpr").read_text(encoding="utf-8")
 files = {p.attrib["Path"] for p in project.findall(".//FileSet[@Name='sources_1']/File")}
-for name in ("continuous_capture_writer.v", "capture_ring_manager.v", "fdma_write_arbiter.v", "capture_run_control.v"):
+for name in ("window_capture_writer.v", "capture_ring_manager.v", "fdma_write_arbiter.v", "capture_window_config.v"):
     assert f"$PPRDIR/uisrc/06_ddr4_capture/{name}" in files
 assert "$PPRDIR/uisrc/06_ddr4_capture/capture_control.v" not in files
 assert "$PPRDIR/uisrc/06_ddr4_capture/polar_capture_writer.v" not in files
 top = (root / "uisrc/01_rtl/top.v").read_text(encoding="utf-8")
 for name in ("pcie_rxp", "pcie_rxn", "pcie_txp", "pcie_txn"):
     assert re.search(rf"\[7:0\]\s+{name}\b", top)
-assert 0x00100000 + 2047 * 1048576 == 0x80000000
-print("PASS: START/STOP-only IP, 12-bit register decode, and updated IP-XACT")
+for samples in (8, 5000, 251200):
+    stride = samples * 4
+    count = (0x80000000 - 0x00100000) // stride
+    assert 0x00100000 + count * stride <= 0x80000000
+    assert 0x80000000 - (0x00100000 + count * stride) < stride
+for name in ("window_samples", "trigger_delay", "capture_busy", "capture_ready", "capture_empty", "capture_status"):
+    assert name + "_0" in design["ports"]
+    assert "axi_lite_reg_0/" + name in design["nets"]["axi_lite_reg_0_" + name]["ports"]
+assert "sync_fpga" in top
+assert "window_capture_writer" in top and "capture_window_config" in top
+xdc = (root / "uisrc/04_pin/AD9694_PIN.xdc").read_text(encoding="utf-8")
+assert "PACKAGE_PIN AC13 IOSTANDARD LVCMOS18" in xdc
+assert "[get_ports sync_fpga]" in xdc
+print("PASS: window START/STOP/configuration IP, 12-bit register decode, and updated IP-XACT")
 print("PASS: Gen3 x8 / 256-bit AXI / correct MIG model and BD ports")
-print("PASS: continuous source files registered, 2047 MiB data area stays within DDR")
+print("PASS: window sources, AC13 input, dynamic dense geometry stays within DDR")

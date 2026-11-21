@@ -150,7 +150,7 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="$PPRDIR/uisrc/06_ddr4_capture/capture_run_control.v">
+      <File Path="$PPRDIR/uisrc/06_ddr4_capture/capture_window_config.v">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="simulation"/>
@@ -170,7 +170,7 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="$PPRDIR/uisrc/06_ddr4_capture/continuous_capture_writer.v">
+      <File Path="$PPRDIR/uisrc/06_ddr4_capture/window_capture_writer.v">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="simulation"/>

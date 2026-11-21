@@ -4,7 +4,7 @@
     "xci_name": "system_axi_lite_reg_0_0",
     "cell_name": "axi_lite_reg_0",
     "component_reference": "xilinx.com:user:axi_lite_reg:1.0",
-    "ip_revision": "5",
+    "ip_revision": "6",
     "gen_directory": "../../../../../../project_1.gen/sources_1/bd/system/ip/system_axi_lite_reg_0_0",
     "parameters": {
       "component_parameters": {
@@ -33,7 +33,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "5" } ],
+        "IPREVISION": [ { "value": "6" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../../../project_1.gen/sources_1/bd/system/ip/system_axi_lite_reg_0_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
@@ -66,7 +66,13 @@
         "s00_axi_rvalid": [ { "direction": "out" } ],
         "s00_axi_rready": [ { "direction": "in" } ],
         "s00_axi_aclk": [ { "direction": "in" } ],
-        "s00_axi_aresetn": [ { "direction": "in" } ]
+        "s00_axi_aresetn": [ { "direction": "in" } ],
+        "window_samples": [ { "direction": "out", "size_left": "31", "size_right": "0" } ],
+        "trigger_delay": [ { "direction": "out", "size_left": "31", "size_right": "0" } ],
+        "capture_busy": [ { "direction": "in" } ],
+        "capture_ready": [ { "direction": "in" } ],
+        "capture_empty": [ { "direction": "in" } ],
+        "capture_status": [ { "direction": "in", "size_left": "31", "size_right": "0" } ]
       },
       "interfaces": {
         "S00_AXI": {
@@ -179,5 +185,5 @@
       }
     }
   },
-  "checksum": "9fd80f39"
+  "checksum": "f099580c"
 }

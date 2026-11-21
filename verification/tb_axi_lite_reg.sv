@@ -28,6 +28,9 @@ module tb_axi_lite_reg;
     wire S_AXI_RVALID;
     reg S_AXI_RREADY = 0;
     wire capture_start, capture_stop;
+    wire [31:0] window_samples, trigger_delay;
+    reg capture_busy=0, capture_ready=1, capture_empty=1;
+    reg [31:0] capture_status=0;
 
     axi_lite_reg_slave_lite_v1_0_S00_AXI #(
         .C_S_AXI_DATA_WIDTH(32), .C_S_AXI_ADDR_WIDTH(12)
@@ -245,24 +248,26 @@ module tb_axi_lite_reg;
         write_reg(12'h04,32'h0,4'hf,0);
         expect_commands(2,2);
 
-        // Enumerate all 64 byte addresses, rejecting both old registers and
+        // Enumerate all 64 byte addresses, rejecting unmapped registers and
         // misaligned aliases. Even zero-strobe writes to holes return SLVERR.
         for (address=0; address<64; address=address+1) begin
-            if (address==0 || address==4) begin
+            if (address==8) begin
+                read_reg(address,5000);
+            end else if (address==0 || address==4 || address==12 || address==16) begin
                 read_reg(address,0);
             end else begin
                 write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
                 read_reg(address,0,2'b10);
             end
         end
-        write_reg(12'h08,32'h0,4'h0,0,2'b10);
+        write_reg(12'h18,32'h0,4'h0,0,2'b10);
         check_unmapped_stalled(12'h040);
         check_unmapped_stalled(12'h100);
         check_unmapped_stalled(12'hffc);
         expect_commands(2,2);
 
         // Hold SLVERR B response while another valid command waits for a slot.
-        fork send_aw(12'h0c,0); send_w(32'h1,4'h1,0); join
+        fork send_aw(12'h1c,0); send_w(32'h1,4'h1,0); join
         wait_b(2'b10);
         fork
             send_aw(12'h00,0);
@@ -299,7 +304,7 @@ module tb_axi_lite_reg;
         expect_commands(4,3);
 
         // Hold an unmapped read's SLVERR while a valid next AR waits.
-        send_ar(12'h08); expect_r(0,2'b10);
+        send_ar(12'h18); expect_r(0,2'b10);
         fork
             send_ar(12'h00);
             begin

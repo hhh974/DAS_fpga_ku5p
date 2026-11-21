@@ -37,7 +37,8 @@ module capture_ring_manager #(
     parameter   integer   BLOCK_BYTES    = 1048576 , // 一个数据块的字节数
     parameter   integer   BLOCK_COUNT    = 2047    , // 环形数据槽数量
     parameter   integer   POLL_CYCLES    = 30000   , // 两次 ACK 读取之间的空闲计数周期
-    parameter   integer   TIMEOUT_CYCLES = 300000   // 读写各自连续无进展的周期上限
+    parameter   integer   TIMEOUT_CYCLES = 300000 , // 读写各自连续无进展的周期上限
+    parameter   integer   WINDOW_MODE    = 0        // 窗口模式使用动态几何和协议号2
 ) (
     // UI 域时钟、同步复位与采集状态。
     input                     clk               , // FDMA UI 域时钟
@@ -70,7 +71,12 @@ module capture_ring_manager #(
     output                    fdma_rready       , // 当前状态允许接收 ACK 数据
     input                     fdma_rbusy        , // FDMA 读事务进行中
     input       [255:0]       fdma_rdata        , // 当前读出的 ACK 数据
-    input                     fdma_rvalid        // 当前读数据有效
+    input                     fdma_rvalid       , // 当前读数据有效
+
+    // 窗口模式额外状态；固定块模式不会读取这些端口。
+    input       [31:0]        window_slot_bytes , // 当前窗口字节数
+    input       [31:0]        window_slot_count , // 当前环可容纳的完整窗口数
+    input       [4:0]         window_flags        // flags[14:10]：armed/overrun/config_error/config_busy/保留
 );
 
     //-------------配置参数区域-------------//
@@ -137,11 +143,13 @@ module capture_ring_manager #(
     //-------------其他信号连线-------------//
     // 状态包从低到高依次为：魔数、版本、数据基址、块字节数、槽数、生产游标、消费游标、标志。
     assign initializing_ack    = flag_ack_initializing; // 保留调试所用的原别名
-    assign flags               = {command_sequence, 6'd0, write_timeout_o, read_timeout_o, ack_error_o, // 命令序号与邮箱、采集状态按原有位域组合
+    assign flags               = {command_sequence, 1'b0, (WINDOW_MODE ? window_flags : 5'd0), write_timeout_o, read_timeout_o, ack_error_o, // 命令序号与邮箱、采集状态按原有位域组合
                                capture_faults, !capture_idle, capture_active, ready};
     assign current_status      = { // 完整状态载荷，准备发布时由快照寄存器锁定
-        flags, consumed_blocks_o, produced_blocks, BLOCK_COUNT[31:0],
-        BLOCK_BYTES[31:0], 32'h00100000, 32'd1, STATUS_MAGIC
+        flags, consumed_blocks_o, produced_blocks,
+        (WINDOW_MODE ? window_slot_count : BLOCK_COUNT[31:0]),
+        (WINDOW_MODE ? window_slot_bytes : BLOCK_BYTES[31:0]),
+        32'h00100000, (WINDOW_MODE ? 32'd2 : 32'd1), STATUS_MAGIC
     };
 
     // 进展会清除相应看门狗，单纯等待 busy/ready/data 不算进展。

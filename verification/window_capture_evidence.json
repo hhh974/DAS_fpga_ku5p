@@ -1,0 +1,168 @@
+{
+  "date": "2026-11-21",
+  "baseline": "811f92e",
+  "scope": "local functional verification; no bitstream or hardware; vendor boundaries in top elaboration",
+  "vivado": "2026.1",
+  "default_samples": 5000,
+  "delay_unit_ns": 4,
+  "tests": [
+    {
+      "log": "final_window_check/tb_window_capture/simulate_mode_0.log",
+      "sha256": "85b9efcfce51d658616d4c021783a597b09b9d956953d1dc9e5eb43c696eab7d",
+      "pass_lines": [
+        "PASS: AXIL, real CDC/FIFO, delay 0/1/13/max, 8/5000/251200 samples, STOP, overrun, dense ring, ACK and wrap; frames=7 beats=126851"
+      ]
+    },
+    {
+      "log": "final_window_check/tb_window_capture/simulate_mode_1.log",
+      "sha256": "452b228e51781c465b6ae8ae94f40e39931a56bb4af19dd5189fd5e325a52a51",
+      "pass_lines": [
+        "PASS: source valid gap aborts and drains without publishing a malformed trace"
+      ]
+    },
+    {
+      "log": "final_window_check/tb_window_capture/simulate_mode_2.log",
+      "sha256": "f9634296bcda46a2161b5b390eefdc4466da1f6e3795dd9e06832eb6456d4207",
+      "pass_lines": [
+        "PASS: real FIFO overflow halts capture, drains the FDMA request and suppresses publication"
+      ]
+    },
+    {
+      "log": "final_window_check/tb_window_capture/simulate_mode_3.log",
+      "sha256": "88d5decdd4e34a2e2bf3f67fb20d4596bdf9cf9f150b9a670258a345f804d5ff",
+      "pass_lines": [
+        "PASS: FDMA timeout retains the request, drains after recovery and does not publish the trace"
+      ]
+    },
+    {
+      "log": "final_window_check/tb_window_capture/simulate_mode_4.log",
+      "sha256": "2dac06ccc84fd0d350c6b21718f956be37d6f9cb0f0b6219cd78a1efa65e4a28",
+      "pass_lines": [
+        "PASS: in-flight source gap completes the promised FDMA length without publishing the trace"
+      ]
+    },
+    {
+      "log": "final_regressions/tb_window_config/simulate.log",
+      "sha256": "fae1bd27adf16fe83484bbba62cca971921448935588758b659fd18d3389c9b4",
+      "pass_lines": [
+        "PASS: 6 full-2GiB geometry configurations, maximum delay and cumulative 32-bit cursor wrap"
+      ]
+    },
+    {
+      "log": "final_regressions/tb_axi_lite_reg/simulate.log",
+      "sha256": "652291692ad8d18b49cca3943335f847d9e141dbdc474b0674718d998d6adf61",
+      "pass_lines": [
+        "PASS: START/STOP-only AXI, 12-bit decode, low 64 bytes + 040/100/FFC stalled errors, writes=75 reads=73 starts=4 stops=3"
+      ]
+    },
+    {
+      "log": "final_regressions/tb_fdma_window_boundary/simulate.log",
+      "sha256": "a0d804168b62740c75b2f9acaaf6d495063fabd3c512f28d24187d2b127dc7f3",
+      "pass_lines": [
+        " RESULT : PASS"
+      ]
+    },
+    {
+      "log": "final_regressions/tb_continuous_ring/simulate.log",
+      "sha256": "20828ba6c76e0178a2d62a3d367f7c5262a095542e54e587380ab72716f9c70c",
+      "pass_lines": [
+        "PASS: actual manager initialized ACK/status; host C2H verified two blocks then H2C ACK jumped0->2 through real AMD handshake",
+        "PASS: wrapped only acknowledged slots; stalled host fills3 slots, last block commits, ACK alone cannot restart",
+        "PASS: explicit STOP->START after credits return recovers full ring; produced6 consumed5 flags0x00060001; counters/slots preserved",
+        "PASS: coherent metadata and simultaneous read/write cycles=47",
+        "PASS: integrated continuous writer + ring manager + write arbiter + run control + real AMD XPM CDC"
+      ]
+    }
+  ],
+  "cdc": "zero Critical; one CDC-6 for documented independent status flags",
+  "pre_route_internal_wns_ns": {
+    "capture_window_config": 1.044,
+    "window_capture_writer": 1.407
+  },
+  "native_strict_gate_passed": false,
+  "native_gate_matrix": {
+    "axi_lite_reg": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "failed",
+      "naming": "failed",
+      "profile": "failed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    },
+    "axi_lite_reg_slave_lite_v1_0_S00_AXI": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "failed",
+      "naming": "failed",
+      "profile": "passed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    },
+    "capture_ring_manager": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "passed",
+      "naming": "failed",
+      "profile": "passed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    },
+    "capture_window_config": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "failed",
+      "naming": "failed",
+      "profile": "passed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    },
+    "fdma_frame_wr": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "failed",
+      "naming": "failed",
+      "profile": "passed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    },
+    "top": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "failed",
+      "naming": "failed",
+      "profile": "failed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    },
+    "window_capture_writer": {
+      "compile": "passed",
+      "ast": "failed",
+      "readability": "failed",
+      "comment": "failed",
+      "naming": "failed",
+      "profile": "passed",
+      "testbench": "not_requested",
+      "toolchain": "not_requested"
+    }
+  },
+  "source_sha256": {
+    "uisrc/01_rtl/top.v": "4be2f253992bf940b6a5bdc909e343b4b112a6d8c83b51e36215403d04507c60",
+    "uisrc/06_ddr4_capture/capture_window_config.v": "ab746d049511b17ec811220fb7e8998e2f7230a26c9210f3ff82c3ed68a3f4fb",
+    "uisrc/06_ddr4_capture/window_capture_writer.v": "a107004084f332fcf8e0fb7ff14ab5da69a6dafd947c84726516b2298ca41223",
+    "uisrc/06_ddr4_capture/fdma_frame_wr.v": "a2ae5eb6671e7096cf1d59fd01b28b4e0693c6d8c1a7915061cb5d937825f313",
+    "uisrc/06_ddr4_capture/capture_ring_manager.v": "cd5e6b8a1ff164e7873b40f0b70a9c24fa35d0183f9f3fdd03af897f0f013366",
+    "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg.v": "1b3079cd6b908ef00e913210065e86cd8686f56fa8c0f01bb3057a8cdb7cb3ae",
+    "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v": "349d84a298e4a5ebafda3aca39e94871c0f74797cc87d1c022779a42132de71d",
+    "verification/tb_window_capture.v": "db44c06aa6b0999cabeacd5026574fbe4d1e68ccdad6b6dc531988cbf2769380",
+    "verification/tb_window_config.v": "0d42fa44f36a6025c6da0627edfcfccd16bdefd710e04688c11ef4f6bb56f091",
+    "verification/tb_fdma_window_boundary.v": "daca046cc2b98609268a8b5a53ca18fe9e4608da7323301e97a06ae322b2aed4",
+    "verification/run_window_checks.py": "5779ab5034936a05c045d85e350af9a6f38f95884495884cbd34fe8d1c6a3807"
+  }
+}

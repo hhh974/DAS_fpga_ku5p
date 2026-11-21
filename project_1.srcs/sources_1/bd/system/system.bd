@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xD83FA8200EA60F90",
+      "boundary_crc": "0x770BA7D3B383E114",
       "device": "xcku5p-ffvb676-2-i",
       "gen_directory": "../../../../project_1.gen/sources_1/bd/system",
       "name": "system",
@@ -503,6 +503,30 @@
             "value": "ACTIVE_LOW"
           }
         }
+      },
+      "window_samples_0": {
+        "direction": "O",
+        "left": "31",
+        "right": "0"
+      },
+      "trigger_delay_0": {
+        "direction": "O",
+        "left": "31",
+        "right": "0"
+      },
+      "capture_busy_0": {
+        "direction": "I"
+      },
+      "capture_ready_0": {
+        "direction": "I"
+      },
+      "capture_empty_0": {
+        "direction": "I"
+      },
+      "capture_status_0": {
+        "direction": "I",
+        "left": "31",
+        "right": "0"
       }
     },
     "components": {
@@ -811,7 +835,7 @@
       },
       "axi_lite_reg_0": {
         "vlnv": "xilinx.com:user:axi_lite_reg:1.0",
-        "ip_revision": "5",
+        "ip_revision": "6",
         "xci_name": "system_axi_lite_reg_0_0",
         "xci_path": "ip\\system_axi_lite_reg_0_0\\system_axi_lite_reg_0_0.xci",
         "inst_hier_path": "axi_lite_reg_0",
@@ -913,16 +937,52 @@
       }
     },
     "nets": {
+      "axi_lite_reg_0_capture_busy": {
+        "ports": [
+          "capture_busy_0",
+          "axi_lite_reg_0/capture_busy"
+        ]
+      },
+      "axi_lite_reg_0_capture_empty": {
+        "ports": [
+          "capture_empty_0",
+          "axi_lite_reg_0/capture_empty"
+        ]
+      },
+      "axi_lite_reg_0_capture_ready": {
+        "ports": [
+          "capture_ready_0",
+          "axi_lite_reg_0/capture_ready"
+        ]
+      },
       "axi_lite_reg_0_capture_start": {
         "ports": [
           "axi_lite_reg_0/capture_start",
           "capture_start_0"
         ]
       },
+      "axi_lite_reg_0_capture_status": {
+        "ports": [
+          "capture_status_0",
+          "axi_lite_reg_0/capture_status"
+        ]
+      },
       "axi_lite_reg_0_capture_stop": {
         "ports": [
           "axi_lite_reg_0/capture_stop",
           "capture_stop_0"
+        ]
+      },
+      "axi_lite_reg_0_trigger_delay": {
+        "ports": [
+          "axi_lite_reg_0/trigger_delay",
+          "trigger_delay_0"
+        ]
+      },
+      "axi_lite_reg_0_window_samples": {
+        "ports": [
+          "axi_lite_reg_0/window_samples",
+          "window_samples_0"
         ]
       },
       "ddr4_0_c0_ddr4_ui_clk": {
