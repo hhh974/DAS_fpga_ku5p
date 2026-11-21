@@ -1,0 +1,28 @@
+{
+  "signal": [
+    {
+      "name": "clk",
+      "wave": "p......."
+    },
+    {
+      "name": "transaction phase",
+      "wave": "========",
+      "data": [
+        "WAIT_FRAME",
+        "WAIT_ACCEPT",
+        "WAIT_ACCEPT",
+        "WRITE_DATA",
+        "WRITE_DATA (N beats)",
+        "WAIT_RESPONSE",
+        "WAIT_RESPONSE",
+        "WAIT_FRAME / publish"
+      ]
+    }
+  ],
+  "head": {
+    "text": "Design illustration only - NOT simulation output"
+  },
+  "config": {
+    "hscale": 2
+  }
+}

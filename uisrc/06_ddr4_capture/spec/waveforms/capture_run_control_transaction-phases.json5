@@ -1,0 +1,26 @@
+{
+  "signal": [
+    {
+      "name": "host_clk",
+      "wave": "p....."
+    },
+    {
+      "name": "transaction phase",
+      "wave": "======",
+      "data": [
+        "RUNNING",
+        "STOP / DRAINING",
+        "WAIT",
+        "WAIT",
+        "IDLE confirmed",
+        "RUNNING"
+      ]
+    }
+  ],
+  "head": {
+    "text": "Design illustration only - NOT simulation output"
+  },
+  "config": {
+    "hscale": 2
+  }
+}

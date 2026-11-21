@@ -1,0 +1,28 @@
+{
+  "signal": [
+    {
+      "name": "clk_adc",
+      "wave": "p......."
+    },
+    {
+      "name": "transaction phase",
+      "wave": "========",
+      "data": [
+        "pair 0",
+        "pair 1",
+        "pair 2",
+        "pair 3 / pack",
+        "pair 0 / next block",
+        "pair 1",
+        "pair 2",
+        "pair 3 / pack"
+      ]
+    }
+  ],
+  "head": {
+    "text": "Design illustration only - NOT simulation output"
+  },
+  "config": {
+    "hscale": 2
+  }
+}

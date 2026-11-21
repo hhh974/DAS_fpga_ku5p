@@ -1,0 +1,13 @@
+# 仓库中文本统一使用 LF；不转换文本编码或修改 RTL 内容。
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文档与图片不进行换行转换或文本合并。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.zip binary

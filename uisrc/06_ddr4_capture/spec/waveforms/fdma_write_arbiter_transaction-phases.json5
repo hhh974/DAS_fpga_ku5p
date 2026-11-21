@@ -1,0 +1,28 @@
+{
+  "signal": [
+    {
+      "name": "clk",
+      "wave": "p......."
+    },
+    {
+      "name": "transaction phase",
+      "wave": "========",
+      "data": [
+        "NONE",
+        "META",
+        "META / busy",
+        "META / response",
+        "NONE",
+        "DATA",
+        "DATA / busy",
+        "DATA / response"
+      ]
+    }
+  ],
+  "head": {
+    "text": "Design illustration only - NOT simulation output"
+  },
+  "config": {
+    "hscale": 2
+  }
+}

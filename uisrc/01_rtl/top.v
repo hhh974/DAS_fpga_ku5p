@@ -1,0 +1,658 @@
+/*******************************MILIANKE*******************************
+*Company : MiLianKe Electronic Technology Co., Ltd.
+*WebSite:https://www.milianke.com
+*TechWeb:https://www.uisrc.com
+*tmall-shop:https://milianke.tmall.com
+*jd-shop:https://milianke.jd.com
+*taobao-shop1: https://milianke.taobao.com
+*Create Date: 2026/7/1
+*Module Name:top
+*File Name:top.v
+*Description:FMC_DAQ500M_YXW9694_ADC
+*The reference demo provided by Milianke is only used for learning.
+*We cannot ensure that the demo itself is free of bugs, so users
+*should be responsible for the technical problems and consequences
+*caused by the use of their own products.
+*Copyright: Copyright (c) MiLianKe
+*All rights reserved.
+*Revision: 1.0
+*Signal description
+*1) I_ input
+*2) O_ output
+*3) IO_ input output
+*4) S_system internal signal
+*5) n_ activ low
+*6) dg_ debug signal
+*7) r_ delay or register
+*8) s_ state mechine
+*********************************************************************/
+
+/********************
+--模块功能介绍
+--1.版本号：FMC_DAQ500M_V1.0
+--2.FMC_DAQ500M采集卡
+*********************************************************************/
+
+module top
+(
+    input                               sys_clk_p                  ,  //来自板卡时钟，（差分100mhz）
+    input                               sys_clk_n                  ,
+
+    input                               jesd_clk_p                 ,  //glbclk 用于core_clk,来自lmk 250mhz
+    input                               jesd_clk_n                 ,
+    input                               jesd_sysref_p              ,  //子类1同步 脉冲模式 来自lmk 7.8125mhz
+    input                               jesd_sysref_n              ,
+    input                               GTH_REFCLK_P               ,  //refclk 用于物理层的GT 来自lmk 250mhz
+    input                               GTH_REFCLK_N               ,
+    input                [   3: 0]      GTH_RXP                    ,  //4lane  serdes速率10ghz
+    input                [   3: 0]      GTH_RXN                    ,
+
+    output                              LMK04828_SPI_CS            , // lmk配置
+    output                              LMK04828_SPI_RESET         ,
+    output                              LMK04828_SPI_CLK           ,
+    output                              LMK04828_SPI_SDIO          ,
+    output                              LMK04828_SYNC              ,
+    input                               LMK04828_LD1               , //lmk pll 锁定指示
+    input                               LMK04828_LD2               , //lmk pll 锁定指示
+
+    output                              AD9694_SYNC1_P             , //yxw9694两个链路的sync
+//    output                              AD9694_SYNC1_N             ,
+    output                              AD9694_SYNC2_P             ,
+//    output                              AD9694_SYNC2_N             ,
+                       
+    output                              AD9694_SPI_SCLK            , //yxw9694配置
+    output                              AD9694_SPI_CS              ,
+    output                              AD9694_SPI_SDIO            ,
+    output                              AD9694_SPI_PDWN            ,
+
+    // PCIe Gen3 x8，lane 下标与板卡连接器编号一致。
+    input  wire [7:0]                   pcie_rxp                   ,
+    input  wire [7:0]                   pcie_rxn                   ,
+    output wire [7:0]                   pcie_txp                   ,
+    output wire [7:0]                   pcie_txn                   ,
+    input  wire                         pcie_refclk_p              ,
+    input  wire                         pcie_refclk_n              ,
+    input  wire                         pcie_perst_n               ,
+
+    //---------------- DDR4 (MIG) 物理接口 ----------------
+    output wire [16:0]                  ddr4_rtl_0_adr             ,
+    output wire [1:0]                   ddr4_rtl_0_ba              ,
+    output wire [0:0]                   ddr4_rtl_0_bg              ,
+    output wire [0:0]                   ddr4_rtl_0_ck_c            ,
+    output wire [0:0]                   ddr4_rtl_0_ck_t            ,
+    output wire [0:0]                   ddr4_rtl_0_cke             ,
+    output wire [0:0]                   ddr4_rtl_0_cs_n            ,
+    inout  wire [3:0]                   ddr4_rtl_0_dm_n            ,
+    inout  wire [31:0]                  ddr4_rtl_0_dq              ,
+    inout  wire [3:0]                   ddr4_rtl_0_dqs_c           ,
+    inout  wire [3:0]                   ddr4_rtl_0_dqs_t           ,
+    output wire [0:0]                   ddr4_rtl_0_odt             ,
+    output wire                         ddr4_rtl_0_reset_n         ,
+    output wire                         ddr4_rtl_0_act_n
+);
+
+/*******************************************时钟管理**************************************************/
+    wire                                clk_100m                    ;
+    wire                                clk_100m_ibuf               ;
+    wire                                clk_100m_buf                ;
+    wire                                pll_locked                  ;
+
+    // 100 MHz 差分时钟只保留【一个】IBUFDS：
+    //   一路经 BUFG 直接给 MIG（MIG 不允许级联 MMCM，必须是不经 MMCM 的时钟）
+    //   一路给 clk_wiz 的 Global_buffer 输入，产生 ADC 逻辑用的 clk_100m
+    IBUFDS #(
+        .DIFF_TERM      ("FALSE"),
+        .IOSTANDARD     ("DIFF_SSTL135")
+    ) u_sysclk_ibufds (
+        .I                              (sys_clk_p                  ),
+        .IB                             (sys_clk_n                  ),
+        .O                              (clk_100m_ibuf              )
+    );
+
+    BUFG u_sysclk_bufg (
+        .I                              (clk_100m_ibuf              ),
+        .O                              (clk_100m_buf               )
+    );
+
+	clk_wiz_0 clk_0(
+		.clk_100m                           (clk_100m                  ),// output clk_100m
+		.locked                             (pll_locked                ),// output locked
+
+		.clk_in1                            (clk_100m_buf              ) // input clk_in1 (Global_buffer)
+	);
+
+/****************************************************************************************************/
+
+	//先配置LMK04828时钟芯片，然后配置YXW9694芯片，接着配置、复位jesd204b链路，最后控制LMK04828芯片发送sysref脉冲完成子类1同步。
+
+/*******************************************LMK04828配置**********************************************/
+    wire                                LMK04828_SPI_config_OK     ;
+    wire                                LMK04828_puls_mode         ;
+	
+	assign LMK04828_SYNC = 'b0;  //本方案使用LMK的寄存器写入控制触发脉冲，该引脚未使用，置0。
+
+	ui_lmk04828_config  ui_lmk04828_config (
+		.I_sys_clk                          (clk_100m                  ),
+		.I_rst_n                            (pll_locked                ),
+		.O_spi_clk                          (LMK04828_SPI_CLK          ),
+		.O_spi_mosi                         (LMK04828_SPI_SDIO         ),
+		.O_spi_cs                           (LMK04828_SPI_CS           ),
+		.I_pulse                            (LMK04828_puls_mode        ),
+		.O_lmk04828_rst                     (LMK04828_SPI_RESET        ),
+		.O_config_ok                        (LMK04828_SPI_config_OK    ) 
+	);
+	
+/****************************************************************************************************/
+
+/*******************************************YXW9694配置**********************************************/
+    wire                                O_spi_clk                  ;
+    wire                                O_spi_cs                   ;
+    wire                                O_spi_mosi                 ;
+    wire                                O_config_ok                ;
+    wire                                AD9694_SPI_config_OK       ;
+
+	assign AD9694_SPI_PDWN = 'b0;  //掉电输入/待机（高电平有效）
+
+	ui_ad9694_config ui_ad9694_config(
+		.I_sys_clk                          (clk_100m                  ),// (input)
+		.I_rst_n                            (LMK04828_SPI_config_OK    ),// (input)
+		.O_spi_clk                          (AD9694_SPI_SCLK           ),// (output)
+		.O_spi_cs                           (AD9694_SPI_CS             ),// (output)
+		.O_spi_mosi                         (AD9694_SPI_SDIO           ),// (output)
+		.O_config_ok                        (AD9694_SPI_config_OK      ),// (output)
+		.O_AD9694_rst                       (                          ) // (output)
+	);
+/****************************************************************************************************/
+
+
+/*****************************************JESD204B AXI配置*******************************************/
+    wire                                jesd_rx_reset               ;
+    wire                                jesd_config_start           ;
+
+	//将配置jesd204b的相关读写转换为AXI总线模式，送入jesd204b ip
+	//AXI读写相关信号
+    wire               [  11: 0]        s_axi_awaddr                ;
+    wire                                s_axi_awvalid               ;
+    wire                                s_axi_awready               ;
+    wire               [  31: 0]        s_axi_wdata                 ;
+    wire               [   3: 0]        s_axi_wstrb                 ;
+    wire                                s_axi_wvalid                ;
+    wire                                s_axi_wready                ;
+    wire               [   1: 0]        s_axi_bresp                 ;
+    wire                                s_axi_bvalid                ;
+    wire                                s_axi_bready                ;
+    wire               [  11: 0]        s_axi_araddr                ;
+    wire                                s_axi_arvalid               ;
+    wire                                s_axi_arready               ;
+    wire               [  31: 0]        s_axi_rdata                 ;
+    wire               [   1: 0]        s_axi_rresp                 ;
+    wire                                s_axi_rvalid                ;
+    wire                                s_axi_rready                ;
+
+    wire               [  31: 0]        config_wr_data              ;
+    wire               [  11: 0]        config_wr_addr              ;
+    wire                                config_wr_start             ;
+    wire                                config_wr_finish            ;
+    wire                                config_rd_start             ;
+    wire               [  11: 0]        config_rd_addr              ;
+    wire                                config_rd_finish            ;
+    wire               [  31: 0]        config_rd_data              ;
+
+	config_write config_write_inst(
+		.reset                              (!pll_locked               ),
+		.clk                                (clk_100m                  ),
+		.config_start                       (jesd_config_start         ),
+		.config_wr_data                     (config_wr_data            ),
+		.config_wr_addr                     (config_wr_addr            ),
+		.config_wr_start                    (config_wr_start           ),
+		.config_wr_finish                   (config_wr_finish          ) 
+	);
+
+    axi_read_write axi_read_write_inst(
+		.reset                              (!pll_locked               ),
+		.clk                                (clk_100m                  ),
+		.config_wr_data                     (config_wr_data            ),
+		.config_wr_addr                     (config_wr_addr            ),
+		.config_wr_start                    (config_wr_start           ),
+		.config_wr_finish                   (config_wr_finish          ),
+		.config_data_out                    (config_rd_data            ),
+		.config_rd_addr                     (config_rd_addr            ),
+		.config_rd_start                    (config_rd_start           ),
+		.config_rd_finish                   (config_rd_finish          ),
+		// axi bus signals    
+		.s_axi_aresetn                      (s_axi_aresetn             ),
+		.s_axi_awaddr                       (s_axi_awaddr              ),
+		.s_axi_awvalid                      (s_axi_awvalid             ),
+		.s_axi_awready                      (s_axi_awready             ),
+		.s_axi_wdata                        (s_axi_wdata               ),
+		.s_axi_wstrb                        (s_axi_wstrb               ),
+		.s_axi_wvalid                       (s_axi_wvalid              ),
+		.s_axi_wready                       (s_axi_wready              ),
+		.s_axi_bresp                        (s_axi_bresp               ),
+		.s_axi_bvalid                       (s_axi_bvalid              ),
+		.s_axi_bready                       (s_axi_bready              ),
+		.s_axi_araddr                       (s_axi_araddr              ),
+		.s_axi_arvalid                      (s_axi_arvalid             ),
+		.s_axi_arready                      (s_axi_arready             ),
+		.s_axi_rdata                        (s_axi_rdata               ),
+		.s_axi_rresp                        (s_axi_rresp               ),
+		.s_axi_rvalid                       (s_axi_rvalid              ),
+		.s_axi_rready                       (s_axi_rready              ) 
+    );
+
+/****************************************************************************************************/
+
+/*****************************************生成相关配置信号********************************************/
+	// 上电时序：等 AD9694 配置完成 -> 复位 JESD -> 启动 JESD 配置 -> 发 sysref 脉冲
+	// 具体节拍见 jesd_bringup_seq.v 文件头注释
+	wire               [   7: 0]        bringup_state               ;
+
+	jesd_bringup_seq jesd_bringup_seq_inst(
+		.I_sys_clk                          (clk_100m                  ),
+		.I_cfg_ok                           (AD9694_SPI_config_OK      ),
+		.O_jesd_rx_reset                    (jesd_rx_reset             ),
+		.O_jesd_config_start                (jesd_config_start         ),
+		.O_lmk_pulse                        (LMK04828_puls_mode        ),
+		.O_state                            (bringup_state             )
+	);
+/****************************************************************************************************/
+
+/********************************jesd204b clock management********************************************/
+    wire                                glblclk                     ;
+    wire                                refclk                      ;
+    wire                                sysref                      ;
+	ui_jesd204b_clock_management  ui_jesd204b_clock_management_inst (
+		.jesd_clk_p                         (jesd_clk_p                ),
+		.jesd_clk_n                         (jesd_clk_n                ),
+		.GTH_REFCLK_P                       (GTH_REFCLK_P              ),
+		.GTH_REFCLK_N                       (GTH_REFCLK_N              ),
+		.jesd_sysref_p                      (jesd_sysref_p             ),
+		.jesd_sysref_n                      (jesd_sysref_n             ),
+		.glblclk                            (glblclk                   ),
+		.refclk                             (refclk                    ),
+		.sysref                             (sysref                    ) 
+	);
+
+/****************************************************************************************************/
+
+/**************************************jesd204b interface********************************************/
+    wire                                rx_sync                     ;
+    wire                                rx_aclk                     ;
+    wire                                rx_aresetn                  ;
+    wire                                rx_tvalid                   ;
+    wire               [   3: 0]        rx_start_of_frame           ;
+    wire               [   3: 0]        rx_end_of_frame             ;
+    wire               [  15: 0]        rx_frame_error              ;
+    wire                                gtx_reset_vio               ;
+    wire               [ 127: 0]        rx_tdata                    ;
+    wire                                rx_sys_reset                ;
+    JESD204B_interface_Mod jesd204b_interface_inst(
+		.refclk                             (refclk                    ),
+		.rx_core_clk                        (glblclk                   ),
+		.drpclk                             (clk_100m                  ),
+		// Rx
+		.rx_reset                           (jesd_rx_reset             ),
+		.rx_sysref                          (sysref                    ),
+		.rx_sync                            (rx_sync                   ),
+		.rxp                                (GTH_RXP                   ),
+		.rxn                                (GTH_RXN                   ),
+		// Rx AXI-S interface for each lane
+		.rx_aresetn                         (                          ),
+		.rx_start_of_frame                  (rx_start_of_frame         ),
+		.rx_end_of_frame                    (rx_end_of_frame           ),
+		.rx_frame_error                     (rx_frame_error            ),
+		.rx_tdata                           (rx_tdata                  ),
+		.rx_tvalid                          (rx_tvalid                 ),
+		// AXI-Lite Control/Status
+		.s_axi_aclk                         (clk_100m                  ),
+		.s_axi_aresetn                      (s_axi_aresetn             ),
+		.s_axi_awaddr                       (s_axi_awaddr              ),
+		.s_axi_awvalid                      (s_axi_awvalid             ),
+		.s_axi_awready                      (s_axi_awready             ),
+		.s_axi_wdata                        (s_axi_wdata               ),
+		.s_axi_wstrb                        (s_axi_wstrb               ),
+		.s_axi_wvalid                       (s_axi_wvalid              ),
+		.s_axi_wready                       (s_axi_wready              ),
+		.s_axi_bresp                        (s_axi_bresp               ),
+		.s_axi_bvalid                       (s_axi_bvalid              ),
+		.s_axi_bready                       (s_axi_bready              ),
+		.s_axi_araddr                       (s_axi_araddr              ),
+		.s_axi_arvalid                      (s_axi_arvalid             ),
+		.s_axi_arready                      (s_axi_arready             ),
+		.s_axi_rdata                        (s_axi_rdata               ),
+		.s_axi_rresp                        (s_axi_rresp               ),
+		.s_axi_rvalid                       (s_axi_rvalid              ),
+		.s_axi_rready                       (s_axi_rready              ) 
+    );
+	
+	assign AD9694_SYNC1_P = rx_sync;
+	assign AD9694_SYNC2_P = rx_sync;
+
+/****************************************************************************************************/
+
+/**************************************jesd204b 接收数据拆分********************************************/
+	// 2 条 link x 64bit -> 4 通道 x 2 相 x 14bit；rx_tdata 到 *_sample 共 2 拍延迟
+	wire               [  13: 0]        cha_sample0                 ;
+	wire               [  13: 0]        cha_sample1                 ;
+	wire               [  13: 0]        chb_sample0                 ;
+	wire               [  13: 0]        chb_sample1                 ;
+	wire               [  13: 0]        chc_sample0                 ;
+	wire               [  13: 0]        chc_sample1                 ;
+	wire               [  13: 0]        chd_sample0                 ;
+	wire               [  13: 0]        chd_sample1                 ;
+	wire                                adc_data_valid              ;
+
+	jesd_rx_unpack jesd_rx_unpack_inst(
+		.I_clk                              (glblclk                   ),
+		.I_rx_tdata                         (rx_tdata                  ),
+		.I_rx_tvalid                        (rx_tvalid                 ),
+		.O_data_valid                       (adc_data_valid            ),
+		.O_cha_s0                           (cha_sample0               ),
+		.O_cha_s1                           (cha_sample1               ),
+		.O_chb_s0                           (chb_sample0               ),
+		.O_chb_s1                           (chb_sample1               ),
+		.O_chc_s0                           (chc_sample0               ),
+		.O_chc_s1                           (chc_sample1               ),
+		.O_chd_s0                           (chd_sample0               ),
+		.O_chd_s1                           (chd_sample1               )
+	);
+
+	wire signed [15:0] cha_i0;
+	wire signed [15:0] cha_i1;
+	wire signed [15:0] cha_q0;
+	wire signed [15:0] cha_q1;
+	wire signed [15:0] cha_magnitude0;
+	wire signed [15:0] cha_phase0;
+	wire signed [15:0] cha_magnitude1;
+	wire signed [15:0] cha_phase1;
+	wire               cha_iq_valid;
+	wire               cha_polar_valid;
+	(* MARK_DEBUG = "TRUE" *) wire cha_overflow;
+
+	IQ_demodulation iq_demodulation_inst (
+		.I_clk                              (glblclk                   ),
+		.I_aresetn                          (pll_locked                ),
+		.I_data_valid                       (adc_data_valid            ),
+		.I_sample0                          (cha_sample0               ),
+		.I_sample1                          (cha_sample1               ),
+		.O_i0                               (cha_i0                    ),
+		.O_i1                               (cha_i1                    ),
+		.O_q0                               (cha_q0                    ),
+		.O_q1                               (cha_q1                    ),
+		.O_data_valid                       (cha_iq_valid              ),
+		.O_magnitude0                       (cha_magnitude0            ),
+		.O_phase0                           (cha_phase0                ),
+		.O_magnitude1                       (cha_magnitude1            ),
+		.O_phase1                           (cha_phase1                ),
+		.O_polar_valid                      (cha_polar_valid           ),
+		.O_overflow                         (cha_overflow              )
+	);
+	
+	// 注意：这颗 ILA 与 DDR4 的 ila_fdma 挂在不同时钟域（glblclk vs ui_clk），
+	// 两个 dbg_hub 的跨时钟约束会让 opt_design 挂掉，所以默认屏蔽。
+	// 需要恢复 ADC 的 ILA 时，在工程里加宏 WITH_ADC_ILA（或把这两行注释去掉）。
+`ifdef WITH_ADC_ILA
+	ila_data ila_data (
+		.clk                                (glblclk                   ),// input wire clk
+		.probe0                             (cha_sample0               ),// input wire [15:0]  probe0  
+		.probe1                             (cha_sample1               ),// input wire [15:0]  probe1 
+		.probe2                             (chb_sample0               ),// input wire [15:0]  probe2 
+		.probe3                             (chb_sample1               ),// input wire [15:0]  probe3 
+		.probe4                             (chc_sample0               ),// input wire [15:0]  probe4 
+		.probe5                             (chc_sample1               ),// input wire [15:0]  probe5 
+		.probe6                             (chd_sample0               ),// input wire [15:0]  probe6 
+		.probe7                             (chd_sample1               ),// input wire [15:0]  probe7
+		.probe8                             (cha_i0                    ),
+		.probe9                             (cha_i1                    ),
+		.probe10                            (cha_q0                    ),
+		.probe11                            (cha_q1                    ),
+		.probe12                            (cha_iq_valid              ),
+		.probe13                            (cha_magnitude0            ),
+		.probe14                            (cha_phase0                ),
+		.probe15                            (cha_magnitude1            ),
+		.probe16                            (cha_phase1                ),
+		.probe17                            (cha_polar_valid           )
+	); 
+`endif
+ 
+/****************************************************************************************************/
+    //---------------- FDMA write-only capture ----------------
+    wire [31:0]  fdma_waddr;
+    wire         fdma_wareq;
+    wire [15:0]  fdma_wsize;
+    wire         fdma_wbusy;
+    wire [255:0] fdma_wdata;
+    wire         fdma_wvalid;
+    wire         fdma_wready;
+
+    wire ui_clk;
+    wire ddr4_calib;
+
+    (* ASYNC_REG = "TRUE" *) reg [2:0] ui_rst_sync = 3'b000;
+    always @(posedge ui_clk or negedge ddr4_calib)
+        if (!ddr4_calib) ui_rst_sync <= 3'b000;
+        else             ui_rst_sync <= {ui_rst_sync[1:0], 1'b1};
+    wire ui_rstn = ui_rst_sync[2];
+
+    (* ASYNC_REG = "TRUE" *) reg [2:0] cap_rst_sync = 3'b000;
+    always @(posedge glblclk or negedge pll_locked)
+        if (!pll_locked) cap_rst_sync <= 3'b000;
+        else             cap_rst_sync <= {cap_rst_sync[1:0], 1'b1};
+
+    (* ASYNC_REG = "TRUE" *) reg [1:0] calib_sync_adc = 2'b00;
+    always @(posedge glblclk)
+        calib_sync_adc <= {calib_sync_adc[0], ddr4_calib};
+    wire pcie_axi_clk;
+    wire pcie_axi_rstn;
+    wire capture_start_pcie;
+    wire capture_stop_pcie;
+    reg [15:0] command_sequence_pcie = 0;
+    wire [15:0] command_sequence_ui;
+    always @(posedge pcie_axi_clk) begin
+        if (!pcie_axi_rstn)
+            command_sequence_pcie <= 0;
+        else if (capture_start_pcie || capture_stop_pcie)
+            command_sequence_pcie <= command_sequence_pcie + 1'b1;
+    end
+    xpm_cdc_gray #(
+        .WIDTH(16), .DEST_SYNC_FF(2), .REG_OUTPUT(1), .INIT_SYNC_FF(1)
+    ) u_command_sequence_cdc (
+        .src_clk(pcie_axi_clk), .src_in_bin(command_sequence_pcie),
+        .dest_clk(ui_clk), .dest_out_bin(command_sequence_ui)
+    );
+    wire capture_request_pcie;
+    wire capture_request_adc;
+    wire ring_ready_ui;
+    wire ring_ready_adc;
+    wire [31:0] consumed_blocks_ui;
+
+    wire [31:0] st_frame_wr_cnt;
+    wire st_fifo_overflow;
+    wire st_sample_gap;
+    wire st_capture_active;
+    wire st_write_timeout;
+    wire st_ring_full;
+    wire capture_idle_ui;
+    wire [1:0] st_writer_state;
+    wire [15:0] clk_ratio;
+
+    capture_run_control u_capture_run (
+        .host_clk(pcie_axi_clk), .host_rstn(pcie_axi_rstn),
+        .start_command(capture_start_pcie), .stop_command(capture_stop_pcie),
+        .ui_clk(ui_clk), .idle_ui(capture_idle_ui),
+        .run_request(capture_request_pcie)
+    );
+    xpm_cdc_single #(
+        .DEST_SYNC_FF(2), .INIT_SYNC_FF(1), .SRC_INPUT_REG(0)
+    ) u_capture_request_cdc (
+        .src_clk(pcie_axi_clk), .src_in(capture_request_pcie),
+        .dest_clk(glblclk), .dest_out(capture_request_adc)
+    );
+    xpm_cdc_single #(
+        .DEST_SYNC_FF(2), .INIT_SYNC_FF(1), .SRC_INPUT_REG(0)
+    ) u_ring_ready_cdc (
+        .src_clk(ui_clk), .src_in(ring_ready_ui),
+        .dest_clk(glblclk), .dest_out(ring_ready_adc)
+    );
+    wire cap_enable = cap_rst_sync[2] && calib_sync_adc[1] &&
+                      capture_request_adc && ring_ready_adc;
+
+    wire [31:0] data_waddr;
+    wire [15:0] data_wsize;
+    wire data_wareq, data_wvalid, data_wbusy, data_wready;
+    wire [255:0] data_wdata;
+
+    // 2047 x 1 MiB data blocks; the first 1 MiB contains the control mailboxes.
+    continuous_capture_writer #(
+        .FRAME_BEATS(32768), .SLOT_BYTES(1048576),
+        .N_FRAMES(2047), .FRAME_BASE(32'h00100000)
+    ) u_ddr4_cap (
+        .clk_adc(glblclk), .rstn_adc(cap_rst_sync[2]), .enable(cap_enable),
+        .valid(cha_polar_valid), .mag0(cha_magnitude0), .ph0(cha_phase0),
+        .mag1(cha_magnitude1), .ph1(cha_phase1),
+        .ui_clk(ui_clk), .ui_rstn(ui_rstn),
+        .consumed_blocks_ui(consumed_blocks_ui),
+        .fdma_waddr(data_waddr), .fdma_wsize(data_wsize),
+        .fdma_wareq(data_wareq), .fdma_wdata(data_wdata),
+        .fdma_wvalid(data_wvalid), .fdma_wbusy(data_wbusy), .fdma_wready(data_wready),
+        .st_frame_wr_cnt(st_frame_wr_cnt), .st_fifo_overflow(st_fifo_overflow),
+        .st_sample_gap(st_sample_gap), .st_capture_active(st_capture_active),
+        .st_write_timeout(st_write_timeout), .st_ring_full(st_ring_full),
+        .st_idle(capture_idle_ui), .st_writer_state(st_writer_state)
+    );
+
+    wire [31:0] meta_waddr;
+    wire [255:0] meta_wdata;
+    wire meta_wareq, meta_wvalid, meta_wbusy, meta_wready;
+    wire [31:0] fdma_raddr;
+    wire [15:0] fdma_rsize;
+    wire fdma_rareq, fdma_rready, fdma_rbusy, fdma_rvalid;
+    wire [255:0] fdma_rdata;
+    wire ack_error, mailbox_read_timeout, mailbox_write_timeout;
+
+    capture_ring_manager #(
+        .BLOCK_BYTES(1048576), .BLOCK_COUNT(2047)
+    ) u_ring_manager (
+        .clk(ui_clk), .rstn(ui_rstn), .produced_blocks(st_frame_wr_cnt),
+        .capture_active(st_capture_active), .capture_idle(capture_idle_ui),
+        .command_sequence(command_sequence_ui),
+        .capture_faults({st_ring_full, st_write_timeout, st_sample_gap, st_fifo_overflow}),
+        .consumed_blocks(consumed_blocks_ui), .ready(ring_ready_ui),
+        .ack_error(ack_error), .read_timeout(mailbox_read_timeout),
+        .write_timeout(mailbox_write_timeout),
+        .meta_waddr(meta_waddr), .meta_wareq(meta_wareq), .meta_wdata(meta_wdata),
+        .meta_wvalid(meta_wvalid), .meta_wbusy(meta_wbusy), .meta_wready(meta_wready),
+        .fdma_raddr(fdma_raddr), .fdma_rareq(fdma_rareq), .fdma_rsize(fdma_rsize),
+        .fdma_rready(fdma_rready), .fdma_rbusy(fdma_rbusy),
+        .fdma_rdata(fdma_rdata), .fdma_rvalid(fdma_rvalid)
+    );
+
+    fdma_write_arbiter u_fdma_write_arbiter (
+        .clk(ui_clk), .rstn(ui_rstn),
+        .data_waddr(data_waddr), .data_wsize(data_wsize), .data_wareq(data_wareq),
+        .data_wdata(data_wdata), .data_wvalid(data_wvalid),
+        .data_wbusy(data_wbusy), .data_wready(data_wready),
+        .meta_waddr(meta_waddr), .meta_wareq(meta_wareq), .meta_wdata(meta_wdata),
+        .meta_wvalid(meta_wvalid), .meta_wbusy(meta_wbusy), .meta_wready(meta_wready),
+        .fdma_waddr(fdma_waddr), .fdma_wsize(fdma_wsize), .fdma_wareq(fdma_wareq),
+        .fdma_wdata(fdma_wdata), .fdma_wvalid(fdma_wvalid),
+        .fdma_wbusy(fdma_wbusy), .fdma_wready(fdma_wready)
+    );
+
+    clk_freq_meter u_freqm (
+        .clk_ref  (ui_clk),
+        .clk_tgt  (glblclk),
+        .rstn_ref (ui_rstn),
+        .ratio_q  (clk_ratio)
+    );
+
+    ila_fdma u_ila_ddr4 (
+        .clk    (ui_clk),
+        .probe0 ({st_ring_full, ack_error, mailbox_read_timeout, mailbox_write_timeout, ddr4_calib, ui_rstn, st_capture_active, st_fifo_overflow,
+                  st_sample_gap, st_write_timeout, fdma_wareq, fdma_wvalid,
+                  fdma_wready, fdma_wbusy, st_writer_state}),
+        .probe1 ({fdma_wdata[31:0], fdma_waddr, fdma_wsize}),
+        .probe2 ({clk_ratio, st_frame_wr_cnt})
+    );
+
+    //---------------- PCIe 参考时钟和主机状态寄存器 ----------------
+    wire        pcie_refclk_gt;
+    wire        pcie_refclk;
+    // 两路来自插槽的同一对 100 MHz 时钟。HROW 选择 00 时 ODIV2 不分频。
+    IBUFDS_GTE4 #(
+        .REFCLK_HROW_CK_SEL (2'b00)
+    ) u_pcie_refclk (
+        .I     (pcie_refclk_p),
+        .IB    (pcie_refclk_n),
+        .CEB   (1'b0),
+        .O     (pcie_refclk_gt),
+        .ODIV2 (pcie_refclk)
+    );
+
+    //---------------- DDR4 / FDMA / XDMA 子系统（BD）----------------
+    system_wrapper system_i (
+        .pcie_refclk_gt        (pcie_refclk_gt),
+        .pcie_refclk           (pcie_refclk),
+        .pcie_axi_clk          (pcie_axi_clk),
+        .pcie_axi_rstn         (pcie_axi_rstn),
+        .pcie_7x_mgt_rtl_0_rxp (pcie_rxp),
+        .pcie_7x_mgt_rtl_0_rxn (pcie_rxn),
+        .pcie_7x_mgt_rtl_0_txp (pcie_txp),
+        .pcie_7x_mgt_rtl_0_txn (pcie_txn),
+        .reset_rtl_0           (pcie_perst_n),
+        .capture_start_0       (capture_start_pcie),
+        .capture_stop_0        (capture_stop_pcie),
+        .usr_irq_req_0         (1'b0),     // 暂不产生用户中断
+
+        .sysclk                 (clk_100m_buf),
+        .sysrst_n               (1'b0),
+        .ui_clk                 (ui_clk),
+        .fdma_rstn              (ddr4_calib),
+
+        .S_FDMA_0_i_fdma_waddr  (fdma_waddr),
+        .S_FDMA_0_i_fdma_wareq  (fdma_wareq),
+        .S_FDMA_0_i_fdma_wdata  (fdma_wdata),
+        .S_FDMA_0_i_fdma_wsize  (fdma_wsize),
+        .S_FDMA_0_i_fdma_wvalid (fdma_wvalid),
+        .S_FDMA_0_o_fdma_wready (fdma_wready),
+        .S_FDMA_0_o_fdma_wbusy  (fdma_wbusy),
+
+        .S_FDMA_0_i_fdma_raddr  (fdma_raddr),
+        .S_FDMA_0_i_fdma_rareq  (fdma_rareq),
+        .S_FDMA_0_i_fdma_rsize  (fdma_rsize),
+        .S_FDMA_0_i_fdma_rready (fdma_rready),
+        .S_FDMA_0_o_fdma_rdata  (fdma_rdata),
+        .S_FDMA_0_o_fdma_rvalid (fdma_rvalid),
+        .S_FDMA_0_o_fdma_rbusy  (fdma_rbusy),
+
+        .ddr4_rtl_0_adr         (ddr4_rtl_0_adr),
+        .ddr4_rtl_0_ba          (ddr4_rtl_0_ba),
+        .ddr4_rtl_0_bg          (ddr4_rtl_0_bg),
+        .ddr4_rtl_0_ck_c        (ddr4_rtl_0_ck_c),
+        .ddr4_rtl_0_ck_t        (ddr4_rtl_0_ck_t),
+        .ddr4_rtl_0_cke         (ddr4_rtl_0_cke),
+        .ddr4_rtl_0_cs_n        (ddr4_rtl_0_cs_n),
+        .ddr4_rtl_0_dm_n        (ddr4_rtl_0_dm_n),
+        .ddr4_rtl_0_dq          (ddr4_rtl_0_dq),
+        .ddr4_rtl_0_dqs_c       (ddr4_rtl_0_dqs_c),
+        .ddr4_rtl_0_dqs_t       (ddr4_rtl_0_dqs_t),
+        .ddr4_rtl_0_odt         (ddr4_rtl_0_odt),
+        .ddr4_rtl_0_reset_n     (ddr4_rtl_0_reset_n),
+        .ddr4_rtl_0_act_n       (ddr4_rtl_0_act_n)
+    );
+
+endmodule
+
+
+
+
+
+
+
+
+
+
+
+
+
+

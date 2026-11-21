@@ -1,0 +1,66 @@
+# Vivado 可重新生成的输出目录。
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.gen/
+.Xil/
+xsim.dir/
+
+# 当前 XPR 直接引用此 wrapper；仅保留这个生成文件。
+!/project_1.gen/
+/project_1.gen/*
+!/project_1.gen/sources_1/
+/project_1.gen/sources_1/*
+!/project_1.gen/sources_1/bd/
+/project_1.gen/sources_1/bd/*
+!/project_1.gen/sources_1/bd/system/
+/project_1.gen/sources_1/bd/system/*
+!/project_1.gen/sources_1/bd/system/hdl/
+/project_1.gen/sources_1/bd/system/hdl/*
+!/project_1.gen/sources_1/bd/system/hdl/system_wrapper.v
+
+# 日志、仿真波形、编译结果与采集记录。
+*.log
+*.jou
+*.pb
+*.wdb
+*.wlf
+*.dcp
+*.bit
+*.ltx
+*.ila
+*.vvp
+*.vcd
+
+# 编辑器、Python 和临时备份。
+__pycache__/
+*.pyc
+*.bak*
+*.tmp
+*.swp
+*~
+
+# 本机工具连接配置和运行记录。
+.kimi-code/
+.vivado-ai/
+/.mcp.py
+/.mcp.sh
+/vivado_agentic_ai_reports/
+
+# 与当前 project_1 无依赖的历史工程、分析结果和演示资料。
+/_backup_*/
+/ddr4_test/
+/_adc_spectrum_analysis/
+/_ppt/
+/_report/
+/working files/
+/FMC_DAQ500M_整链路验收报告.docx
+/soak_log.csv
+/soak_result.png
+/soak.py
+/timeline.py
+/timeline2.py
+
+# RTL、XDC、BD、XCI、COE、MIF、MEM 和自定义 IP XML 不作全局忽略。
