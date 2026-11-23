@@ -10,12 +10,16 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| — | — | 本模块没有可配置参数。 |
+| `FRAME_BEATS` | 625 | 初始窗口 256 bit 拍数；运行时由配置替换 |
+| `SLOT_BYTES` | 20000 | 初始窗口字节数，等于 FRAME_BEATS * 32 |
+| `N_FRAMES` | 107321 | 初始环槽容量 |
+| `FRAME_BASE` | 0x00100000 | DDR 首个数据槽地址 |
+| `STALL_CYCLES` | 333250 | UI 域写事务无进展周期上限 |
 
 ## 3. 时钟与复位
 
-- 时钟：`{"name": "clk_adc", "edge": "posedge", "additional_domains": ["host_clk", "ui_clk", "clk_adc"]}`
-- 复位：`{"name": "rstn_adc", "active": "low", "synchronous": true}`
+- `clk_adc`：ADC/JESD 250 MHz，上升沿处理相邻两个幅相样点；`rstn_adc` 为该域低有效同步复位。
+- `ui_clk`：DDR UI 时钟，上升沿处理 FIFO 读出与 FDMA；`ui_rstn` 为该域低有效同步复位。本模块没有 host_clk 域。
 
 ## 4. 接口信号规范
 
@@ -29,35 +33,35 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 | `cfg_delay_adc` | input | [31:0] | clk_adc | control_or_data | 同步沿之后增加的4ns延迟周期数 |
 | `cfg_slot_count_adc` | input | [31:0] | clk_adc | control_or_data | 当前紧密环容量 |
 | `valid` | input | 1 | clk_adc | control_or_data | 本拍相邻两个幅相样点同时有效 |
-| `mag0` | input | [ 15:0] | clk_adc | control_or_data | 第一路幅度 |
-| `ph0` | input | [ 15:0] | clk_adc | control_or_data | 第一路相位 |
-| `mag1` | input | [ 15:0] | clk_adc | control_or_data | 第二路幅度 |
-| `ph1` | input | [ 15:0] | clk_adc | control_or_data | 第二路相位 |
-| `ui_clk` | input | 1 | clk_adc | clock | FIFO 读端及 FDMA 写入时钟 |
-| `ui_rstn` | input | 1 | clk_adc | reset | UI 域低有效同步复位 |
+| `mag0` | input | [ 15:0] | clk_adc | control_or_data | 同一路的前一个时间样点幅度 |
+| `ph0` | input | [ 15:0] | clk_adc | control_or_data | 同一路的前一个时间样点相位 |
+| `mag1` | input | [ 15:0] | clk_adc | control_or_data | 同一路的后一个时间样点幅度 |
+| `ph1` | input | [ 15:0] | clk_adc | control_or_data | 同一路的后一个时间样点相位 |
+| `ui_clk` | input | 1 | ui_clk | clock | FIFO 读端及 FDMA 写入时钟 |
+| `ui_rstn` | input | 1 | ui_clk | reset | UI 域低有效同步复位 |
 | `cfg_apply_ui` | input | 1 | ui_clk | control_or_data | 排空后提交写端运行时几何 |
 | `cfg_samples_ui` | input | [31:0] | ui_clk | control_or_data | 窗口样点数，按8点对齐 |
 | `cfg_slot_bytes_ui` | input | [31:0] | ui_clk | control_or_data | 一个窗口的字节数 |
 | `cfg_first_addr_ui` | input | [31:0] | ui_clk | control_or_data | 累计帧游标所对应的下一个写地址 |
 | `cfg_last_addr_ui` | input | [31:0] | ui_clk | control_or_data | 当前环最后一槽的起始地址 |
 | `consumed_blocks_ui` | input | [ 31:0] | ui_clk | control_or_data | 主机已消费块数，允许一次前进多个块 |
-| `fdma_waddr` | output | [ 31:0] | clk_adc | control_or_data | 当前环形槽起始字节地址 |
-| `fdma_wareq` | output | 1 | clk_adc | control_or_data | 持续请求，等待 busy 接单 |
-| `fdma_wsize` | output | [ 15:0] | clk_adc | control_or_data | 本块长度，单位为 256 bit 拍 |
-| `fdma_wbusy` | input | 1 | clk_adc | control_or_data | 写事务在途，拉低表示应答结束 |
-| `fdma_wdata` | output | [255:0] | clk_adc | control_or_data | 当前发送数据拍 |
-| `fdma_wvalid` | output | 1 | clk_adc | control_or_data | 当前拍有效，与 ready 同高才传输 |
-| `fdma_wready` | input | 1 | clk_adc | control_or_data | FDMA 本拍接受数据 |
-| `st_frame_wr_cnt` | output | [ 31:0] | clk_adc | control_or_data | 已写完并允许发布的累计块数 |
-| `st_fifo_overflow` | output | 1 | clk_adc | control_or_data | FIFO 溢出故障，锁存后同步到 UI 域 |
-| `st_sample_gap` | output | 1 | clk_adc | control_or_data | 块内源样点缺拍故障，锁存到复位 |
-| `st_capture_active` | output | 1 | clk_adc | control_or_data | ADC 块采集进行中，同步到 UI 域 |
-| `st_write_timeout` | output | 1 | clk_adc | control_or_data | 底层写事务无进展超时 |
-| `st_ring_full` | output | 1 | clk_adc | control_or_data | 环满锁存，需显式停启并已有空槽才能恢复 |
-| `st_idle` | output | 1 | clk_adc | control_or_data | 整链连续四个 UI 周期确认空闲 |
-| `st_armed` | output | 1 | clk_adc | control_or_data | 当前可以接受新的外部同步沿 |
-| `st_trigger_overrun` | output | 1 | clk_adc | control_or_data | 窗口/延迟阶段出现额外同步沿 |
-| `st_writer_state` | output | [  1:0] | clk_adc | control_or_data | 底层写入状态，保留原有调试编码 |
+| `fdma_waddr` | output | [ 31:0] | ui_clk | control_or_data | 当前环形槽起始字节地址 |
+| `fdma_wareq` | output | 1 | ui_clk | control_or_data | 持续请求，等待 busy 接单 |
+| `fdma_wsize` | output | [ 15:0] | ui_clk | control_or_data | 本块长度，单位为 256 bit 拍 |
+| `fdma_wbusy` | input | 1 | ui_clk | control_or_data | 写事务在途，拉低表示应答结束 |
+| `fdma_wdata` | output | [255:0] | ui_clk | control_or_data | 当前发送数据拍 |
+| `fdma_wvalid` | output | 1 | ui_clk | control_or_data | 当前拍有效，与 ready 同高才传输 |
+| `fdma_wready` | input | 1 | ui_clk | control_or_data | FDMA 本拍接受数据 |
+| `st_frame_wr_cnt` | output | [ 31:0] | ui_clk | control_or_data | 已写完并允许发布的累计块数 |
+| `st_fifo_overflow` | output | 1 | ui_clk | control_or_data | FIFO 溢出故障，锁存后同步到 UI 域 |
+| `st_sample_gap` | output | 1 | ui_clk | control_or_data | 块内源样点缺拍故障，锁存到复位 |
+| `st_capture_active` | output | 1 | ui_clk | control_or_data | ADC 块采集进行中，同步到 UI 域 |
+| `st_write_timeout` | output | 1 | ui_clk | control_or_data | 底层写事务无进展超时 |
+| `st_ring_full` | output | 1 | ui_clk | control_or_data | 环满锁存，需显式停启并已有空槽才能恢复 |
+| `st_idle` | output | 1 | ui_clk | control_or_data | 整链连续四个 UI 周期确认空闲 |
+| `st_armed` | output | 1 | ui_clk | control_or_data | 当前可以接受新的外部同步沿 |
+| `st_trigger_overrun` | output | 1 | ui_clk | control_or_data | 窗口/延迟阶段出现额外同步沿 |
+| `st_writer_state` | output | [  1:0] | ui_clk | control_or_data | 底层写入状态，保留原有调试编码 |
 
 ## 5. 周期行为与延迟
 
@@ -68,6 +72,7 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 - 窗口/延迟期间额外上升沿锁存overrun，当前窗口仍完成，随后不再接触发；新一轮STOP/START清除。
 - 累计预留减消费达到配置槽数时拒绝下一窗口，不覆盖旧数据；ACK本身不解除环满。
 - 缺拍/溢出/写超时锁存且坏帧不发布；u_fifo及u_writer层次保持。
+- `armed_now_adc` 和 `capture_running_adc` 先在 ADC 源域寄存为 `armed_status_adc`、`capture_running_status_adc`，再进入原 UI 两级状态同步器。这样消除组合逻辑直接驱动同步器的 CDC-10；对外状态观察多一拍 ADC 延迟，实际触发、延迟、采样及 STOP 优先级不变。
 
 ## 6. WaveDrom 时序图
 

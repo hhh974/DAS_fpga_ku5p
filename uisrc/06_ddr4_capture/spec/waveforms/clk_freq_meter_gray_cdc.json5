@@ -1,0 +1,11 @@
+{
+  "signal": [
+    {"name": "clk_tgt", "wave": "p......"},
+    {"name": "cnt_t", "wave": "=======", "data": ["0", "1", "2", "3", "4", "5", "6"]},
+    {"name": "gray_t", "wave": "=.=====", "data": ["0", "1", "3", "2", "6", "7"]},
+    {},
+    {"name": "CDC progression", "wave": "=.=.=.=", "data": ["source Gray", "g1", "g2", "g3"]},
+    {"name": "ratio_q", "wave": "=.....=", "data": ["previous ratio", "window delta >> 8"]}
+  ],
+  "head": {"text": "Gray source sequence and CDC stages; independent clocks, window compressed"}
+}

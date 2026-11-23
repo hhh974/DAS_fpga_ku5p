@@ -116,6 +116,13 @@ module top
         .O                              (clk_100m_buf               )
     );
 
+    // Bank 65 的 DCI 先完成启动校准，再允许 MIG 开始 DDR4 训练。
+    wire                                ddr_sys_reset              ;
+    ddr_dci_startup u_ddr_dci_startup (
+        .clk_ref                        (clk_100m_buf               ),
+        .mig_reset                      (ddr_sys_reset             )
+    );
+
 	clk_wiz_0 clk_0(
 		.clk_100m                           (clk_100m                  ),// output clk_100m
 		.locked                             (pll_locked                ),// output locked
@@ -619,7 +626,7 @@ module top
         .usr_irq_req_0         (1'b0),     // 暂不产生用户中断
 
         .sysclk                 (clk_100m_buf),
-        .sysrst_n               (1'b0),
+        .sysrst_n               (ddr_sys_reset), // BD 保留旧端口名，实际 POLARITY 为 ACTIVE_HIGH
         .ui_clk                 (ui_clk),
         .fdma_rstn              (ddr4_calib),
 

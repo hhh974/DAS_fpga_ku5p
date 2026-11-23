@@ -23,14 +23,20 @@ module clk_freq_meter (
 );
 
     //---------------- clk_tgt 域：自由计数 + 格雷码 ----------------
-    reg  [31:0] cnt_t = 32'd0;
-    always @(posedge clk_tgt)
+    reg  [31:0] cnt_t  = 32'd0;
+    reg  [31:0] gray_t = 32'd0;
+    always @(posedge clk_tgt) begin
         cnt_t <= cnt_t + 32'd1;
-
-    wire [31:0] gray_t = (cnt_t >> 1) ^ cnt_t;
+        // 先在源域寄存 Gray 码，消除二进制计数器翻转时的组合毛刺。
+        // Gray 观测滞后一拍，但相邻测量窗口的计数差和更新周期保持不变。
+        gray_t <= (cnt_t >> 1) ^ cnt_t;
+    end
 
     //---------------- 同步进 clk_ref 域（格雷码每次只翻 1bit）----------------
-    reg [31:0] g1 = 32'd0, g2 = 32'd0, g3 = 32'd0;
+    // 保留三级同步；禁止综合为 SRL，确保每一级均为实际触发器。
+    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *) reg [31:0] g1 = 32'd0;
+    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *) reg [31:0] g2 = 32'd0;
+    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *) reg [31:0] g3 = 32'd0;
     always @(posedge clk_ref) begin
         g1 <= gray_t;
         g2 <= g1;

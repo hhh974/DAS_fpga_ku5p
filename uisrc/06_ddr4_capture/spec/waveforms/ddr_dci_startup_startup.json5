@@ -1,0 +1,11 @@
+{
+  "signal": [
+    {"name": "clk_ref (compressed)", "wave": "p........."},
+    {"name": "startup phase", "wave": "=..=.=..=.", "data": ["32 rising edges", "wait LOCKED", "3 sync stages", "MIG starts"]},
+    {"name": "reset_dci", "wave": "1..0......"},
+    {"name": "locked_dci", "wave": "0....1...."},
+    {"name": "locked_sync[2]", "wave": "0.......1."},
+    {"name": "mig_reset", "wave": "1.......0."}
+  ],
+  "head": {"text": "Startup contract; lock wait and 32-edge count compressed"}
+}

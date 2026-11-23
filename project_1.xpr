@@ -156,6 +156,13 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
+      <File Path="$PPRDIR/uisrc/06_ddr4_capture/ddr_dci_startup.v">
+        <FileInfo>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
       <File Path="$PPRDIR/uisrc/06_ddr4_capture/clk_freq_meter.v">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>
@@ -287,6 +294,12 @@
       <File Path="$PPRDIR/uisrc/04_pin/CDC_ASYNC.xdc">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="ProcessingOrder" Val="LATE"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/uisrc/04_pin/IO_TIMING.xdc">
+        <FileInfo>
           <Attr Name="UsedIn" Val="implementation"/>
           <Attr Name="ProcessingOrder" Val="LATE"/>
         </FileInfo>

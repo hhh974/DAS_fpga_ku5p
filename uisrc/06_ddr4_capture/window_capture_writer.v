@@ -182,6 +182,8 @@ module window_capture_writer #(
     reg         sync_previous_adc;
     wire        trigger_edge_adc;
     wire        armed_now_adc;
+    reg         armed_status_adc;           // 源域寄存武装状态，跨域前不经过组合逻辑
+    reg         capture_running_status_adc; // 仅用于状态观测，不改变实际采样使能和窗口边界
     (* ASYNC_REG = "TRUE" *) reg [1:0] sync_pipe_adc;
     (* ASYNC_REG = "TRUE" *) reg [1:0] armed_ui_sync;
     (* ASYNC_REG = "TRUE" *) reg [1:0] overrun_ui_sync;
@@ -314,6 +316,18 @@ module window_capture_writer #(
         end
     end
 
+    // 组合准入条件及 FSM 译码先在 ADC 域寄存，再进入 UI 域同步器。
+    // 状态观察增加一个 ADC 周期；采样、组包和 FDMA 时序保持不变。
+    always @(posedge clk_adc) begin
+        if (!rstn_adc) begin
+            armed_status_adc           <= 1'b0;
+            capture_running_status_adc <= 1'b0;
+        end else begin
+            armed_status_adc           <= armed_now_adc;
+            capture_running_status_adc <= capture_running_adc;
+        end
+    end
+
     // ADC 状态同步到 UI 域，保持原有两级结构和复位安全电平。
     always @(posedge ui_clk) begin
         if (!ui_rstn) begin
@@ -330,9 +344,9 @@ module window_capture_writer #(
             fifo_overflow_ui_sync    <= {fifo_overflow_ui_sync[0], fifo_overflow_adc};
             sample_gap_ui_sync       <= {sample_gap_ui_sync[0], sample_gap_adc};
             ring_full_ui_sync        <= {ring_full_ui_sync[0], ring_full_adc};
-            capture_running_ui_sync  <= {capture_running_ui_sync[0], capture_running_adc};
+            capture_running_ui_sync  <= {capture_running_ui_sync[0], capture_running_status_adc};
             source_busy_ui_sync      <= {source_busy_ui_sync[0], source_busy_adc};
-            armed_ui_sync            <= {armed_ui_sync[0], armed_now_adc};
+            armed_ui_sync            <= {armed_ui_sync[0], armed_status_adc};
             overrun_ui_sync          <= {overrun_ui_sync[0], trigger_overrun_adc};
         end
     end

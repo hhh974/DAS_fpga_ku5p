@@ -5,6 +5,8 @@ create_clock -name pcie_refclk_100m -period 10.000 [get_ports pcie_refclk_p]
 
 # Active-low slot reset after the board's 1.2 V level shifter.
 set_property -dict {PACKAGE_PIN T19 IOSTANDARD LVCMOS12} [get_ports pcie_perst_n]
+# PERST# 是主机异步复位输入，内部释放同步由 XDMA/PCIe IP 完成；不是同步数据输入。
+set_false_path -from [get_ports pcie_perst_n]
 
 # PCIe lane 0, GTYE4_CHANNEL_X0Y7, GTY Quad 225.
 set_property PACKAGE_PIN P2 [get_ports {pcie_rxp[0]}]

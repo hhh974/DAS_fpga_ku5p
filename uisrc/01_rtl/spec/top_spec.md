@@ -71,7 +71,7 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 
 - 新增sync_fpga输入对应J8/AC13，原有ADC、算法、DDR4 MT40A512M16HA-083E和PCIe Gen3x8配置保持。
 - BD将参数/状态导出至顶层，capture_window_config完成PCIe/UI/ADC间配置握手；窗口写端仅保存选中数据。
-- 系统复位沿用板级PLL/MIG来源和原有同步释放结构；新控制模块在各自域使用低有效同步复位。
+- 板载 100 MHz 经 `ddr_dci_startup` 产生一次 DCIRESET 复位，等待 LOCKED 三级同步后释放 MIG。BD `sysrst_n` 实际为高有效，连接 `ddr_sys_reset`；不能按端口后缀误接成低有效。采集侧仍由 MIG 校准完成条件产生原有复位。
 - 首1MiB邮箱布局保留；活动XPR改用window_capture_writer和capture_window_config。
 
 ## 6. WaveDrom 时序图
@@ -93,6 +93,7 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 
 - 保留项目复位、数据格式及FDMA握手合同，旧公开接口不因通用命名规则而改名。
 - 跨域多位配置使用稳定载荷握手；异步同步脉冲仅第一同步级设输入false-path。
+- 频率计源域 Gray 寄存及三级同步、窗口状态源域寄存、DCI 启动顺序见各模块规范。SPI 外部时序按器件建立/保持时间及明确的板级偏斜预算约束；SYSREF 与 ADC SYNC 的板端相位需另行确认。
 - 本合同不宣称实现时序或上板验证已经通过。
 
 ## 9. 验证与验收

@@ -53,6 +53,9 @@ def main() -> None:
             "capture_ring_manager", "fdma_write_arbiter")], fifo, glbl,
             root / "verification/tb_window_capture.v"]
     if args.suite in ("all", "regressions"):
+        cases["tb_ddr_dci_startup"] = [capture / "ddr_dci_startup.v", root / "verification/tb_ddr_dci_startup.v"]
+        cases["tb_clk_freq_meter_cdc"] = [capture / "clk_freq_meter.v", root / "verification/tb_clk_freq_meter_cdc.v"]
+        cases["tb_spi_output_timing"] = [root / "uisrc/01_rtl/ui_spi_tx.v", root / "verification/tb_spi_output_timing.v"]
         cases["tb_window_config"] = [capture / "capture_window_config.v", root / "verification/tb_window_config.v", glbl]
         cases["tb_axi_lite_reg"] = [slave, root / "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg.v",
                                      root / "verification/tb_axi_lite_reg.sv"]
