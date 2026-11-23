@@ -94,7 +94,17 @@ I/O 告警尚未全部关闭。`TIMING-18` 仍有 7 条：SYSREF 输入、两路
 
 最终报告与导出脚本保存在 `_report/cdc_dci_20261123/`；修复版输出目录为其中的 `output/`，文件名前缀 `H7_DAS_window_cdc_dci_20261123`。`verify_repaired_artifacts.py` 对源码哈希、最终时序、CDC/DCI、全局时钟布线及 bit/LTX 的调试核 UUID 做独立核对，生成 `build_info.json` 与 `SHA256SUMS.txt`。文件生成结果以该核对记录为准，不以仅出现文件名为成功依据。
 
-本次 `write_bitstream` 已报告 `Bitgen Completed Successfully`，随后独立文件核对脚本返回 PASS。修复 bit 为 15,431,333 字节，匹配 LTX 为 96,119 字节；同次 routed checkpoint 已保留。bit SHA-256 为 `af98e3b265fe47f96d310d0d3ef8de2b40fedc4af9fe79187630e51343f20f42`。LTX 中两个 ILA 和 MIG 调试核 UUID 均与导出时活跃设计一致。
+2026-11-23 13:35，Vivado 报告 `Bitgen Completed Successfully`，修复版 bit/LTX 已生成；随后独立文件核对为 PASS。两个文件从同一份已布线的活动设计导出，D 盘与隔离构建的七个本次修改 RTL/XDC 文件哈希一致。
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `H7_DAS_window_cdc_dci_20261123.bit` | 15,431,333 | `af98e3b265fe47f96d310d0d3ef8de2b40fedc4af9fe79187630e51343f20f42` |
+| `H7_DAS_window_cdc_dci_20261123.ltx` | 96,119 | `71b8f14bf4653c45d3d3957a45f7fb70bdb67fd57b761ca254ca24f8f2762f67` |
+| `H7_DAS_window_cdc_dci_20261123_routed.dcp` | 100,334,656 | `a62abcc8c3ff6ce3dca914501d25bf4f5798c5ce854e0348636a0dae2361530b` |
+
+本次沿用既有 ILA 结构，调试核 UUID 和探针映射未变，因此新导出的 LTX 与原版 LTX 内容相同；bit 文件已改变。交付时仍将各自同名 bit/LTX 放在同一目录，便于选择和追溯。报告导出脚本在最终审阅中增加过只读诊断；清单中的脚本哈希表示保留下来的最终版本，不能据此声称每一条诊断都来自最初加载的脚本字节。RTL/XDC 身份与同一活动设计导出的来源已单独核对。
+
+完整实现批处理于 13:37 结束，进程退出码为 0，状态为 `route_design Complete!`。本次流程在 route_design 的 POST 脚本中执行探针和 bit 导出，因此不能仅凭 Runs 界面是否到达默认 write_bitstream 步骤判断文件是否已生成。修复源码已记录在本地提交 `dd877ba`；独立核对也将七个文件与当前 Git 版本逐项比较（仅归一化 CRLF/LF）。
 
 ## 原 bit 对应的探针文件
 
