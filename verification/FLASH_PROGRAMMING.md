@@ -1,8 +1,26 @@
-# 原版 bit 转 BIN 与 Flash 烧录
+# 原版与修复版 bit 转 BIN 与 Flash 烧录
 
-本次将原版 `H7_DAS_window_04f3ca1.bit` 转换为 BIN。没有重新综合、布局布线或修改该 bit，也没有执行 Flash 擦除、烧写或断电重启测试。
+已分别将原版 `H7_DAS_window_04f3ca1.bit` 和修复版 `H7_DAS_window_cdc_dci_20261123.bit` 转换为 BIN。转换没有重新综合、布局布线或修改输入 bit，也没有执行 Flash 擦除、烧写或断电重启测试。
 
-## 已确认的配置
+## 修复版 BIN
+
+用户要求修复版也生成 BIN，实际使用已校验的修复版 bit，通过同一个 `export_mt25qu256_spi1_bin.tcl` 转换。
+
+| 项目 | 值 |
+| --- | --- |
+| 来源 bit | `_report/cdc_dci_20261123/output/H7_DAS_window_cdc_dci_20261123.bit` |
+| 输出 BIN | `_report/flash_repaired_20261123/output/H7_DAS_window_cdc_dci_20261123_mt25qu256_spi1.bin` |
+| 配套 PRM | BIN 同目录、同名 `.prm` |
+| 配套 LTX | `_report/cdc_dci_20261123/output/H7_DAS_window_cdc_dci_20261123.ltx` |
+| Flash / 接口 / 起始地址 | `mt25qu256-spi-x1_x2_x4` / SPIx1 / `0x00000000` |
+| BIN 长度 / 有效镜像末地址 | 15,431,132 字节 / `0x00EB75DB` |
+| BIN SHA-256 | `474440212af567101b2c0ebbecd085d0a1f09ea51abbf0205fdd8d427b544319` |
+
+Vivado 2026.1 转换成功，0 Error / Warning / Critical Warning；解析 bit 文件头后，逐字节确认全部配置内容与 BIN 完全相同。来源 bit 的 SHA-256 仍为 `af98e3b265fe47f96d310d0d3ef8de2b40fedc4af9fe79187630e51343f20f42`。PRM 中的来源路径与地址范围也已核对，`flash_info.json` 和 `SHA256SUMS.txt` 保存在 BIN 同目录。
+
+本文件包含已实现的 CDC/DCI 修复；修复版已有的外部 I/O 时序待确认项及风格检查边界保持，见 `CDC_DCI_IO_VALIDATION.md`。本次只验证格式转换，没有再次综合/实现，也没有上板或烧写 Flash。下面的烧录步骤适用于两版，选择同一版本的 BIN、PRM 和 LTX。
+
+## 原版配置记录
 
 | 项目 | 值 |
 | --- | --- |
@@ -21,7 +39,7 @@
 
 Flash 支持多种 SPI 位宽；现有 bit 使用 SPIx1，所以转换也使用 SPIx1。尝试 SPIx4 时 Vivado 的 `Writecfgmem 68-20` 明确拒绝位宽不匹配。若以后要加快为 SPIx4，应从相应 routed checkpoint 设置配置属性后重新导出 bit，再转 BIN；不能把当前 BIN 改名当作 SPIx4。SPI 位宽与 PCIe Gen3 x8 的 lane 数无关。
 
-## 本次验证
+## 原版转换验证
 
 - Vivado `write_cfgmem -format BIN -size 32 -interface SPIx1 -loadbit ...` 成功，0 Error / Warning / Critical Warning。
 - 解析原 bit 的 201 字节文件头后，逐字节核对全部 15,431,132 字节配置内容与 BIN 完全相同。
@@ -29,16 +47,16 @@ Flash 支持多种 SPI 位宽；现有 bit 使用 SPIx1，所以转换也使用 
 - BIN SHA-256：`1ceaad933bb24a0202599fdaee0030b5165af99c78d386ae0a6a31a1017699c9`。
 - BIN 同目录保留 `.prm`、`flash_info.json`、`SHA256SUMS.txt`，转换日志在上一级目录。
 
-这份 BIN 对应原版逻辑，仍保留原版 CDC、DCI、I/O 告警；文件转换不会带入之后的 RTL 修复。修复版 bit/LTX 另见 `CDC_DCI_IO_VALIDATION.md`。
+上述原版 BIN 仍保留原版 CDC、DCI、I/O 告警；文件转换不会带入之后的 RTL 修复。修复版文件见本页开头。
 
 ## 在 Hardware Manager 烧录
 
 1. 板卡供电并连接 JTAG。Open Target 后确认设备为目标 KU5P。
 2. 右键 FPGA → Add Configuration Memory Device，选择 **mt25qu256-spi-x1_x2_x4**。
-3. Program Configuration Memory Device 中选择上述 BIN，PRM 选择同目录同名 `.prm`，按地址 `0x00000000` 使用该启动镜像。
+3. Program Configuration Memory Device 中选择所需版本的 BIN，PRM 选择同目录同名 `.prm`，按地址 `0x00000000` 使用该启动镜像。
 4. Address Range 选择 **Configuration File Only**；勾选 **Erase、Program、Verify**。这会替换地址零开始的现有启动镜像及其覆盖的擦除扇区。
 5. 等待 Program 和 Verify 均成功。按主板手册将启动模式设为 **Master SPI**，再断电上电检查 DONE 和实际运行。尚未获得本板启动开关原理图，因此不指定开关编号或拨动方向。
-6. 自动启动后如需 ILA，在 Hardware Manager 关联原版的 `H7_DAS_window_04f3ca1.ltx`。LTX 保留在电脑上，不烧进 Flash。不要将修复版文件混入这套原版镜像。
+6. 自动启动后如需 ILA，在 Hardware Manager 关联对应版本的 LTX：原版使用 `H7_DAS_window_04f3ca1.ltx`，修复版使用 `H7_DAS_window_cdc_dci_20261123.ltx`。LTX 保留在电脑上，不烧进 Flash。
 
 烧录和断电启动验证分别确认 Flash 写入、配置启动。它们不能代替 DDR 校准、PCIe 枚举、AXI-Lite 读写和 C2H 数据的实际测试。步骤依据 [AMD UG908：Programming a Configuration Memory Device](https://docs.amd.com/r/2025.1-English/ug908-vivado-programming-debugging/Programming-a-Configuration-Memory-Device)。
 
