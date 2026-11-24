@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x770BA7D3B383E114",
+      "boundary_crc": "0x5BE537D27CC38F53",
       "device": "xcku5p-ffvb676-2-i",
       "gen_directory": "../../../../project_1.gen/sources_1/bd/system",
       "name": "system",
@@ -527,6 +527,9 @@
         "direction": "I",
         "left": "31",
         "right": "0"
+      },
+      "capture_raw_adc_0": {
+        "direction": "O"
       }
     },
     "components": {
@@ -835,7 +838,7 @@
       },
       "axi_lite_reg_0": {
         "vlnv": "xilinx.com:user:axi_lite_reg:1.0",
-        "ip_revision": "6",
+        "ip_revision": "7",
         "xci_name": "system_axi_lite_reg_0_0",
         "xci_path": "ip\\system_axi_lite_reg_0_0\\system_axi_lite_reg_0_0.xci",
         "inst_hier_path": "axi_lite_reg_0",
@@ -947,6 +950,12 @@
         "ports": [
           "capture_empty_0",
           "axi_lite_reg_0/capture_empty"
+        ]
+      },
+      "axi_lite_reg_0_capture_raw_adc": {
+        "ports": [
+          "axi_lite_reg_0/capture_raw_adc",
+          "capture_raw_adc_0"
         ]
       },
       "axi_lite_reg_0_capture_ready": {

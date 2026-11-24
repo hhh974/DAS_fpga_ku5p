@@ -76,7 +76,7 @@ module capture_ring_manager #(
     // 窗口模式额外状态；固定块模式不会读取这些端口。
     input       [31:0]        window_slot_bytes , // 当前窗口字节数
     input       [31:0]        window_slot_count , // 当前环可容纳的完整窗口数
-    input       [4:0]         window_flags        // flags[14:10]：armed/overrun/config_error/config_busy/保留
+    input       [4:0]         window_flags        // flags[14:10]：armed/overrun/config_error/config_busy/raw_adc
 );
 
     //-------------配置参数区域-------------//
@@ -149,7 +149,7 @@ module capture_ring_manager #(
         flags, consumed_blocks_o, produced_blocks,
         (WINDOW_MODE ? window_slot_count : BLOCK_COUNT[31:0]),
         (WINDOW_MODE ? window_slot_bytes : BLOCK_BYTES[31:0]),
-        32'h00100000, (WINDOW_MODE ? 32'd2 : 32'd1), STATUS_MAGIC
+        32'h00100000, (WINDOW_MODE ? (window_flags[4] ? 32'd3 : 32'd2) : 32'd1), STATUS_MAGIC
     };
 
     // 进展会清除相应看门狗，单纯等待 busy/ready/data 不算进展。

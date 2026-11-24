@@ -11,7 +11,7 @@ ports = {
     p.findtext("spirit:name", namespaces=ns)
     for p in tree.findall(".//spirit:model/spirit:ports/spirit:port", ns)
 }
-assert {"capture_start", "capture_stop", "window_samples", "trigger_delay", "capture_busy", "capture_ready", "capture_empty", "capture_status"} <= ports
+assert {"capture_start", "capture_stop", "window_samples", "trigger_delay", "capture_busy", "capture_ready", "capture_empty", "capture_status", "capture_raw_adc"} <= ports
 assert not {"current_frame", "user_reg0", "user_reg1", "user_reg2", "user_reg3", "user_reg4"} & ports
 params = {
     p.findtext("spirit:name", namespaces=ns): p.findtext("spirit:value", namespaces=ns)
@@ -42,14 +42,23 @@ for samples in (8, 5000, 251200):
     count = (0x80000000 - 0x00100000) // stride
     assert 0x00100000 + count * stride <= 0x80000000
     assert 0x80000000 - (0x00100000 + count * stride) < stride
-for name in ("window_samples", "trigger_delay", "capture_busy", "capture_ready", "capture_empty", "capture_status"):
+for name in ("window_samples", "trigger_delay", "capture_busy", "capture_ready", "capture_empty", "capture_status", "capture_raw_adc"):
     assert name + "_0" in design["ports"]
     assert "axi_lite_reg_0/" + name in design["nets"]["axi_lite_reg_0_" + name]["ports"]
 assert "sync_fpga" in top
 assert "window_capture_writer" in top and "capture_window_config" in top
+assert ".raw_adc_valid(adc_data_valid)" in top
+assert ".raw_adc_sample0(cha_sample0)" in top and ".raw_adc_sample1(cha_sample1)" in top
+for samples in (8, 16, 24, 5000, 251200):
+    payload = samples * 2
+    stride = ((payload + 31) // 32) * 32
+    count = 0x7FF00000 // stride
+    assert stride % 32 == 0 and payload <= stride < payload + 32
+    assert 0x00100000 + count * stride <= 0x80000000
+    assert 0x80000000 - (0x00100000 + count * stride) < stride
 xdc = (root / "uisrc/04_pin/AD9694_PIN.xdc").read_text(encoding="utf-8")
 assert "PACKAGE_PIN AC13 IOSTANDARD LVCMOS18" in xdc
 assert "[get_ports sync_fpga]" in xdc
-print("PASS: window START/STOP/configuration IP, 12-bit register decode, and updated IP-XACT")
+print("PASS: window START/STOP/source-mode IP, raw CHA wiring, 12-bit decode, IP-XACT and BD port")
 print("PASS: Gen3 x8 / 256-bit AXI / correct MIG model and BD ports")
 print("PASS: window sources, AC13 input, dynamic dense geometry stays within DDR")

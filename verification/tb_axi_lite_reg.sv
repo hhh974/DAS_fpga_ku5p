@@ -28,6 +28,7 @@ module tb_axi_lite_reg;
     wire S_AXI_RVALID;
     reg S_AXI_RREADY = 0;
     wire capture_start, capture_stop;
+    wire capture_raw_adc;
     wire [31:0] window_samples, trigger_delay;
     reg capture_busy=0, capture_ready=1, capture_empty=1;
     reg [31:0] capture_status=0;
@@ -253,7 +254,7 @@ module tb_axi_lite_reg;
         for (address=0; address<64; address=address+1) begin
             if (address==8) begin
                 read_reg(address,5000);
-            end else if (address==0 || address==4 || address==12 || address==16) begin
+            end else if (address==0 || address==4 || address==12 || address==16 || address==20) begin
                 read_reg(address,0);
             end else begin
                 write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
@@ -265,6 +266,26 @@ module tb_axi_lite_reg;
         check_unmapped_stalled(12'h100);
         check_unmapped_stalled(12'hffc);
         expect_commands(2,2);
+
+        // 模式寄存器：默认幅相、读快照、字节使能、非法枚举及安全切换。
+        if(capture_raw_adc!==0) $fatal(1,"Raw mode must reset to polar");
+        send_ar(12'h14); expect_r(0);
+        write_reg(12'h14,1,4'h1,1);
+        if(capture_raw_adc!==1) $fatal(1,"Raw mode output missing");
+        consume_r(0); read_reg(12'h14,1);
+        write_reg(12'h14,32'h00000100,4'h2,2,2'b10); // 高字节保留位不能置位
+        write_reg(12'h14,2,4'h1,0,2'b10);
+        read_reg(12'h14,1);
+        capture_busy=1;
+        write_reg(12'h14,0,4'h1,0,2'b10);
+        write_reg(12'h14,1,4'h1,1,2'b10);
+        write_reg(12'h14,0,4'h0,2); // 零WSTRB仍为无操作
+        capture_busy=0; capture_empty=0;
+        write_reg(12'h14,0,4'h1,2,2'b10);
+        write_reg(12'h14,1,4'h1,1); // 相同模式不改变旧帧解释
+        capture_empty=1;
+        write_reg(12'h14,0,4'hf,0); read_reg(12'h14,0);
+        if(capture_raw_adc!==0) $fatal(1,"Mode switch back to polar failed");
 
         // Hold SLVERR B response while another valid command waits for a slot.
         fork send_aw(12'h1c,0); send_w(32'h1,4'h1,0); join
@@ -336,7 +357,7 @@ module tb_axi_lite_reg;
         if (aw_count!=w_count || w_count!=b_count || ar_count!=r_count ||
             S_AXI_BVALID!==1'b0 || S_AXI_RVALID!==1'b0)
             $fatal(1,"Lost or extra AXI transaction");
-        $display("PASS: START/STOP-only AXI, 12-bit decode, low 64 bytes + 040/100/FFC stalled errors, writes=%0d reads=%0d starts=%0d stops=%0d",
+        $display("PASS: AXI mode default/read snapshot/WSTRB/illegal/busy/unread guards, 12-bit decode and stalled responses; writes=%0d reads=%0d starts=%0d stops=%0d",
                  b_count,r_count,start_count,stop_count);
         $finish;
     end

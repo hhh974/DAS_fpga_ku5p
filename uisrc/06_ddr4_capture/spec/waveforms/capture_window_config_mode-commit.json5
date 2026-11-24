@@ -1,0 +1,13 @@
+{
+  "signal": [
+    {"name": "阶段（非等长周期）", "wave": "========", "data": ["已配置", "START", "UI计算", "UI提交", "ADC握手", "武装", "STOP排空", "空闲"]},
+    {"name": "DATA_MODE", "wave": "=.......", "data": ["1：原始CHA"]},
+    {"name": "busy_host", "wave": "01.....0"},
+    {"name": "host_payload", "wave": "x=......", "data": ["锁定模式、延迟、长度"]},
+    {"name": "raw_adc_ui", "wave": "0..1...."},
+    {"name": "raw_adc_adc", "wave": "0...1..."},
+    {"name": "enable_adc", "wave": "0....10."}
+  ],
+  "head": {"text": "原始模式提交与停止：功能阶段示意，非实测波形"},
+  "config": {"hscale": 3}
+}

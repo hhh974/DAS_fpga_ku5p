@@ -4,7 +4,7 @@
 
 ## 1. 模块目的
 
-START/STOP、窗口样点数、触发延迟和只读状态的AXI-Lite从接口
+START/STOP、窗口样点数、触发延迟、数据源模式和只读状态的AXI-Lite从接口
 
 ## 2. 参数
 
@@ -50,13 +50,15 @@ START/STOP、窗口样点数、触发延迟和只读状态的AXI-Lite从接口
 | `capture_ready` | input | 1 | S_AXI_ACLK | control_or_data | DDR 邮箱已就绪 |
 | `capture_empty` | input | 1 | S_AXI_ACLK | control_or_data | 已发布帧全部消费且采集链空闲 |
 | `capture_status` | input | [31:0] | S_AXI_ACLK | control_or_data | 主机时钟域状态快照，供0x10读取 |
+| `capture_raw_adc` | output | 1 | S_AXI_ACLK | configuration | 0选择幅相、1选择原始CHA；供START锁定 |
 
 ## 5. 周期行为与延迟
 
 - AW/W任意先后到达分别缓存，收齐后提交一次，写响应未接收期间阻止新写。
-- 偏移0/4写bit0产生START/STOP脉冲，读0；8为窗口点数默认5000；12为延迟周期默认0；16只读状态。
+- 偏移0/4写bit0产生START/STOP脉冲，读0；8为窗口点数默认5000；12为延迟周期默认0；16只读状态；20（0x14）为DATA_MODE，复位0=幅相，1=原始CHA。
 - 按WSTRB合并参数再验证；窗口8..251200且8点对齐，非法写返回SLVERR并保留旧值。
-- busy期间拒绝START及参数写；ready=0拒绝START；长度实际变化还要求capture_empty。STOP始终可发。
+- busy期间拒绝START及参数写；ready=0拒绝START；长度或模式实际变化还要求capture_empty。STOP始终可发。
+- 模式写按WSTRB合并后只允许0或1；保留位非零返回SLVERR并保持旧值，零WSTRB为无操作。配置模式读回与STATUS.bit14的已提交模式含义不同。
 - AR握手时锁定数据/响应，RREADY反压期间不变；未对齐、未映射以及只读地址写返回SLVERR。
 
 ## 6. WaveDrom 时序图

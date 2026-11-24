@@ -2,7 +2,7 @@
 //Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-//Date        : Sat Nov 21 21:20:43 2026
+//Date        : Tue Nov 24 15:51:35 2026
 //Host        : happy running 64-bit major release  (build 9200)
 //Command     : generate_target system_wrapper.bd
 //Design      : system_wrapper
@@ -27,6 +27,7 @@ module system_wrapper
     S_FDMA_0_o_fdma_wready,
     capture_busy_0,
     capture_empty_0,
+    capture_raw_adc_0,
     capture_ready_0,
     capture_start_0,
     capture_status_0,
@@ -81,6 +82,7 @@ module system_wrapper
   output S_FDMA_0_o_fdma_wready;
   input capture_busy_0;
   input capture_empty_0;
+  output capture_raw_adc_0;
   input capture_ready_0;
   output capture_start_0;
   input [31:0]capture_status_0;
@@ -136,6 +138,7 @@ module system_wrapper
   wire S_FDMA_0_o_fdma_wready;
   wire capture_busy_0;
   wire capture_empty_0;
+  wire capture_raw_adc_0;
   wire capture_ready_0;
   wire capture_start_0;
   wire [31:0]capture_status_0;
@@ -192,6 +195,7 @@ module system_wrapper
         .S_FDMA_0_o_fdma_wready(S_FDMA_0_o_fdma_wready),
         .capture_busy_0(capture_busy_0),
         .capture_empty_0(capture_empty_0),
+        .capture_raw_adc_0(capture_raw_adc_0),
         .capture_ready_0(capture_ready_0),
         .capture_start_0(capture_start_0),
         .capture_status_0(capture_status_0),

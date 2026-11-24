@@ -10,7 +10,9 @@
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| — | — | 本模块没有可配置参数。 |
+| `DATA_BASE` | 0x00100000 | DDR数据区基址 |
+| `DATA_BYTES` | 0x7FF00000 | 扣除控制区后的DDR容量 |
+| `DEFAULT_SAMPLES` | 5000 | 默认幅相窗口点数 |
 
 ## 3. 时钟与复位
 
@@ -31,8 +33,8 @@
 | `ready_host` | output | 1 | host_clk | control_or_data | DDR 邮箱就绪的主机域同步状态 |
 | `empty_host` | output | 1 | host_clk | control_or_data | 链路空闲且已发布数据全部被消费 |
 | `status_host` | output | [31:0] | host_clk | control_or_data | 各域状态位同步快照，位定义见 README |
-| `ui_clk` | input | 1 | host_clk | clock | DDR FDMA 时钟，几何计算及写游标所属域 |
-| `ui_rstn` | input | 1 | host_clk | reset | DDR 域低有效同步复位 |
+| `ui_clk` | input | 1 | ui_clk | clock | DDR FDMA 时钟，几何计算及写游标所属域 |
+| `ui_rstn` | input | 1 | ui_clk | reset | DDR 域低有效同步复位 |
 | `ready_ui` | input | 1 | ui_clk | control_or_data | DDR 邮箱初始化完成且无邮箱通道故障 |
 | `idle_ui` | input | 1 | ui_clk | control_or_data | ADC、FIFO 和 FDMA 全链路已经排空 |
 | `produced_ui` | input | [31:0] | ui_clk | control_or_data | 已完成写应答的累计正常帧数，低32位 |
@@ -42,7 +44,7 @@
 | `overrun_ui` | input | 1 | ui_clk | control_or_data | 延迟或窗口内出现额外同步沿 |
 | `cfg_apply_ui` | output | 1 | ui_clk | control_or_data | 几何稳定后单拍提交给 DDR 写入器 |
 | `samples_ui` | output | [31:0] | ui_clk | control_or_data | 已提交的每窗口样点数 |
-| `slot_bytes_ui` | output | [31:0] | ui_clk | control_or_data | 已提交的紧密槽跨度，样点数乘4字节 |
+| `slot_bytes_ui` | output | [31:0] | ui_clk | control_or_data | 幅相N*4；原始ceil(N/16)*32字节 |
 | `slot_count_ui` | output | [31:0] | ui_clk | control_or_data | 数据区可容纳的完整窗口数 |
 | `first_addr_ui` | output | [31:0] | ui_clk | control_or_data | 本次 START 的下一帧写地址，保持累计位置 |
 | `last_addr_ui` | output | [31:0] | ui_clk | control_or_data | 当前几何最后一个环槽的起始地址 |
@@ -53,13 +55,17 @@
 | `samples_adc` | output | [31:0] | clk_adc | control_or_data | 握手送达 ADC 域的稳定窗口点数 |
 | `delay_adc` | output | [31:0] | clk_adc | control_or_data | 握手送达 ADC 域的稳定延迟周期数 |
 | `slot_count_adc` | output | [31:0] | clk_adc | control_or_data | 握手送达 ADC 域的稳定环容量 |
+| `cfg_raw_adc_host` | input | 1 | host_clk | configuration | 0幅相、1原始CHA；随START锁定 |
+| `raw_adc_ui` | output | 1 | ui_clk | configuration | 最近成功提交模式，STOP后保持 |
+| `raw_adc_adc` | output | 1 | clk_adc | configuration | ADC配置握手中的模式，enable前稳定 |
 
 ## 5. 周期行为与延迟
 
-- START捕获64位长度/延迟载荷，通过XPM稳定载荷握手送至UI域；STOP优先撤销独立运行电平。
-- 配置阶段busy持续为1；仅idle且ready时提交，改变长度必须produced==consumed。
+- START捕获65位模式/延迟/长度载荷，通过XPM稳定载荷握手送至UI域；STOP优先撤销独立运行电平。
+- 配置阶段busy持续为1；仅idle且ready时提交，改变长度或模式必须produced==consumed。UI域独立复核，不只依赖AXI端检查。
 - 32拍除法计算槽数，64拍除法计算累计64位帧号的槽索引，两轮32拍移位加法计算地址。
-- UI域先更新长度/跨度/首末地址，cfg_apply_ui保持一拍，然后将96位长度/延迟/槽数握手至ADC域。
+- UI域先更新模式/长度/跨度/首末地址，cfg_apply_ui保持一拍，然后将97位模式/槽数/延迟/长度握手至ADC域。
+- STATUS.bit14是最近提交的raw_adc_ui，不是主机尚未START的配置值。
 - ADC配置握手完整释放后才输出enable_adc；STOP取消配置期间尚未发出的武装。
 - 撤销enable后至少等待32个UI周期，再等采集链idle，翻转完成标志返回主机。
 - ready、empty及各独立状态位先在UI域寄存一拍，再送两级主机域同步器，避免组合译码毛刺跨域。
@@ -74,6 +80,17 @@
 ![窗口采集控制阶段](waveforms/capture_window_config_window-contract.svg)
 
 - WaveJSON：[capture_window_config_window-contract.json5](waveforms/capture_window_config_window-contract.json5)
+
+### 模式随 START 提交的阶段关系
+
+```text
+主机写 DATA_MODE=1 → START锁定{模式,延迟,长度} → UI检查旧帧已消费
+  → 计算原始槽跨度/槽数/首末地址 → UI提交模式与几何 → cfg_apply_ui
+  → ADC收到{模式,槽数,延迟,长度} → 完成握手 → enable_adc → 接受新同步沿
+STOP → 撤销武装并排空 → busy=0；已提交模式保持为1
+```
+
+阶段顺序的 WaveJSON：[capture_window_config_mode-commit.json5](waveforms/capture_window_config_mode-commit.json5)。其中跨域和几何计算按功能阶段压缩，不能当作相同长度的时钟周期。指定版本的 WaveDrom 渲染器尚未安装，此新增图只保留文本/WaveJSON，没有生成或替换既有SVG。
 
 ## 7. 边界、反压与错误
 

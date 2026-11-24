@@ -41,7 +41,8 @@
     input   wire                                 capture_busy                ,
     input   wire                                 capture_ready               ,
     input   wire                                 capture_empty               ,
-    input   wire [31:0]                          capture_status
+    input   wire [31:0]                          capture_status              ,
+    output  wire                                 capture_raw_adc
     );
 // AXI-Lite从接口和窗口控制端口的一对一直通包装。
     axi_lite_reg_slave_lite_v1_0_S00_AXI # (
@@ -55,6 +56,7 @@
         .capture_ready            (capture_ready                     ),
         .capture_empty            (capture_empty                     ),
         .capture_status           (capture_status                    ),
+        .capture_raw_adc          (capture_raw_adc                   ),
         .capture_stop             (capture_stop                      ),
         .S_AXI_ACLK               (s00_axi_aclk                      ),
         .S_AXI_ARESETN            (s00_axi_aresetn                   ),

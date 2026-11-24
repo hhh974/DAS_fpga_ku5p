@@ -478,6 +478,8 @@ module top
     wire [1:0] st_writer_state;
     wire [15:0] clk_ratio;
     wire [31:0] window_samples_pcie, trigger_delay_pcie, capture_status_pcie;
+    wire capture_raw_adc_pcie;
+    wire window_raw_adc_ui, window_raw_adc_adc;
     wire capture_busy_pcie, capture_ready_pcie, capture_empty_pcie;
     wire window_enable_adc, window_apply_ui, window_armed_ui, window_overrun_ui;
     wire window_config_error_ui, window_config_busy_ui;
@@ -490,6 +492,7 @@ module top
         .host_clk(pcie_axi_clk), .host_rstn(pcie_axi_rstn),
         .start_command(capture_start_pcie), .stop_command(capture_stop_pcie),
         .cfg_samples_host(window_samples_pcie), .cfg_delay_host(trigger_delay_pcie),
+        .cfg_raw_adc_host(capture_raw_adc_pcie),
         .busy_host(capture_busy_pcie), .ready_host(capture_ready_pcie),
         .empty_host(capture_empty_pcie), .status_host(capture_status_pcie),
         .ui_clk(ui_clk), .ui_rstn(ui_rstn), .ready_ui(ring_ready_ui), .idle_ui(capture_idle_ui),
@@ -502,7 +505,8 @@ module top
         .first_addr_ui(window_first_addr_ui), .last_addr_ui(window_last_addr_ui),
         .config_error_ui(window_config_error_ui), .config_busy_ui(window_config_busy_ui),
         .clk_adc(glblclk), .enable_adc(window_enable_adc),
-        .samples_adc(window_samples_adc), .delay_adc(window_delay_adc), .slot_count_adc(window_slot_count_adc)
+        .samples_adc(window_samples_adc), .delay_adc(window_delay_adc), .slot_count_adc(window_slot_count_adc),
+        .raw_adc_ui(window_raw_adc_ui), .raw_adc_adc(window_raw_adc_adc)
     );
     wire cap_enable = cap_rst_sync[2] && calib_sync_adc[1] && window_enable_adc;
 
@@ -524,6 +528,8 @@ module top
         .cfg_last_addr_ui(window_last_addr_ui),
         .valid(cha_polar_valid), .mag0(cha_magnitude0), .ph0(cha_phase0),
         .mag1(cha_magnitude1), .ph1(cha_phase1),
+        .cfg_raw_adc_adc(window_raw_adc_adc), .raw_adc_valid(adc_data_valid),
+        .raw_adc_sample0(cha_sample0), .raw_adc_sample1(cha_sample1),
         .ui_clk(ui_clk), .ui_rstn(ui_rstn),
         .consumed_blocks_ui(consumed_blocks_ui),
         .fdma_waddr(data_waddr), .fdma_wsize(data_wsize),
@@ -549,7 +555,7 @@ module top
         .clk(ui_clk), .rstn(ui_rstn), .produced_blocks(st_frame_wr_cnt),
         .capture_active(st_capture_active), .capture_idle(capture_idle_ui),
         .window_slot_bytes(window_slot_bytes_ui), .window_slot_count(window_slot_count_ui),
-        .window_flags({1'b0, window_config_busy_ui, window_config_error_ui, window_overrun_ui, window_armed_ui}),
+        .window_flags({window_raw_adc_ui, window_config_busy_ui, window_config_error_ui, window_overrun_ui, window_armed_ui}),
         .command_sequence(command_sequence_ui),
         .capture_faults({st_ring_full, st_write_timeout, st_sample_gap, st_fifo_overflow}),
         .consumed_blocks(consumed_blocks_ui), .ready(ring_ready_ui),
@@ -623,6 +629,7 @@ module top
         .capture_ready_0      (capture_ready_pcie),
         .capture_empty_0      (capture_empty_pcie),
         .capture_status_0     (capture_status_pcie),
+        .capture_raw_adc_0    (capture_raw_adc_pcie),
         .usr_irq_req_0         (1'b0),     // 暂不产生用户中断
 
         .sysclk                 (clk_100m_buf),

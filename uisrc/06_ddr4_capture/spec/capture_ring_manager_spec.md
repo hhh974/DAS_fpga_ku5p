@@ -48,12 +48,13 @@ DDR状态邮箱发布、主机ACK轮询及合法消费游标推进
 | `fdma_rvalid` | input | 1 | clk | control_or_data | 当前读数据有效 |
 | `window_slot_bytes` | input | [31:0] | clk | control_or_data | 当前窗口字节数 |
 | `window_slot_count` | input | [31:0] | clk | control_or_data | 当前环可容纳的完整窗口数 |
-| `window_flags` | input | [4:0] | clk | control_or_data | flags[14:10]：armed/overrun/config_error/config_busy/保留 |
+| `window_flags` | input | [4:0] | clk | control_or_data | flags[14:10]：armed/overrun/config_error/config_busy/raw_adc |
 
 ## 5. 周期行为与延迟
 
 - ACK在复位后初始化一次，地址0；状态地址0x20，每次32字节，快照在写事务内稳定。
-- WINDOW_MODE默认0保持旧连续流协议；开启后状态版本为2，槽跨度/容量由运行时配置输入。
+- WINDOW_MODE默认0保持旧连续流协议1；开启后幅相模式使用版本2、原始ADC模式使用版本3，槽跨度/容量由运行时配置输入。
+- 原始模式flags.bit14=1；模式、版本、stride及游标一起锁定进32字节快照，不在写事务中途更换。
 - ACK魔数和版本保持ACK1/1，消费增量不得超过已提交数量；拒绝回退及超前ACK。
 - flags原有低10位与高16位命令序号保留，窗口模式将window_flags映射到14:10。
 

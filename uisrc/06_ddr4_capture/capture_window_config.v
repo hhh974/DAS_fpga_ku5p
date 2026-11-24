@@ -63,7 +63,7 @@ module capture_window_config #(
     input                                        overrun_ui                  , // 延迟或窗口内出现额外同步沿
     output                                       cfg_apply_ui                , // 几何稳定后单拍提交给 DDR 写入器
     output       [31:0]                          samples_ui                  , // 已提交的每窗口样点数
-    output       [31:0]                          slot_bytes_ui               , // 已提交的紧密槽跨度，样点数乘4字节
+    output       [31:0]                          slot_bytes_ui               , // 已提交的槽跨度；幅相每点4B，原始每点2B并对齐32B
     output       [31:0]                          slot_count_ui               , // 数据区可容纳的完整窗口数
     output       [31:0]                          first_addr_ui               , // 本次 START 的下一帧写地址，保持累计位置
     output       [31:0]                          last_addr_ui                , // 当前几何最后一个环槽的起始地址
@@ -75,7 +75,10 @@ module capture_window_config #(
     output                                       enable_adc                  , // ADC 配置载荷已确认后才拉高的武装请求
     output       [31:0]                          samples_adc                 , // 握手送达 ADC 域的稳定窗口点数
     output       [31:0]                          delay_adc                   , // 握手送达 ADC 域的稳定延迟周期数
-    output       [31:0]                          slot_count_adc // 握手送达 ADC 域的稳定环容量
+    output       [31:0]                          slot_count_adc              , // 握手送达 ADC 域的稳定环容量
+    input                                        cfg_raw_adc_host            , // 主机选择：0幅相，1原始CHA
+    output                                       raw_adc_ui                  , // 已提交模式，与DDR槽几何一起生效
+    output                                       raw_adc_adc                   // ADC握手载荷中的模式，武装前稳定
 );
     //-------------状态参数区域-------------//
     localparam [1:0] H_IDLE    = 2'd0;
@@ -103,10 +106,10 @@ module capture_window_config #(
     reg [3:0] ui_state, ui_next; // DDR 几何计算和武装控制的当前状态；DDR 控制的组合下一状态
 
     //--------------配置握手信号--------------//
-    reg  [63:0] host_payload; // START 锁定的64位延迟/长度载荷
+    reg  [64:0] host_payload; // START 原子锁定模式、延迟及长度
     reg         host_send; // 保持直到 UI 域确认配置已收到
     wire        host_received; // UI 域返回的源握手确认
-    wire [63:0] ui_payload; // 主机参数的稳定跨域结果
+    wire [64:0] ui_payload; // 主机参数的稳定跨域结果
     wire        ui_payload_valid; // 主机配置已到达 UI 域的单拍指示
     reg         run_host; // START 置位、STOP 清零的运行电平
     wire        run_ui; // 主机运行电平经两级同步后的结果
@@ -114,16 +117,20 @@ module capture_window_config #(
     reg         done_toggle_ui; // 每次排空结束翻转一次，避免跨域丢脉冲
     wire        done_toggle_host; // 排空完成标记同步至主机域
     reg         done_at_start_host; // START 时记录的完成标记，用于识别本轮结束
-    reg  [95:0] adc_payload_ui; // 稳定的环容量、延迟及长度，ADC 握手期间不变
+    reg  [96:0] adc_payload_ui; // 模式、环容量、延迟及长度，ADC握手期间不变
     reg         adc_send_ui; // ADC 参数发送握手保持电平
     wire        adc_received_ui; // ADC 域已接收完整载荷的确认
-    wire [95:0] adc_payload; // ADC 域稳定配置载荷
+    wire [96:0] adc_payload; // ADC 域稳定配置载荷
     wire        adc_payload_valid; // XPM 内部确认模式的接收指示，运行准入由确认返回控制
     reg         run_adc_ui; // 完成 ADC 配置确认后生成的运行电平
 
     //--------------运行时几何--------------//
     reg  [31:0] requested_samples_ui; // 待提交的主机窗口点数
     reg  [31:0] requested_delay_ui; // 待提交的主机触发延迟
+    reg         requested_raw_adc_ui; // 待提交格式，不能独立于长度跨域
+    reg         raw_adc_ui_o; // 最近成功提交的格式，STOP后仍用于解释DDR旧帧
+    wire [31:0] requested_raw_bytes_ui; // 原始数据按32字节拍向上对齐
+    wire [31:0] requested_stride_ui; // 当前模式的DDR槽跨度
     reg  [31:0] samples_ui_o; // 当前已提交窗口点数
     reg  [31:0] slot_bytes_ui_o; // 当前已提交槽跨度
     reg  [31:0] slot_count_ui_o; // 当前已提交完整槽数
@@ -170,7 +177,9 @@ module capture_window_config #(
     assign div_quotient_next    = {div_quotient_ui[30:0], div_subtract_ui};
     assign mul_next_ui          = mul_factor_ui[0] ? mul_sum_ui + mul_term_ui : mul_sum_ui;
     assign data_empty_ui        = idle_ui && (produced_ui == consumed_ui);
-    assign status_bits_ui      = {3'd0, fault_status_ui, config_busy_ui,
+    assign requested_raw_bytes_ui = ((requested_samples_ui + 32'd15) >> 4) << 5;
+    assign requested_stride_ui = requested_raw_adc_ui ? requested_raw_bytes_ui : (requested_samples_ui << 2);
+    assign status_bits_ui      = {2'd0, raw_adc_ui_o, fault_status_ui, config_busy_ui,
                                   config_error_ui_o, overrun_ui, armed_ui, ready_ui};
 
     //-------------输出信号连线-------------//
@@ -188,6 +197,8 @@ module capture_window_config #(
     assign samples_adc         = adc_payload[31:0];
     assign delay_adc           = adc_payload[63:32];
     assign slot_count_adc      = adc_payload[95:64];
+    assign raw_adc_ui          = raw_adc_ui_o;
+    assign raw_adc_adc         = adc_payload[96];
 
     //--------------主机状态机--------------//
     always @(posedge host_clk) begin
@@ -221,7 +232,7 @@ module capture_window_config #(
     // STOP 不等配置握手结束；运行电平独立送达 UI 域以取消尚未开始的窗口。
     always @(posedge host_clk) begin
         if (!host_rstn) begin
-            host_payload       <= 64'd0;
+            host_payload       <= 65'd0;
             host_send          <= 1'b0;
             run_host           <= 1'b0;
             busy_host_o        <= 1'b0;
@@ -231,7 +242,7 @@ module capture_window_config #(
             case (host_state)
                 H_IDLE: begin
                     if (start_command && !stop_command) begin
-                        host_payload       <= {cfg_delay_host, cfg_samples_host};
+                        host_payload       <= {cfg_raw_adc_host, cfg_delay_host, cfg_samples_host};
                         host_send          <= 1'b1;
                         run_host           <= 1'b1;
                         busy_host_o        <= 1'b1;
@@ -274,7 +285,8 @@ module capture_window_config #(
             U_CHECK: begin
                 if (!idle_ui || !ready_ui || requested_samples_ui < 8 ||
                     requested_samples_ui > 251200 || requested_samples_ui[2:0] != 0 ||
-                    ((requested_samples_ui != samples_ui_o) && (produced_ui != consumed_ui))) begin
+                    (((requested_samples_ui != samples_ui_o) || (requested_raw_adc_ui != raw_adc_ui_o)) &&
+                     (produced_ui != consumed_ui))) begin
                     ui_next = U_ERROR;
                 end else begin
                     ui_next = U_COUNT;
@@ -322,13 +334,15 @@ module capture_window_config #(
         if (!ui_rstn) begin
             requested_samples_ui <= DEFAULT_SAMPLES;
             requested_delay_ui   <= 32'd0;
+            requested_raw_adc_ui <= 1'b0;
+            raw_adc_ui_o         <= 1'b0;
             samples_ui_o         <= DEFAULT_SAMPLES;
             slot_bytes_ui_o      <= DEFAULT_SAMPLES * 4;
             slot_count_ui_o      <= DATA_BYTES / (DEFAULT_SAMPLES * 4);
             first_addr_ui_o      <= DATA_BASE;
             last_addr_ui_o       <= DATA_BASE + (DATA_BYTES / (DEFAULT_SAMPLES * 4) - 1) * (DEFAULT_SAMPLES * 4);
             config_error_ui_o    <= 1'b0;
-            adc_payload_ui       <= 96'd0;
+            adc_payload_ui       <= 97'd0;
             adc_send_ui          <= 1'b0;
             run_adc_ui           <= 1'b0;
             done_toggle_ui       <= 1'b0;
@@ -353,6 +367,7 @@ module capture_window_config #(
                     if (ui_payload_valid) begin
                         requested_samples_ui <= ui_payload[31:0];
                         requested_delay_ui   <= ui_payload[63:32];
+                        requested_raw_adc_ui <= ui_payload[64];
                         config_error_ui_o    <= 1'b0;
                     end
                 end
@@ -360,8 +375,8 @@ module capture_window_config #(
                     if (ui_next == U_ERROR) begin
                         config_error_ui_o <= 1'b1;
                     end else begin
-                        computed_stride_ui <= requested_samples_ui << 2;
-                        div_denominator_ui <= requested_samples_ui << 2;
+                        computed_stride_ui <= requested_stride_ui;
+                        div_denominator_ui <= requested_stride_ui;
                         div_shift_ui       <= {DATA_BYTES, 32'd0};
                         div_remainder_ui   <= 32'd0;
                         div_quotient_ui    <= 32'd0;
@@ -421,13 +436,14 @@ module capture_window_config #(
                 end
                 U_ADDR: begin
                     samples_ui_o    <= requested_samples_ui;
+                    raw_adc_ui_o     <= requested_raw_adc_ui;
                     slot_bytes_ui_o <= computed_stride_ui;
                     slot_count_ui_o <= computed_count_ui;
                     first_addr_ui_o <= DATA_BASE + computed_first_ui;
                     last_addr_ui_o  <= DATA_BASE + computed_last_ui;
                 end
                 U_APPLY: begin
-                    adc_payload_ui <= {computed_count_ui, requested_delay_ui, requested_samples_ui};
+                    adc_payload_ui <= {requested_raw_adc_ui, computed_count_ui, requested_delay_ui, requested_samples_ui};
                 end
                 U_SEND: begin
                     adc_send_ui <= 1'b1;
@@ -476,7 +492,7 @@ module capture_window_config #(
 
     //------------跨时钟模块例化------------//
     xpm_cdc_handshake #(
-        .WIDTH                    (64                                ),
+        .WIDTH                    (65                                ),
         .DEST_EXT_HSK             (0                                 ),
         .DEST_SYNC_FF             (2                                 ),
         .SRC_SYNC_FF              (2                                 )
@@ -491,7 +507,7 @@ module capture_window_config #(
         .dest_ack                 (1'b0                              )
     );
     xpm_cdc_handshake #(
-        .WIDTH                    (96                                ),
+        .WIDTH                    (97                                ),
         .DEST_EXT_HSK             (0                                 ),
         .DEST_SYNC_FF             (2                                 ),
         .SRC_SYNC_FF              (2                                 )

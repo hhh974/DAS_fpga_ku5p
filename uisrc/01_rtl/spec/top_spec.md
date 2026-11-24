@@ -71,6 +71,8 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 
 - 新增sync_fpga输入对应J8/AC13，原有ADC、算法、DDR4 MT40A512M16HA-083E和PCIe Gen3x8配置保持。
 - BD将参数/状态导出至顶层，capture_window_config完成PCIe/UI/ADC间配置握手；窗口写端仅保存选中数据。
+- BD新增capture_raw_adc_0，连接配置握手的主机模式输入；模式随START送达ADC后保持。原始路径直接接jesd_rx_unpack的cha_sample0/1和adc_data_valid，绕过正交解调/CORDIC，算法仍可由ILA独立观察。
+- 默认幅相保持原32位样点格式；原始CHA采用14位符号扩展为16位，DDR槽仅尾部对齐32字节。两种路径共用原u_fifo/u_writer/FDMA和PCIe，外部引脚与时钟不变。
 - 板载 100 MHz 经 `ddr_dci_startup` 产生一次 DCIRESET 复位，等待 LOCKED 三级同步后释放 MIG。BD `sysrst_n` 实际为高有效，连接 `ddr_sys_reset`；不能按端口后缀误接成低有效。采集侧仍由 MIG 校准完成条件产生原有复位。
 - 首1MiB邮箱布局保留；活动XPR改用window_capture_writer和capture_window_config。
 

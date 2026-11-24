@@ -50,6 +50,7 @@
 | `capture_ready` | input | 1 | s00_axi_aclk | control_or_data | Ports of Axi Slave Bus Interface S00_AXI |
 | `capture_empty` | input | 1 | s00_axi_aclk | control_or_data | Ports of Axi Slave Bus Interface S00_AXI |
 | `capture_status` | input | [31:0] | s00_axi_aclk | control_or_data | Ports of Axi Slave Bus Interface S00_AXI |
+| `capture_raw_adc` | output | 1 | s00_axi_aclk | configuration | DATA_MODE.bit0直通输出，不增加流水 |
 
 ## 5. 周期行为与延迟
 

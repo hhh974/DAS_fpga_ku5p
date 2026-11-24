@@ -4,7 +4,7 @@
 
 ## 1. 模块目的
 
-J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
+J8外部沿触发的窗口、延迟、可选幅相/原始CHA组包及DDR环写入
 
 ## 2. 参数
 
@@ -18,7 +18,7 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 
 ## 3. 时钟与复位
 
-- `clk_adc`：ADC/JESD 250 MHz，上升沿处理相邻两个幅相样点；`rstn_adc` 为该域低有效同步复位。
+- `clk_adc`：ADC/JESD 250 MHz，上升沿处理所选数据源的相邻两个样点；`rstn_adc` 为该域低有效同步复位。
 - `ui_clk`：DDR UI 时钟，上升沿处理 FIFO 读出与 FDMA；`ui_rstn` 为该域低有效同步复位。本模块没有 host_clk 域。
 
 ## 4. 接口信号规范
@@ -40,7 +40,7 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 | `ui_clk` | input | 1 | ui_clk | clock | FIFO 读端及 FDMA 写入时钟 |
 | `ui_rstn` | input | 1 | ui_clk | reset | UI 域低有效同步复位 |
 | `cfg_apply_ui` | input | 1 | ui_clk | control_or_data | 排空后提交写端运行时几何 |
-| `cfg_samples_ui` | input | [31:0] | ui_clk | control_or_data | 窗口样点数，按8点对齐 |
+| `cfg_samples_ui` | input | [31:0] | ui_clk | compatibility | 保留旧接口；写拍数改由cfg_slot_bytes_ui/32确定，综合时无负载 |
 | `cfg_slot_bytes_ui` | input | [31:0] | ui_clk | control_or_data | 一个窗口的字节数 |
 | `cfg_first_addr_ui` | input | [31:0] | ui_clk | control_or_data | 累计帧游标所对应的下一个写地址 |
 | `cfg_last_addr_ui` | input | [31:0] | ui_clk | control_or_data | 当前环最后一槽的起始地址 |
@@ -62,12 +62,19 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 | `st_armed` | output | 1 | ui_clk | control_or_data | 当前可以接受新的外部同步沿 |
 | `st_trigger_overrun` | output | 1 | ui_clk | control_or_data | 窗口/延迟阶段出现额外同步沿 |
 | `st_writer_state` | output | [  1:0] | ui_clk | control_or_data | 底层写入状态，保留原有调试编码 |
+| `cfg_raw_adc_adc` | input | 1 | clk_adc | configuration | START握手提交的模式，整段运行保持 |
+| `raw_adc_valid` | input | 1 | clk_adc | validity | 与JESD解包后的原始样点同拍 |
+| `raw_adc_sample0` | input | [13:0] | clk_adc | data | CHA较早的14位补码样点 |
+| `raw_adc_sample1` | input | [13:0] | clk_adc | data | CHA下一时刻的14位补码样点 |
 
 ## 5. 周期行为与延迟
 
 - sync_fpga两级同步并检测上升沿，持续高电平仅产生一次触发。未武装时的边沿忽略。
-- 识别沿E，增加延迟D后，从E+D+1采样N/2个连续周期；每周期两个32位样点。
-- N为8点倍数，8..251200，默认5000。四对样点组成256bit，先到点置低位。
+- 识别沿E，增加延迟D后，从E+D+1采样N/2个连续周期；每周期两个所选源的样点。
+- N为8点倍数，8..251200，默认5000。幅相四对32位样点、原始八对16位样点组成256bit，先到点置低位。
+- 原始14位补码先符号扩展到16位；若N不是16的倍数，末拍低128位为最后8点，高128位补零。组包不新增有效样点或改变窗口时长。
+- 只检查所选源valid；原始模式不受算法valid缺拍影响，幅相模式不受raw_adc_valid影响。
+- 原始模式不自动补偿DSP流水线延迟；两个模式的光路/算法延迟应分别标定。
 - 仅进入实际采样时预留一个槽；延迟期间STOP取消，不产生虚假预留。采样期间STOP完整收尾。
 - 窗口/延迟期间额外上升沿锁存overrun，当前窗口仍完成，随后不再接触发；新一轮STOP/START清除。
 - 累计预留减消费达到配置槽数时拒绝下一窗口，不覆盖旧数据；ACK本身不解除环满。
@@ -83,6 +90,19 @@ J8外部沿触发的窗口、延迟、幅相组包及紧密DDR环写入
 ![窗口采集控制阶段](waveforms/window_capture_writer_window-contract.svg)
 
 - WaveJSON：[window_capture_writer_window-contract.json5](waveforms/window_capture_writer_window-contract.json5)
+
+### 原始数据末拍的周期关系
+
+以下为 N=8、valid 连续且 FIFO 未满的最小窗口。表中动作均发生在该列的 ADC 时钟上升沿；它是接口时序说明，不是仿真截图。
+
+| 动作 | T0 | T1 | T2 | T3 | T4 |
+| --- | --- | --- | --- | --- | --- |
+| 接受的原始样点 | S0/S1 | S2/S3 | S4/S5 | S6/S7 | 无 |
+| 采样前 pair_index | 0 | 1 | 2 | 3 | — |
+| 更新 packed_beat_adc | — | — | — | 低128位为S0..S7，高128位为0 | 保持 |
+| FIFO 写入 | — | — | — | — | 写入上述256位拍 |
+
+其中每个 S 为符号扩展后的16位值，S0位于 `[15:0]`、S7位于 `[127:112]`。N=16时在第八对样点处形成完整拍，无补零；N=24时先形成一个完整拍，再形成上述半有效末拍。FDMA拍数统一取 `cfg_slot_bytes_ui/32`，不再按幅相格式推导。
 
 ## 7. 边界、反压与错误
 

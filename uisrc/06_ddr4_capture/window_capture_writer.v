@@ -83,7 +83,11 @@ module window_capture_writer #(
     output                                       st_idle                     , // 整链连续四个 UI 周期确认空闲
     output                                       st_armed                    , // 当前可以接受新的外部同步沿
     output                                       st_trigger_overrun          , // 窗口/延迟阶段出现额外同步沿
-    output       [  1:0]                         st_writer_state              // 底层写入状态，保留原有调试编码
+    output       [  1:0]                         st_writer_state             , // 底层写入状态，保留原有调试编码
+    input                                        cfg_raw_adc_adc             , // START握手提交的模式，整个采集段保持
+    input                                        raw_adc_valid               , // JESD解包后的有效标志，与原始样点同拍
+    input        [ 13:0]                         raw_adc_sample0             , // CHA较早的14位补码样点
+    input        [ 13:0]                         raw_adc_sample1               // CHA紧随其后的14位补码样点
 );
 
     //-------------配置参数区域-------------//
@@ -132,6 +136,9 @@ module window_capture_writer #(
     reg                                 sample_gap_adc            ; // 块内 valid 缺拍的锁存故障
     reg                                 ring_full_adc             ; // 新块无可用环槽的锁存状态
     reg       [191:0]                   pack_shift_adc            ; // 保存组包所需的前三对样点
+    reg       [223:0]                   raw_shift_adc             ; // 原始模式保存前七对16位样点
+    wire      [ 31:0]                   raw_pair_adc              ; // 两个14位补码符号扩展到16位，较早样点在低位
+    wire                                selected_valid_adc        ; // 只检查所选数据源的有效性
     reg       [255:0]                   packed_beat_adc           ; // 已合成的完整 256 bit 数据拍
     reg                                 packed_beat_pending_adc   ; // 上一拍完成组包，等待本拍写 FIFO
 
@@ -194,7 +201,10 @@ module window_capture_writer #(
                                       capture_allowed_adc && !ring_full_adc && !trigger_overrun_adc;
     assign capture_fault_adc        = fifo_overflow_adc || sample_gap_adc || write_timeout_adc_sync[1]; // 三类锁存故障共同禁止新样点进入数据链
     assign capture_allowed_adc      = fifo_read_ready_adc_sync[1] && !fifo_wr_rst_busy && !capture_fault_adc; // FIFO 两侧已可用且不存在采集故障
-    assign sample_gap_now_adc       = capture_running_adc && !valid;             // 仅块内缺拍算故障
+    assign selected_valid_adc       = cfg_raw_adc_adc ? raw_adc_valid : valid;
+    assign raw_pair_adc             = {{2{raw_adc_sample1[13]}}, raw_adc_sample1,
+                                      {2{raw_adc_sample0[13]}}, raw_adc_sample0};
+    assign sample_gap_now_adc       = capture_running_adc && !selected_valid_adc; // 只将所选数据源的窗口内缺拍锁存为故障
     assign fifo_overflow_now_adc    = packed_beat_pending_adc && fifo_full;      // 已有完整拍但无写入空间
     assign block_end_adc            = pair_index_adc == (cfg_samples_adc[31:1] - 1'b1);   // 块边界由固定长度确定
     assign reserved_blocks_adc      = started_blocks_adc - consumed_blocks_adc; // 累计游标采用无符号回卷差值
@@ -207,8 +217,10 @@ module window_capture_writer #(
 
     // 四对样点按时间顺序放入一个 256 bit 拍，先到样点位于低位。
     assign sample_pair_adc          = {ph1, mag1, ph0, mag0}; // 每个 ADC 时钟输入的 64 bit 样点对
-    assign take_sample_pair_adc     = capture_running_adc && valid && capture_allowed_adc; // 块采集中且样点有效时才更新组包数据
-    assign pack_beat_now_adc        = take_sample_pair_adc && pair_index_adc[1:0] == 2'd3; // 第四对有效样点到来时锁定完整数据拍
+    assign take_sample_pair_adc     = capture_running_adc && selected_valid_adc && capture_allowed_adc;
+    assign pack_beat_now_adc        = take_sample_pair_adc &&
+                                     (cfg_raw_adc_adc ? ((pair_index_adc[2:0] == 3'd7) || block_end_adc) :
+                                                        (pair_index_adc[1:0] == 2'd3));
     assign fifo_write_en            = packed_beat_pending_adc && !fifo_full && capture_allowed_adc; // 环满不屏蔽最后一个完整拍
 
     // 空闲必须同时满足源端无活动、FIFO 排空、写状态空闲且 FDMA 无在途事务。
@@ -502,20 +514,32 @@ module window_capture_writer #(
         end
     end
 
-    // 第四对样点到来时合成数据拍；下一拍由 pending 驱动 FIFO 写入。
+    // 幅相每四对、原始每八对合成一拍；原始半拍尾部补零，下一拍由pending写FIFO。
     // 保留非阻塞赋值的旧值语义，不能把 pack_shift_adc 的更新提前到当前拼接。
     always @(posedge clk_adc) begin
         if (!rstn_adc) begin
             pack_shift_adc           <= 0;
+            raw_shift_adc            <= 0;
             packed_beat_adc          <= 0;
             packed_beat_pending_adc  <= 0;
         end else begin
             packed_beat_pending_adc  <= pack_beat_now_adc && !fifo_overflow_now_adc;
             if (take_sample_pair_adc) begin
-                pack_shift_adc       <= {sample_pair_adc, pack_shift_adc[191:64]};
+                if (cfg_raw_adc_adc) begin
+                    raw_shift_adc    <= {raw_pair_adc, raw_shift_adc[223:32]};
+                end else begin
+                    pack_shift_adc   <= {sample_pair_adc, pack_shift_adc[191:64]};
+                end
             end
             if (pack_beat_now_adc) begin
-                packed_beat_adc      <= {sample_pair_adc, pack_shift_adc};
+                if (!cfg_raw_adc_adc) begin
+                    packed_beat_adc  <= {sample_pair_adc, pack_shift_adc};
+                end else if (pair_index_adc[2:0] == 3'd7) begin
+                    packed_beat_adc  <= {raw_pair_adc, raw_shift_adc};
+                end else begin
+                    // 窗口始终8点对齐；原始模式末拍可能只有8点，高128位固定补零。
+                    packed_beat_adc  <= {128'd0, raw_pair_adc, raw_shift_adc[223:128]};
+                end
             end
         end
     end
@@ -570,7 +594,7 @@ module window_capture_writer #(
         .clk                      (ui_clk                            ), // UI 域事务时钟
         .rstn                     (ui_rstn                           ), // 低有效同步复位
         .cfg_apply                (cfg_apply_ui                      ), // 排空时提交当前窗口配置
-        .cfg_frame_beats          (cfg_samples_ui[18:3]              ), // 八个样点组成一拍
+        .cfg_frame_beats          (cfg_slot_bytes_ui[20:5]           ), // 两种模式均使用对齐后的槽字节数除32
         .cfg_slot_bytes           (cfg_slot_bytes_ui                 ),
         .cfg_last_addr            (cfg_last_addr_ui                  ),
         .cfg_start_addr           (cfg_first_addr_ui                 ),

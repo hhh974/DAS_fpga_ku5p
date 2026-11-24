@@ -4,7 +4,7 @@
     "xci_name": "system_axi_lite_reg_0_0",
     "cell_name": "axi_lite_reg_0",
     "component_reference": "xilinx.com:user:axi_lite_reg:1.0",
-    "ip_revision": "6",
+    "ip_revision": "7",
     "gen_directory": "../../../../../../project_1.gen/sources_1/bd/system/ip/system_axi_lite_reg_0_0",
     "parameters": {
       "component_parameters": {
@@ -33,7 +33,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "6" } ],
+        "IPREVISION": [ { "value": "7" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../../../project_1.gen/sources_1/bd/system/ip/system_axi_lite_reg_0_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
@@ -72,7 +72,8 @@
         "capture_busy": [ { "direction": "in" } ],
         "capture_ready": [ { "direction": "in" } ],
         "capture_empty": [ { "direction": "in" } ],
-        "capture_status": [ { "direction": "in", "size_left": "31", "size_right": "0" } ]
+        "capture_status": [ { "direction": "in", "size_left": "31", "size_right": "0" } ],
+        "capture_raw_adc": [ { "direction": "out" } ]
       },
       "interfaces": {
         "S00_AXI": {
@@ -185,5 +186,5 @@
       }
     }
   },
-  "checksum": "f099580c"
+  "checksum": "9fc84e6e"
 }
