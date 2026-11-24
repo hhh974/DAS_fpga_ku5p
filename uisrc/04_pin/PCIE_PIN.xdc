@@ -55,3 +55,12 @@ set_property PACKAGE_PIN AF2 [get_ports {pcie_rxp[7]}]
 set_property PACKAGE_PIN AF1 [get_ports {pcie_rxn[7]}]
 set_property PACKAGE_PIN AF7 [get_ports {pcie_txp[7]}]
 set_property PACKAGE_PIN AF6 [get_ports {pcie_txn[7]}]
+
+# 主板用户 LED：Bank64，与 AD9694_SYNC1_P 保持 LVCMOS18；高电平点亮。
+# MOS 栅极的外部 1.2 V 上拉不代表 Bank64 的 VCCO，不能据此选 LVCMOS12。
+# LED1 / D3 显示 user_lnk_up；LED2 / D5 显示 PERST# 释放状态。
+# RTL 使用开漏：灭灯驱动 0，亮灯输出 Z，由板上 4.7 kΩ 电阻拉至 1.2 V。
+set_property -dict {PACKAGE_PIN AC16 IOSTANDARD LVCMOS18 DRIVE 4 SLEW SLOW} [get_ports led_pcie_link]
+set_property -dict {PACKAGE_PIN AE18 IOSTANDARD LVCMOS18 DRIVE 4 SLEW SLOW} [get_ports led_pcie_reset_released]
+# LED 没有外部采样时钟，仅豁免到指示灯输出的路径；不豁免内部同步级间时序。
+set_false_path -to [get_ports {led_pcie_link led_pcie_reset_released}]

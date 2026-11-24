@@ -1,0 +1,62 @@
+PCIe 主板 LED 观察功能
+日期：2026-11-24（Asia/Shanghai）
+工程：D:/vivado_project/H7_KU5P/project_1.xpr
+基础提交：c500583
+
+一、信号含义
+LED1 / D3 / AC16：XDMA user_lnk_up，经板载 100 MHz 两级同步后亮灯。
+LED2 / D5 / AE18：PCIe PERST#，经板载 100 MHz 两级同步后亮灯；亮表示复位已释放。
+两路使用 clk_100m_buf，不依赖 XDMA axi_aclk、MIG ui_clk、JESD 时钟或 J8 脉冲。
+同步寄存器配置初值为 0，带 ASYNC_REG=TRUE、SHREG_EXTRACT=NO。
+原 pcie_perst_n 到 system_i.reset_rtl_0 的连接保持不变，LED 不反馈到任何控制路径。
+
+二、板级电气连接
+用户给出的电路：MOS 低边开关，栅极高时 LED 亮；R130/R135 各以 4.7 kΩ 上拉至 1.2 V。
+AC16/AE18 属于 Bank64，该 bank 现有 AC26/AD9694_SYNC1_P 已使用 LVCMOS18。
+因此两个 LED 沿用 LVCMOS18、DRIVE=4、SLEW=SLOW，不修改原 ADC 引脚电平。
+使用显式 OBUFT，I 固定为 0、T 接同步第二级：状态 0 主动拉低灭灯，状态 1 高阻释放，
+由外部电阻拉到 1.2 V 点亮。FPGA 不主动向此 1.2 V 上拉网络输出 1.8 V。
+物理 Bank 及 IOSTANDARD 一致性已由 Vivado 器件数据库和展开后的实际端口属性核对；未测量板卡电源。
+
+三、时序与观察边界
+link 状态仅豁免至 pcie_link_led_sync_reg[0]/D。
+PERST# 沿用已有外部异步复位路径例外；不扩大时钟组隔离范围。
+LED 是无外部采样时钟的指示输出，仅输出端点作 false path，内部两级间继续计时。
+两个灯显示当前电平，不锁存瞬间掉链、复位历史，也不指示协商速率或 lane 宽度。
+
+在新程序已配置且板载 100 MHz 正常运行的条件下：
+- LED2 亮、LED1 灭：已观察到 PERST# 释放，但链路未建立。
+- 两灯亮：PERST# 已释放，PCIe 链路建立；仍需主机确认枚举、驱动和 DMA 读写。
+- 两灯灭：观察到 PERST# 低及 link 低；若程序或板载时钟未正常运行，不能仅据灯判断复位。
+重启过程中的短暂切换可能肉眼看不见；需要精确时序时仍应增加 ILA 或测量 PERST/REFCLK。
+
+四、验证
+1. 原始 RTL 文本保护检查通过：撤去新增 LED 端口、观察区和一条 BD 状态连接后，
+   顶层与修改前完全一致。当前活动源文件与备份一致性也已检查。
+2. Vivado 2026.1 全顶层 RTL 展开通过，确认两 LED 输出、BD user_lnk_up_0 接线，
+   原 PERST 直连关系，以及 AC16/AE18/AC26 同为 Bank64、LVCMOS18。
+   使用实际自定义 RTL/BD wrapper，复杂厂商 IP 使用既有 vendor_interfaces.v 接口边界；
+   这是 RTL 接口展开，不是完整硬核网表实现。该展开有 103 Warnings、0 Critical Warnings、0 Errors。
+3. 独立 LED 综合通过：从候选 top.v 逐字提取观察区，仅增加验证模块的输入/输出边界，
+   使用真实 Vivado UNISIM 原语综合；18 Infos、0 Warnings、0 Critical Warnings、0 Errors。
+   验证四个 FDRE、INIT=0、ASYNC_REG=TRUE，以及两个 OBUFT 的 I 均来自 GND。
+   两条同步级间路径仍被正常计时；link 级间综合估算 setup slack 为 +9.567 ns，非布线后时序结果。
+   report_cdc 仅有两条 CDC-3 Info，深度均为 2，无 CDC Warning/Critical。
+   局部 BIVC-1/NSTD-1 检查零违规。独立验证的三个输入只作为测试边界设置电平，未修改真实板卡输入约束。
+   第一次组合脚本在局部综合时继承了全顶层 XDC，产生不存在端口的验证环境告警；
+   已在全新内存工程中单独重跑局部综合/CDC/DRC并通过，最终依据 validate_led_standalone.log。
+   完整顶层接口验证依据 validate_pcie_led.log 中顶层 RTL 展开和 PIN_CHECK 阶段。
+
+严格技能门禁（修改前 / 修改后）：
+compile：passed / passed。
+ast、readability、comment、naming、profile：failed / failed。
+testbench、toolchain：not_requested / not_requested（该表仅指技能门禁，实际 Vivado 检查见上文）。
+修改前 1278 errors / 36 strict warnings，修改后 1328 / 40。
+包括全顶层既有格式、命名、接口可见性问题，以及新增逻辑的通用风格规则诊断；未自动重排历史 RTL。
+原生严格门禁未通过，不能将 Vivado 结果描述为所有技能门禁通过。
+
+报告目录：_report/pcie_led_20261124/。
+包括修改前备份、候选源、门禁报告、顶层展开日志、独立综合脚本/日志和局部检查点。
+未新增采集数据链路的仿真用例，未重新进行全工程综合、布局布线、全设计 CDC/时序或上板验证。
+未生成新 bitstream/ltx；H7_DAS_window_cdc_dci_20261123.bit 不包含此次 LED 功能。
+用户原有 project_1.xpr 未提交修改予以保留，不纳入本次提交。

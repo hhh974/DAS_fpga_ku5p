@@ -66,6 +66,8 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 | `ddr4_rtl_0_odt` | output | [0:0] | glblclk | control_or_data | ddr4_rtl_0_odt，语义及握手见本模块周期行为 |
 | `ddr4_rtl_0_reset_n` | output | 1 | glblclk | control_or_data | ddr4_rtl_0_reset_n，语义及握手见本模块周期行为 |
 | `ddr4_rtl_0_act_n` | output | 1 | glblclk | control_or_data | ddr4_rtl_0_act_n，语义及握手见本模块周期行为 |
+| `led_pcie_link` | output | 1 | clk_100m_buf | status | LED1 / D3 / AC16，开漏释放后亮灯表示 XDMA user_lnk_up 已建立链路 |
+| `led_pcie_reset_released` | output | 1 | clk_100m_buf | status | LED2 / D5 / AE18，开漏释放后亮灯表示主机 PERST# 已释放 |
 
 ## 5. 周期行为与延迟
 
@@ -75,6 +77,9 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 - 默认幅相保持原32位样点格式；原始CHA采用14位符号扩展为16位，DDR槽仅尾部对齐32字节。两种路径共用原u_fifo/u_writer/FDMA和PCIe，外部引脚与时钟不变。
 - 板载 100 MHz 经 `ddr_dci_startup` 产生一次 DCIRESET 复位，等待 LOCKED 三级同步后释放 MIG。BD `sysrst_n` 实际为高有效，连接 `ddr_sys_reset`；不能按端口后缀误接成低有效。采集侧仍由 MIG 校准完成条件产生原有复位。
 - 首1MiB邮箱布局保留；活动XPR改用window_capture_writer和capture_window_config。
+- PCIe LED 使用独立板载 100 MHz 时钟，将 BD `user_lnk_up_0` 和外部 `pcie_perst_n` 各经两级同步后输出；同步器配置初值为 0，不受 PCIe/DDR/采集复位控制。原 PERST# 到 XDMA 的直接连接保持不变。
+- LED1 亮只表示物理链路已建立，不保证主机完成枚举、驱动加载或 DMA 传输。LED2 亮表示复位释放；灯为当前电平显示，不锁存短暂掉链或复位事件。
+- LED 输出采用开漏：同步状态为 0 时驱动引脚为 0，灯灭；状态为 1 时输出高阻 Z，由板上 R130/R135 的 4.7 kΩ 上拉将栅极拉至 1.2 V，灯亮。这样保留 Bank64 的 LVCMOS18 配置且不向 1.2 V 电源反向灌电；RTL 高阻输出本身不是内部逻辑高电平。
 
 ## 6. WaveDrom 时序图
 
@@ -85,6 +90,18 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 ![窗口采集控制阶段](waveforms/top_window-contract.svg)
 
 - WaveJSON：[top_window-contract.json5](waveforms/top_window-contract.json5)
+
+### PCIe 指示灯的同步延迟
+
+下表以某个状态在采样沿前稳定上升为例，两路 LED 的行为相同；输入下降时同样经过两级。
+
+| 板载 100 MHz 上升沿 | 状态输入 | 同步第一级（沿后） | 同步第二级（沿后） | FPGA LED 输出 / 灯 |
+| --- | --- | --- | --- | --- |
+| n-1 | 0 | 0 | 0 | 0 / 灭 |
+| n | 1 | 1 | 0 | 0 / 灭 |
+| n+1 | 1 | 1 | 1 | Z（外部拉高）/ 亮 |
+
+异步边沿接近采样沿时可能增加同步延迟。两灯不依赖 PCIe AXI 时钟；板载时钟停转时则不能更新。
 
 ## 7. 边界、反压与错误
 
@@ -97,6 +114,7 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 - 跨域多位配置使用稳定载荷握手；异步同步脉冲仅第一同步级设输入false-path。
 - 频率计源域 Gray 寄存及三级同步、窗口状态源域寄存、DCI 启动顺序见各模块规范。SPI 外部时序按器件建立/保持时间及明确的板级偏斜预算约束；SYSREF 与 ADC SYNC 的板端相位需另行确认。
 - 本合同不宣称实现时序或上板验证已经通过。
+- LED 两级寄存器均标记 `ASYNC_REG=TRUE` / `SHREG_EXTRACT=NO`；link 状态只对第一级 D 引脚作 CDC 例外，PERST# 沿用现有异步输入例外。LED 是无采样时钟的外部指示器，仅输出端点作 false path，级间时序保留。AC16/AE18 使用 LVCMOS18、4 mA、SLOW，与同一 Bank64 的 AD9694_SYNC1_P 保持一致。MOS 栅极外部的 1.2 V 上拉不等于 FPGA Bank 的供电电压。
 
 ## 9. 验证与验收
 

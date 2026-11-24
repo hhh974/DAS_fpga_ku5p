@@ -32,3 +32,7 @@ set_false_path -to [get_pins {u_ddr_dci_startup/locked_sync_reg[0]/D}]
 
 # J8是异步事件，只豁免到第一级同步寄存器；第二级路径继续正常计时。
 set_false_path -from [get_ports sync_fpga] -to [get_pins -hier -regexp {^.*/sync_pipe_adc_reg\[0\]/D$}]
+
+# XDMA 链路状态异步进入板载 100 MHz 观察域，仅豁免第一级同步器的 D 输入。
+# PERST# 首级沿用 PCIE_PIN.xdc 的外部异步复位例外；两路第二级继续正常计时。
+set_false_path -to [get_pins {pcie_link_led_sync_reg[0]/D}]

@@ -90,7 +90,11 @@ module top
     inout  wire [3:0]                   ddr4_rtl_0_dqs_t           ,
     output wire [0:0]                   ddr4_rtl_0_odt             ,
     output wire                         ddr4_rtl_0_reset_n         ,
-    output wire                         ddr4_rtl_0_act_n
+    output wire                         ddr4_rtl_0_act_n           ,
+
+    //---------------- 主板 PCIe 状态灯，开漏释放后由板上拉高点亮 ----------------
+    output wire                         led_pcie_link              , // LED1 / D3 / AC16：链路建立
+    output wire                         led_pcie_reset_released      // LED2 / D5 / AE18：PERST# 已释放
 );
 
 /*******************************************时钟管理**************************************************/
@@ -610,6 +614,35 @@ module top
         .ODIV2 (pcie_refclk)
     );
 
+    //-------------PCIe 状态观察：不依赖 XDMA 输出时钟-------------//
+    // 板载 100 MHz 始终采样状态，PCIe 尚未建链时也能观察主机复位。
+    // 两级同步器只驱动 LED，不反馈到 XDMA、DDR 或采集控制；配置初值为灭灯。
+    wire                                pcie_user_lnk_up           ; // XDMA 输出的链路建立状态
+    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *)
+    reg                  [  1: 0]      pcie_link_led_sync  = 2'b00; // 链路状态两级同步，初值灭灯
+    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *)
+    reg                  [  1: 0]      pcie_perst_led_sync = 2'b00; // 主机复位电平两级同步，初值灭灯
+
+    // 两路状态各自同步；任何 PCIe 复位或掉链均不会停止板载时钟上的观察。
+    always @(posedge clk_100m_buf) begin
+        pcie_link_led_sync  <= {pcie_link_led_sync[0],  pcie_user_lnk_up}; // 第二级给 LED1
+        pcie_perst_led_sync <= {pcie_perst_led_sync[0], pcie_perst_n};     // 第二级给 LED2
+    end
+
+    // Bank64 沿用 1.8 V I/O；亮灯时释放引脚，由原理图中的 4.7 kΩ 上拉提供 1.2 V。
+    // 灭灯时主动拉低，不向板上的 1.2 V 上拉电源反向灌入 1.8 V 电流。
+    OBUFT u_pcie_link_led (
+        .I                              (1'b0                       ), // 使能输出时拉低灭灯
+        .T                              (pcie_link_led_sync[1]      ), // 链路建立时高阻释放，外部拉高亮灯
+        .O                              (led_pcie_link              )  // LED1 的 MOS 栅极
+    );
+
+    OBUFT u_pcie_perst_led (
+        .I                              (1'b0                       ), // 使能输出时拉低灭灯
+        .T                              (pcie_perst_led_sync[1]     ), // PERST# 释放时高阻，外部拉高亮灯
+        .O                              (led_pcie_reset_released    )  // LED2 的 MOS 栅极
+    );
+
     //---------------- DDR4 / FDMA / XDMA 子系统（BD）----------------
     system_wrapper system_i (
         .pcie_refclk_gt        (pcie_refclk_gt),
@@ -621,6 +654,7 @@ module top
         .pcie_7x_mgt_rtl_0_txp (pcie_txp),
         .pcie_7x_mgt_rtl_0_txn (pcie_txn),
         .reset_rtl_0           (pcie_perst_n),
+        .user_lnk_up_0         (pcie_user_lnk_up), // 仅用于 LED 观察，不反馈到复位控制
         .capture_start_0       (capture_start_pcie),
         .capture_stop_0        (capture_stop_pcie),
         .window_samples_0     (window_samples_pcie),
