@@ -1,0 +1,92 @@
+原始 CHA 模式：当前工程复核与寄存器 IP 产物刷新
+日期：2026-11-24（Asia/Shanghai）
+工程：D:/vivado_project/H7_KU5P/project_1.xpr
+分支：feature/raw-adc-upload
+功能提交：876eca00fe06230e3db579dad0a4b17d5723c683
+
+一、工作范围
+收到本轮请求时，当前分支已包含可选原始 CHA 功能。本次未重复修改其 RTL。
+重新检查了寄存器、数据源选择、模式跨域、DDR 几何与状态邮箱，并执行独立回归。
+发现并刷新了仍不包含 capture_raw_adc 端口的旧 AXI-Lite 综合检查点及导出文件。
+任务开始前 project_1.xpr 已存在未提交改动；不将这些既有改动纳入本次提交。
+
+二、确认的功能合同
+user BAR 偏移 0x14 DATA_MODE：32 位读写，0=CHA 幅度/相位（复位默认），1=原始 CHA。
+其他枚举/保留位值返回 SLVERR。WSTRB 按字节合并；全零 WSTRB 不修改配置。
+采集忙时禁止修改；改变模式还要求所有旧帧均已读取并 ACK。
+0x08 窗口点数和 0x0C 延迟继续有效；模式、点数、延迟随 START 原子锁定并握手跨域。
+当前配置寄存器与最近成功提交的模式不同：后者由 STATUS/邮箱 flags.bit14 报告。
+
+原始数据取自 jesd_rx_unpack 的 cha_sample0/1 和对齐的 adc_data_valid，绕过解调/CORDIC。
+两个样点是同一个 CHA 相邻时刻的数据。14 位补码各符号扩展为 16 位，小端存储，早样点在低地址。
+原始模式只检查 raw_adc_valid，不依赖算法 valid；算法本身仍可继续运行。
+原始/幅相共用 FIFO、FDMA、DDR 环及 PCIe C2H 地址空间，正常完整帧才增加 produced。
+
+窗口样点数 N 仍为 8..251200、8 的倍数；500 MSPS 下每点 2 ns。
+幅相槽跨度 = N * 4 字节。
+原始有效字节数 = N * 2；原始槽跨度 = ceil(N * 2 / 32) * 32。
+N=5000（10 us）：10000 字节有效数据 + 16 字节零 = 10016 字节槽跨度，共 313 个 256 位拍。
+原始最后一拍的低 128 位保存最后 8 点，高 128 位补零；补零不会增加采样时间。
+DDR 数据起点 0x00100000，可用 0x7FF00000 字节；默认原始模式有 214300 个完整槽。
+帧地址 = 0x00100000 + (扩展累计帧号 % 槽数) * 槽跨度；下一槽按 10016 字节前进。
+
+状态邮箱仍是 DDR 0x20 的 32 字节：幅相协议版本 2，原始协议版本 3。
+word3 为槽跨度，flags.bit14 为已提交模式；版本/模式/几何在同一快照发布。
+ACK 仍通过 H2C 写 DDR 0x00 的 32 字节 ACK1/version1 邮箱。
+原始模式主机必须保留 START 时的 N，读取整槽，只解析前 N 个 int16；不能从对齐后的跨度唯一反推 N。
+原始和幅相经过的流水线不同；相同延迟寄存器值不保证对应同一 ADC 输入时刻，未自动补偿 DSP 延迟。
+
+三、本轮独立仿真
+命令（工程根目录）：
+python -X utf8 verification/run_window_checks.py --suite all --fifo-netlist D:/vbuild/H7_20261122/project_1.gen/sources_1/ip/fifo_256x512/fifo_256x512_sim_netlist.v --output _report/raw_adc_recheck_20261124/simulation
+退出码 0，全部编译、展开、仿真和末尾静态检查通过。
+使用实际 AMD XPM 源码及既有 FIFO 仿真网表；DDR/FDMA 接收端或 AXI RAM 为行为模型，并非硬件测量。
+
+- tb_window_capture mode0：幅相→原始→幅相，19 帧、237693 个 DDR 拍逐拍比对。
+  包括符号扩展、补零、未选数据源 valid 无效、8/16/24/5000/251200 点、STOP、ACK、环满及回卷。
+- mode1..8：分别对幅相/原始注入源缺拍、FIFO 溢出、FDMA 超时及传输中缺拍，坏帧均不发布。
+- tb_window_config：12 种完整 2 GiB 几何、最大延迟、32 位公开计数回卷、原子配置、未消费保护。
+- tb_axi_lite_reg：83 次写、77 次读，模式默认/读回/WSTRB/非法值/busy/未读帧保护和通道反压。
+- tb_fdma_window_boundary、tb_continuous_ring：原有幅相非 4 KiB 对齐槽和连续环兼容回归。
+- tb_ddr_dci_startup、tb_clk_freq_meter_cdc、tb_spi_output_timing：既有启动、计频和 SPI 回归。
+- verify_axi_lite_reg.py、window_capture_model.py：工程引用/接口静态检查及既有数学模型检查。
+逐项日志：_report/raw_adc_recheck_20261124/simulation/<testbench>/simulate*.log。
+
+另外补查实际 ui_FDMA 对 10016 字节原始槽的读写：
+从 verification/tb_fdma_window_boundary.v 生成仅供本次验证的副本，BEATS 从 625 改为 313，
+BASE 从 0x00104E20 改为原始第二槽 0x00102720；主测试文件未修改。
+使用实际 ui_FDMA + fdma_block_rw + axi_slave_ram 编译/展开/执行，逐拍读回一致，
+读写各 313 拍、3 个 burst，检查所有 burst 均不跨 4 KiB，结果 PASS。
+该测试验证原始槽长度/地址下的 FDMA 边界，填零内容由上面的窗口系统仿真逐拍核对。
+副本和 compile/elaborate/simulate 日志：_report/raw_adc_recheck_20261124/raw_fdma_boundary/。
+
+四、旧综合产物问题与处理
+原寄存器 IP run 显示 synth_design Complete!、NEEDS_REFRESH=0，
+但 DCP 文件仍来自 2026-11-21，实际 open_checkpoint 后 capture_raw_adc 端口数量为 0。
+旧 DCP SHA256：903CD7E0B1AC73556A60F9AB30B1963988DE44565B1E9919B49320A82E98C40A。
+先备份 XPR 和旧 DCP 到 _report/raw_adc_recheck_20261124/before_ip_refresh/，
+再执行 reset_run/launch_runs system_axi_lite_reg_0_0_synth_1 -jobs 2。
+本轮综合成功：39 Infos、0 Warnings、0 Critical Warnings、0 Errors。
+新 DCP SHA256：32B8DBF646ACA653CD2B67E97EE97F42A911AFECB088F4312814D95C4E1E3DBB。
+新生成 stub 包含 capture_raw_adc 输出端口。
+实际 open_run 加载新 DCP 后再次确认 capture_raw_adc 端口数量为 1；
+顶层 synth_1 的 NEEDS_REFRESH=1，后续不能继续使用旧的顶层综合/实现结果。
+端口和状态证据：_report/raw_adc_recheck_20261124/register_ip_ports.txt。
+export_ip_user_files -of_objects [get_files system.bd] -for_target_sim -force 已完成；
+XSIM 的 vlog.prj 已引用 ipshared/44c2，而非旧导出目录 ipshared/8403。
+综合日志副本：_report/raw_adc_recheck_20261124/register_ip_synth.log。
+生成结果来自当前 ipshared/44c2；源 IP、生成副本、导出副本的寄存器 RTL SHA256 均为：
+8E50A880E14781303251DE02770F1A4BCFE18A4CAD9B107E7E4F26A9AEEAF6A9。
+
+五、原生技能门禁与验证边界
+本次对 window_capture_writer.v 重跑 readable-verilog-generator 严格 generated_deliverable_gate：
+compile=passed，profile=passed；ast/readability/comment/naming=failed；testbench/toolchain=not_requested。
+命令退出码 1；原生报告为 _report/raw_adc_recheck_20261124/writer_gate.json、writer_gate.md。
+其余模块的原生矩阵及先前顶层展开/OOC 证据见 RAW_ADC_UPLOAD_VALIDATION.md，未将其冒充本轮重跑结果。
+技能依赖预检仍缺 erie-remote-ssh 和指定 WaveDrom；未安装依赖，沿用用户已授权的本机 Vivado 验证。
+功能仿真、IP 综合通过不代表原生严格风格门禁通过，也不代表全工程时序收敛。
+
+本次未修改 Qt、未生成 bit/ltx、未做全工程实现、未安装驱动或访问板卡。
+当前 D:/vivado_project/H7_CaptureControl/capture_protocol.h 仍仅接受状态协议版本 2。
+因此 FPGA 原始模式已具备，但现有 Qt 尚不能读取协议 3；需增加模式配置、版本 3 解码及填充处理。
+原有 bit/ltx 不含本功能；后续需要基于当前工程生成配套文件后才能上板使用。
