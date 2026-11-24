@@ -1,0 +1,163 @@
+{
+  "status": "PASS: routed timing/DRC/CDC, matching LTX UUIDs and byte-identical SPIx4 BIN payload",
+  "name": "H7_DAS_pcie_led_20261124_spi4",
+  "source_commit": "3b3f295103dc2ea1babd7a6f06182456eb1cc01d",
+  "project": "D:\\vivado_project\\H7_KU5P",
+  "isolated_build": "D:\\vbuild\\H7_20261124_led",
+  "vivado": "2026.1",
+  "part": "xcku5p-ffvb676-2-i",
+  "bit_header": {
+    "a": "top;COMPRESS=TRUE;UserID=0XFFFFFFFF;Version=2026.1;SW_CRC=5c8277e9;SW_HDR_SHA256=28b99e4b8e22fd7333ffaba122b0b43759a425de95fa37f05d2016c1fb378510",
+    "b": "xcku5p-ffvb676-2-i",
+    "c": "2026/11/25",
+    "d": "03:50:30"
+  },
+  "timing": {
+    "wns_ns": 0.1,
+    "tns_ns": 0.0,
+    "setup_failing": 0.0,
+    "setup_total": 433166.0,
+    "whs_ns": 0.002,
+    "ths_ns": 0.0,
+    "hold_failing": 0.0,
+    "hold_total": 432303.0,
+    "wpws_ns": 0.0,
+    "tpws_ns": 0.0,
+    "pulse_failing": 0.0,
+    "pulse_total": 145847.0
+  },
+  "cdc": [
+    {
+      "rule": "CDC-3",
+      "severity": "Info",
+      "count": 338
+    },
+    {
+      "rule": "CDC-6",
+      "severity": "Warning",
+      "count": 5
+    },
+    {
+      "rule": "CDC-9",
+      "severity": "Info",
+      "count": 21
+    },
+    {
+      "rule": "CDC-15",
+      "severity": "Warning",
+      "count": 1062
+    }
+  ],
+  "source_files_verified": 78,
+  "clock_routes_verified": 30,
+  "implementation_critical_messages": [
+    "Route 35-4475"
+  ],
+  "clock_guidance_at_route_start": {
+    "incomplete_reference_guidance_net_counts": [
+      3
+    ],
+    "final_global_clock_route_audit": "PASS",
+    "audit_file": "../post_route_clock_net_audit.txt",
+    "note": "Route-start reference guidance warning is retained in the log; actual final global clock connectivity is separately verified."
+  },
+  "source_xpr_sha256": "e069c8f4b11aac8a49cca4a69573b608df6c4acd72ff530a4443f034ca0f602a",
+  "source_manifest_sha256": "f43af6b8cfefda0d3cff1579bfb902bf12f699ae74809a5c69dd04d99a050573",
+  "configuration_xdc_sha256": "4b662d67affdd920dfa730023845618b4b4f49cecb1b05637f5591d9d8eed814",
+  "build_scripts": [
+    {
+      "name": "build_latest.tcl",
+      "sha256": "f2bd595da072f6244baf47a446a1498c32004fc07ac2ddd0c1875dbd1b72812d"
+    },
+    {
+      "name": "export_latest.tcl",
+      "sha256": "65521888b93916d46e2ef5e0770e1737d70246517561dfe090402c1f39b16ced"
+    },
+    {
+      "name": "post_synth_audit.tcl",
+      "sha256": "b60e21c191bf8485356536d24a024ba9e1d8ce6210c61a2d1eaaf97bd30473a4"
+    },
+    {
+      "name": "audit_linked_io.tcl",
+      "sha256": "731d45d803405e208d7a5f27ec8308b0715f803388fb6abd6ecc992167808e87"
+    },
+    {
+      "name": "impl_limits.tcl",
+      "sha256": "c75b1d95604926a02685ffc993ab27ad9ec912559869a862aa611541c9a2675b"
+    },
+    {
+      "name": "verify_release.py",
+      "sha256": "d163e588daa5aa5225065784e2d155ffb86390d008d15510d0818de38ca9398e"
+    }
+  ],
+  "flash": {
+    "part": "mt25qu256-spi-x1_x2_x4",
+    "model": "MT25QU256ABA1EW9-0SIT",
+    "interface": "SPIx4",
+    "capacity_bytes": 33554432,
+    "start_address": "0x00000000",
+    "last_address": "0xbf40d3",
+    "configrate_mhz": 31.9,
+    "compress": true
+  },
+  "bit_payload_offset": 215,
+  "bin_payload_byte_identical": true,
+  "debug_cores": [
+    {
+      "name": "dbg_hub",
+      "type": "XSDB_V3",
+      "uuid": null
+    },
+    {
+      "name": "ila_data",
+      "type": "ILA_V3",
+      "uuid": "0FBDD8CE15405F8CA0B9A44A853647CD"
+    },
+    {
+      "name": "system_i/system_i/ddr4_0",
+      "type": "XSDBS_V2",
+      "uuid": "99FE830C40A45F5AA99832F04E784FE0"
+    },
+    {
+      "name": "u_ila_ddr4",
+      "type": "ILA_V3",
+      "uuid": "7C24579BE2685C0F93C354F50D3EE209"
+    }
+  ],
+  "files": [
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4.bit",
+      "bytes": 12534187,
+      "sha256": "4ee3cdac7f01e2666d8f4c96b20206fc6411be83843c3e8490a843a8d55ef5dc"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4.ltx",
+      "bytes": 96119,
+      "sha256": "71b8f14bf4653c45d3d3957a45f7fb70bdb67fd57b761ca254ca24f8f2762f67"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_mt25qu256.bin",
+      "bytes": 12533972,
+      "sha256": "520b562734275c91938e5ffb1e13e94033a013c6b0e23f8ea29d5e3b268b6a5b"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_mt25qu256.prm",
+      "bytes": 463,
+      "sha256": "def4876b78763034e9dcba8b7c660c4a342173cf84546ed51309b069ddf7ef47"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_routed.dcp",
+      "bytes": 100225904,
+      "sha256": "7dc8f19df9d35007265bc4546e76519a5360590b461c3c98426c75687b57881f"
+    }
+  ],
+  "source_modified": false,
+  "hardware_verified": false,
+  "known_limits": [
+    "SYSREF input phase/input-delay remains pending user measurement",
+    "ADC SYNC external output timing remains pending confirmation",
+    "SPI board-skew allowance remains a design budget, not measured",
+    "Native strict RTL style gates have not all passed",
+    "PCIe enumeration, DMA, DDR and Flash startup need hardware verification"
+  ]
+}

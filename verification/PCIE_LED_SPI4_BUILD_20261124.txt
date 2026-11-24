@@ -1,0 +1,31 @@
+﻿PCIe LED / 原始 ADC 可选 / SPI x4 构建记录
+
+源码提交：3b3f295103dc2ea1babd7a6f06182456eb1cc01d
+源工程：D:/vivado_project/H7_KU5P/project_1.xpr
+隔离构建目录：D:/vbuild/H7_20261124_led
+输出目录：D:/vivado_project/H7_KU5P/_report/bitstream_pcie_led_20261124/output
+上板包：H7_DAS_pcie_led_20261124_spi4_board_files.zip
+包 SHA-256：c6d8521dcb6a5c82d136da4b22537d4144b93e2357ce12a97785b82a47f634c7
+目标器件：xcku5p-ffvb676-2-i；Vivado 2026.1。
+
+本版包含默认 CHA 幅相窗口采集、可选 16 位紧密存储的原始 CHA 数据、PCIe link/PERST 状态灯。
+Flash 为 MT25QU256ABA1EW9-0SIT，32 MiB，SPIx4，起始地址 0x00000000。
+SPI_BUSWIDTH=4、CONFIG_MODE=SPIx4、CONFIGRATE=31.9 MHz、SPI_FALL_EDGE=YES、COMPRESS=TRUE。
+Flash 属性由本次隔离构建的 FLASH_SPIX4.xdc 提供，未改动源工程 XPR；副本保存在本目录。
+
+实际验证：
+- 完整顶层/IP 综合、实现、BIT/LTX 导出和 BIN 转换完成。
+- WNS=0.1 ns；WHS=0.002 ns；WPWS=0.0 ns。
+- setup、hold、脉宽失败端点均为 0；总线偏斜无违例。
+- 最终 CDC Critical 为 0；DRC 无 Error/Critical Warning，无 DCIRST-1。
+- 全设计 Fully Routed，30 条全局时钟网状态通过核对。
+- 运行日志保留 Route 35-4475 的 3 条参考引导树提示，最终实际连通性与时序已单独验证。
+- LTX 核名称/UUID 与 routed design 匹配；BIN 与 BIT 去头配置内容逐字节一致。
+- 78 个源文件、源 XPR、旧版 BIT 的身份/哈希均保持。
+- 压缩包完成 CRC 和全部成员 SHA-256 读回核对。
+
+验证边界：
+SYSREF 板端相位/输入延迟、ADC SYNC 外部输出时序仍待确认；SPI 板级偏差仍为设计预算。
+通用 RTL 严格风格门禁未全部通过，本次未改动 RTL。
+未下载硬件，未实测 PCIe 枚举、DMA、DDR、Flash 烧写或掉电启动。
+详细文件校验值及检查统计见同名 JSON 和输出目录中的 build_info.json。
