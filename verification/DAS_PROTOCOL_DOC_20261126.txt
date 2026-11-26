@@ -1,0 +1,44 @@
+H7 DAS 软硬件交互协议文档交付记录
+日期：2026-11-26（Asia/Shanghai）
+
+交付内容
+- docs/H7_DAS_Software_Hardware_Protocol_20261126.docx：9 页可编辑 Word 文档，17 张协议参考表。
+- docs/DAS_PROTOCOL_SOURCES_20261126.json：文档校验值及 17 个依据文件的路径、长度和 SHA-256。
+- 本记录：说明本轮文档核对、排版检查和未执行范围。
+
+文档覆盖
+设备接口与地址空间；6 个 AXI-Lite 寄存器；STATUS/flags 位对照；J8 触发及窗口时序；
+DDR 环布局；幅相和原始 CHA 格式；32 字节状态邮箱和 ACK；P/C/R 的含义；
+批量 DMA 与环尾拆分；启停收尾示例；文件有效长度和填充去除；异常及跨进程恢复限制。
+明确 START/STOP 不清零累计游标，专用会话清零命令和完整位置发布仍未实现。
+
+基线与保留
+修改前 FPGA Git HEAD：c11210831cf23158289eaeed3d8fcd2f93943001。
+分支：feature/raw-adc-upload。
+源码配套发布：3b3f295 的 PCIe LED / 原始 CHA / SPI x4 版本。
+保留 project_1.xpr 原有未提交变化及 vivado_pid33996.str 未跟踪文件。
+XPR SHA-256：e069c8f4b11aac8a49cca4a69573b608df6c4acd72ff530a4443f034ca0f602a。
+
+本轮核对
+1. 文档静态检查 42 项通过、0 项失败，包括 DOCX ZIP CRC、17 张表、寄存器和邮箱偏移、
+   状态位映射、4 组帧几何、DMA 批量长度、示例帧地址、8 个主机协议常量、
+   进程重开保护和去填充行为、17 个来源文件哈希、XPR 保留和 PDF 页数/关键条款。
+2. 按源码人工复核寄存器接受条件、模式提交、STOP 收尾、状态快照、累计 ACK、
+   文件状态与当前恢复限制；没有为待实现命令编造地址。
+3. 对实际 DOCX 导出 9 页 PDF，再逐页生成 PNG 并目视检查。
+   修正了分页空白页、状态页尾段落溢出和两处表格短字段换行；最终 9 页无空白页、
+   表格截断、文字重叠或缺字。最后仅第 1、8、9 页变化并重新目视检查，其他页像素哈希一致。
+4. 最终 DOCX SHA-256：c1fe3f6ab5996119a8bf8563fb99492cb677229dc8b89d394b39e37f7cd4278b。
+
+文档工具与可复现资料
+生成与检查使用本线程依赖包中的 Python、python-docx、pypdf、pypdfium2。
+documents 技能 render_docx.py 因本机没有 LibreOffice soffice.exe 未能渲染；
+Microsoft Word COM 也未能创建实例。使用本机已安装 WPS 的 KWPS.Application
+后台实际打开 DOCX 并导出 PDF，完成等效的实际排版和逐页图像检查；没有安装软件。
+本机证据目录：_report/protocol_document_20261126/。
+其中保留构建脚本、WPS 渲染脚本、检查脚本、检查 JSON、最终 PDF 和 9 页 PNG。
+
+范围边界
+本轮仅新增文档、来源清单和本记录，没有修改 FPGA RTL、Qt 源码、XPR、BD、XCI 或 XDC。
+没有重新运行 RTL 仿真、综合、实现、时序检查、bitstream 生成或上板验证。
+上述“通过”仅指文档字段、数值、来源和排版检查，不表示新增硬件功能或硬件验证通过。

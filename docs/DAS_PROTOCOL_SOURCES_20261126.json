@@ -1,0 +1,124 @@
+{
+  "document": "H7_DAS_Software_Hardware_Protocol_20261126.docx",
+  "document_version": "1.0",
+  "date": "2026-11-26",
+  "timezone": "Asia/Shanghai",
+  "fpga_head_before_document": "c11210831cf23158289eaeed3d8fcd2f93943001",
+  "fpga_branch": "feature/raw-adc-upload",
+  "firmware_source_commit": "3b3f295103dc2ea1babd7a6f06182456eb1cc01d",
+  "status_versions": {
+    "polar": 2,
+    "raw_cha": 3
+  },
+  "ack_version": 1,
+  "sources": [
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "AGENTS.md",
+      "bytes": 2958,
+      "sha256": "3c071f74fa938f145792348aae2aa61779809663d4de4118f12a143dbfb285d9"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v",
+      "bytes": 15136,
+      "sha256": "8e50a880e14781303251de02770f1a4bcfe18a4cad9b107e7e4f26a9aeeaf6a9"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "uisrc/01_rtl/top.v",
+      "bytes": 39433,
+      "sha256": "9bcfd7ccb79ad93020e0ab775973c5b28976eac9acf938049113d5b52bcd96f1"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "uisrc/06_ddr4_capture/capture_window_config.v",
+      "bytes": 32258,
+      "sha256": "6362faaeb5be796af9b9f1e564ba342e774a95c1a901b906c4ad14bcc4f8a6ec"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "uisrc/06_ddr4_capture/window_capture_writer.v",
+      "bytes": 38849,
+      "sha256": "ec5f43fb163db290c70710a4a5bbf7b92465dc20f1549e47e639c55eff2a42ce"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "uisrc/06_ddr4_capture/fdma_frame_wr.v",
+      "bytes": 17507,
+      "sha256": "a2ae5eb6671e7096cf1d59fd01b28b4e0693c6d8c1a7915061cb5d937825f313"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "uisrc/06_ddr4_capture/capture_ring_manager.v",
+      "bytes": 21897,
+      "sha256": "71411bf708f668ab66c050651a5f34a1d21c7ee0b38cd32ee542623eccb9eb05"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "uisrc/06_ddr4_capture/README.md",
+      "bytes": 11270,
+      "sha256": "1c3b57a7bc7fd1ad240051c655241d67ad91f3014ec37a6154c647d4e050345d"
+    },
+    {
+      "root": "D:/vivado_project/H7_KU5P",
+      "relative_path": "releases/pcie_led_spi4_20261124/README.md",
+      "bytes": 1591,
+      "sha256": "b5088ff6d99249d361767781eb8aaeed860227acba9152ba25222cd8bdb2df3e"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "capture_protocol.h",
+      "bytes": 2318,
+      "sha256": "43ced89f95960120845443eff8c6cd5e654c633f68f6272868782d00a63f8fe3"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "capture_protocol.cpp",
+      "bytes": 2318,
+      "sha256": "8b9bd8a9dc5b9e5b1b9fd80bf1a2c48e45e56e919d26d1d4cc652e9dfcf4d274"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "capture_pipeline.h",
+      "bytes": 1647,
+      "sha256": "40a617bd966885c69c75833dd432298d677921d61c2f498839cb5eced71f496d"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "capture_pipeline.cpp",
+      "bytes": 28259,
+      "sha256": "5b7503a0fd72eb8dd018b20f969848cfd21a0964e2d9bc95d099ee0ae05c1286"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "capture_window.h",
+      "bytes": 933,
+      "sha256": "946b5bfcca2cf14a3ec8b4bfc6a3e904ac2165349920f9d816c3d2d55e701fa9"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "capture_window.cpp",
+      "bytes": 10219,
+      "sha256": "067bdd203907a619fc388a007c27a5c30c860867bac563e3c909fb797d85d013"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "xdma_user.h",
+      "bytes": 1446,
+      "sha256": "582417eb62cc099bc086e891cb1cb56fc72177a44acb41d0a2d9021156c60715"
+    },
+    {
+      "root": "D:/vivado_project/H7_CaptureControl",
+      "relative_path": "xdma_user.cpp",
+      "bytes": 8093,
+      "sha256": "78126fa7ce4812165551a7c121352c999908eeb7f8a1a4061b486b9739eece90"
+    }
+  ],
+  "preexisting_xpr_sha256": "e069c8f4b11aac8a49cca4a69573b608df6c4acd72ff530a4443f034ca0f602a",
+  "scope": "Documentation only; no RTL/host changes; no new HDL tests or hardware validation.",
+  "document_sha256": "c1fe3f6ab5996119a8bf8563fb99492cb677229dc8b89d394b39e37f7cd4278b",
+  "document_bytes": 51356,
+  "rendered_pages": 9,
+  "rendering_engine": "Installed WPS via KWPS.Application; pypdfium2 page images"
+}
