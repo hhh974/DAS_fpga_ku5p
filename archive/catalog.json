@@ -1,0 +1,215 @@
+{
+  "date": "2026-11-26",
+  "path_base": "project root",
+  "operation": "move without deletion",
+  "manifest_path": "archive/local/20261126/MANIFEST.json",
+  "manifest_sha256": "90b84ca818ba2fd1f280ea0dd05d2398547cb77bb4b59f00cfe822c96faf762a",
+  "entry_count": 29,
+  "file_count": 8149,
+  "bytes": 257076769,
+  "entries": [
+    {
+      "source": "_adc_spectrum_analysis",
+      "destination": "archive/local/20261126/_adc_spectrum_analysis",
+      "kind": "directory",
+      "file_count": 8047,
+      "bytes": 245533649
+    },
+    {
+      "source": "_ppt",
+      "destination": "archive/local/20261126/_ppt",
+      "kind": "directory",
+      "file_count": 40,
+      "bytes": 5489036
+    },
+    {
+      "source": "working files",
+      "destination": "archive/local/20261126/working files",
+      "kind": "directory",
+      "file_count": 13,
+      "bytes": 439748
+    },
+    {
+      "source": "_backup_project_1_20261111_174912",
+      "destination": "archive/local/20261126/_backup_project_1_20261111_174912",
+      "kind": "directory",
+      "file_count": 20,
+      "bytes": 2369563
+    },
+    {
+      "source": "vivado_agentic_ai_reports",
+      "destination": "archive/local/20261126/vivado_agentic_ai_reports",
+      "kind": "directory",
+      "file_count": 5,
+      "bytes": 650511
+    },
+    {
+      "source": "FMC_DAQ500M_整链路验收报告.docx",
+      "destination": "archive/local/20261126/FMC_DAQ500M_整链路验收报告.docx",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 486663
+    },
+    {
+      "source": "soak_log.csv",
+      "destination": "archive/local/20261126/soak_log.csv",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 4269
+    },
+    {
+      "source": "soak_result.png",
+      "destination": "archive/local/20261126/soak_result.png",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 85571
+    },
+    {
+      "source": "soak.py",
+      "destination": "archive/local/20261126/soak.py",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 2755
+    },
+    {
+      "source": "timeline.py",
+      "destination": "archive/local/20261126/timeline.py",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 866
+    },
+    {
+      "source": "timeline2.py",
+      "destination": "archive/local/20261126/timeline2.py",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1420
+    },
+    {
+      "source": "iladata1.ila",
+      "destination": "archive/local/20261126/iladata1.ila",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1825197
+    },
+    {
+      "source": "gtwiz_us_nlv.log",
+      "destination": "archive/local/20261126/gtwiz_us_nlv.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 47169
+    },
+    {
+      "source": "hw_targets.log",
+      "destination": "archive/local/20261126/hw_targets.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 2546
+    },
+    {
+      "source": "ip_upgrade.log",
+      "destination": "archive/local/20261126/ip_upgrade.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 26883
+    },
+    {
+      "source": "vivado.jou",
+      "destination": "archive/local/20261126/vivado.jou",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1116
+    },
+    {
+      "source": "vivado.log",
+      "destination": "archive/local/20261126/vivado.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 2046
+    },
+    {
+      "source": "vivado_10160.backup.jou",
+      "destination": "archive/local/20261126/vivado_10160.backup.jou",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1234
+    },
+    {
+      "source": "vivado_12768.backup.jou",
+      "destination": "archive/local/20261126/vivado_12768.backup.jou",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1238
+    },
+    {
+      "source": "vivado_19416.backup.jou",
+      "destination": "archive/local/20261126/vivado_19416.backup.jou",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1243
+    },
+    {
+      "source": "vivado_20120.backup.jou",
+      "destination": "archive/local/20261126/vivado_20120.backup.jou",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1238
+    },
+    {
+      "source": "vivado_22288.backup.log",
+      "destination": "archive/local/20261126/vivado_22288.backup.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 29937
+    },
+    {
+      "source": "vivado_22732.backup.log",
+      "destination": "archive/local/20261126/vivado_22732.backup.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 30529
+    },
+    {
+      "source": "vivado_23728.backup.log",
+      "destination": "archive/local/20261126/vivado_23728.backup.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1260
+    },
+    {
+      "source": "vivado_28884.backup.jou",
+      "destination": "archive/local/20261126/vivado_28884.backup.jou",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1153
+    },
+    {
+      "source": "vivado_33760.backup.log",
+      "destination": "archive/local/20261126/vivado_33760.backup.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 1366
+    },
+    {
+      "source": "vivado_6064.backup.log",
+      "destination": "archive/local/20261126/vivado_6064.backup.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 38324
+    },
+    {
+      "source": "xvlog.log",
+      "destination": "archive/local/20261126/xvlog.log",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 160
+    },
+    {
+      "source": "xvlog.pb",
+      "destination": "archive/local/20261126/xvlog.pb",
+      "kind": "file",
+      "file_count": 1,
+      "bytes": 79
+    }
+  ]
+}

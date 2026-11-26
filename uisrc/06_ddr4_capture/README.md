@@ -118,4 +118,6 @@ ACK邮箱仍位于DDR `0x00`，使用H2C写32字节：word0=0x314B4341（ACK1）
 
 配置期的除法、乘法使用迭代加减移位；采样数据路径没有运行时除法或乘法。XDC仅豁免J8到第一级同步器的异步路径。
 
-原始模式的本次证据见 `verification/RAW_ADC_UPLOAD_VALIDATION.md`，旧窗口证据见 `verification/WINDOW_CAPTURE_VALIDATION.md`。本次功能分支未生成新的bitstream，也未上板验证。此前CDC/DCI版本的bit不含原始模式功能；配置延迟默认0不代表光路/算法延迟已经标定。
+原始模式功能开发阶段的证据见 `verification/RAW_ADC_UPLOAD_VALIDATION.md`，旧窗口证据见 `verification/WINDOW_CAPTURE_VALIDATION.md`；这两份记录描述各自阶段的验证范围。
+
+后续 PCIe LED / SPI x4 构建已经生成包含可选原始 CHA 的新 BIT、LTX 和 BIN，实际 BIT 日期为2026-11-25，源码提交为 `3b3f295`。当前文件入口见 [发布索引](../../releases/README.md)，构建证据见 [构建记录](../../verification/PCIE_LED_SPI4_BUILD_20261124.txt)。尚无该版本的上板或 Flash 启动验证记录。此前CDC/DCI版本的bit不含原始模式功能；配置延迟默认0不代表光路/算法延迟已经标定。

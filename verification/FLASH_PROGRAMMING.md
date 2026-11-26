@@ -1,5 +1,7 @@
 # 原版与修复版 bit 转 BIN 与 Flash 烧录
 
+> 本文保留 2026-11-23 两个历史 SPI x1 版本的转换与烧录记录。后续 PCIe LED / 可选原始 CHA 版本已经使用 SPI x4，最新文件及说明见 [发布索引](../releases/README.md)；不要把本文的 SPI x1 转换参数用于最新 SPI x4 镜像。新版本同样尚无实际烧写或掉电启动验证记录。
+
 已分别将原版 `H7_DAS_window_04f3ca1.bit` 和修复版 `H7_DAS_window_cdc_dci_20261123.bit` 转换为 BIN。转换没有重新综合、布局布线或修改输入 bit，也没有执行 Flash 擦除、烧写或断电重启测试。
 
 ## 修复版 BIN

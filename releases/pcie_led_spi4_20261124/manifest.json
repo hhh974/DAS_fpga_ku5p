@@ -1,0 +1,54 @@
+{
+  "name": "H7_DAS_pcie_led_20261124_spi4",
+  "source_commit": "3b3f295103dc2ea1babd7a6f06182456eb1cc01d",
+  "build_record": "verification/PCIE_LED_SPI4_BUILD_20261124.json",
+  "bit_build_date": "2026/11/25",
+  "vivado": "2026.1",
+  "part": "xcku5p-ffvb676-2-i",
+  "hardware_verified": false,
+  "files": [
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4.bit",
+      "bytes": 12534187,
+      "sha256": "4ee3cdac7f01e2666d8f4c96b20206fc6411be83843c3e8490a843a8d55ef5dc",
+      "path": "_report/bitstream_pcie_led_20261124/output/H7_DAS_pcie_led_20261124_spi4.bit",
+      "role": "programming_artifact"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4.ltx",
+      "bytes": 96119,
+      "sha256": "71b8f14bf4653c45d3d3957a45f7fb70bdb67fd57b761ca254ca24f8f2762f67",
+      "path": "_report/bitstream_pcie_led_20261124/output/H7_DAS_pcie_led_20261124_spi4.ltx",
+      "role": "programming_artifact"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_mt25qu256.bin",
+      "bytes": 12533972,
+      "sha256": "520b562734275c91938e5ffb1e13e94033a013c6b0e23f8ea29d5e3b268b6a5b",
+      "path": "_report/bitstream_pcie_led_20261124/output/H7_DAS_pcie_led_20261124_spi4_mt25qu256.bin",
+      "role": "programming_artifact"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_mt25qu256.prm",
+      "bytes": 463,
+      "sha256": "def4876b78763034e9dcba8b7c660c4a342173cf84546ed51309b069ddf7ef47",
+      "path": "_report/bitstream_pcie_led_20261124/output/H7_DAS_pcie_led_20261124_spi4_mt25qu256.prm",
+      "role": "programming_artifact"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_routed.dcp",
+      "bytes": 100225904,
+      "sha256": "7dc8f19df9d35007265bc4546e76519a5360590b461c3c98426c75687b57881f",
+      "path": "_report/bitstream_pcie_led_20261124/output/H7_DAS_pcie_led_20261124_spi4_routed.dcp",
+      "role": "checkpoint"
+    },
+    {
+      "name": "H7_DAS_pcie_led_20261124_spi4_board_files.zip",
+      "path": "releases/pcie_led_spi4_20261124/artifacts/H7_DAS_pcie_led_20261124_spi4_board_files.zip",
+      "bytes": 7701416,
+      "sha256": "c6d8521dcb6a5c82d136da4b22537d4144b93e2357ce12a97785b82a47f634c7",
+      "role": "board_package",
+      "original_path": "_report/bitstream_pcie_led_20261124/output/H7_DAS_pcie_led_20261124_spi4_board_files.zip"
+    }
+  ]
+}

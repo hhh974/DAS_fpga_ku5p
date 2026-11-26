@@ -1,0 +1,73 @@
+{
+  "snapshot_date": "2026-11-26",
+  "source_commit": "3b3f295103dc2ea1babd7a6f06182456eb1cc01d",
+  "role": "immutable historical build recipe; original runtime paths retained",
+  "files": [
+    {
+      "path": "build_latest.tcl",
+      "original_path": "_report/bitstream_pcie_led_20261124/build_latest.tcl",
+      "bytes": 4531,
+      "sha256": "f2bd595da072f6244baf47a446a1498c32004fc07ac2ddd0c1875dbd1b72812d"
+    },
+    {
+      "path": "export_latest.tcl",
+      "original_path": "_report/bitstream_pcie_led_20261124/export_latest.tcl",
+      "bytes": 4559,
+      "sha256": "65521888b93916d46e2ef5e0770e1737d70246517561dfe090402c1f39b16ced"
+    },
+    {
+      "path": "post_synth_audit.tcl",
+      "original_path": "_report/bitstream_pcie_led_20261124/post_synth_audit.tcl",
+      "bytes": 1374,
+      "sha256": "b60e21c191bf8485356536d24a024ba9e1d8ce6210c61a2d1eaaf97bd30473a4"
+    },
+    {
+      "path": "audit_linked_io.tcl",
+      "original_path": "_report/bitstream_pcie_led_20261124/audit_linked_io.tcl",
+      "bytes": 1672,
+      "sha256": "731d45d803405e208d7a5f27ec8308b0715f803388fb6abd6ecc992167808e87"
+    },
+    {
+      "path": "impl_limits.tcl",
+      "original_path": "_report/bitstream_pcie_led_20261124/impl_limits.tcl",
+      "bytes": 61,
+      "sha256": "c75b1d95604926a02685ffc993ab27ad9ec912559869a862aa611541c9a2675b"
+    },
+    {
+      "path": "verify_release.py",
+      "original_path": "_report/bitstream_pcie_led_20261124/verify_release.py",
+      "bytes": 8339,
+      "sha256": "d163e588daa5aa5225065784e2d155ffb86390d008d15510d0818de38ca9398e"
+    },
+    {
+      "path": "package_release.py",
+      "original_path": "_report/bitstream_pcie_led_20261124/package_release.py",
+      "bytes": 5321,
+      "sha256": "fedb7f79b48dbd240fe00e129ea31f942df15a4bdf6cbbf074f88dbf43f9c21c"
+    },
+    {
+      "path": "FLASH_SPIX4.xdc",
+      "original_path": "_report/bitstream_pcie_led_20261124/FLASH_SPIX4.xdc",
+      "bytes": 619,
+      "sha256": "4b662d67affdd920dfa730023845618b4b4f49cecb1b05637f5591d9d8eed814"
+    },
+    {
+      "path": "source_commit.txt",
+      "original_path": "_report/bitstream_pcie_led_20261124/source_commit.txt",
+      "bytes": 42,
+      "sha256": "0b3acf89bc5fa742d570fdab8605bd2b732135ba65edb5e522459e9d81d8db9f"
+    },
+    {
+      "path": "source_identity.json",
+      "original_path": "_report/bitstream_pcie_led_20261124/source_identity.json",
+      "bytes": 12109,
+      "sha256": "f43af6b8cfefda0d3cff1579bfb902bf12f699ae74809a5c69dd04d99a050573"
+    },
+    {
+      "path": "BOARD_TEST_README.txt",
+      "original_path": "_report/bitstream_pcie_led_20261124/BOARD_TEST_README.txt",
+      "bytes": 4784,
+      "sha256": "006a03546d52c5d798ac25d24924ec557b89f48fc395ea7b4d09a4b556ff4b91"
+    }
+  ]
+}

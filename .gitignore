@@ -49,7 +49,7 @@ __pycache__/
 /.mcp.sh
 /vivado_agentic_ai_reports/
 
-# 与当前 project_1 无依赖的历史工程、分析结果和演示资料。
+# 历史工程和资料的兼容规则；归档后旧工具重新生成这些路径时仍忽略。
 /_backup_*/
 /ddr4_test/
 /_adc_spectrum_analysis/
@@ -62,5 +62,9 @@ __pycache__/
 /soak.py
 /timeline.py
 /timeline2.py
+
+# 整理后的本机历史归档与发布包；索引、清单和构建脚本仍纳入 Git。
+/archive/local/
+/releases/**/artifacts/
 
 # RTL、XDC、BD、XCI、COE、MIF、MEM 和自定义 IP XML 不作全局忽略。
