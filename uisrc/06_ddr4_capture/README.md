@@ -2,6 +2,8 @@
 
 活动工程为 `D:/vivado_project/H7_KU5P/project_1.xpr`，功能分支 `feature/raw-adc-upload`，基于 `3ccc273`。ADC/JESD、正交解调和 CORDIC 始终运行；J8 的外部同步上升沿决定保存的窗口。默认保存 CHA 幅相，也可由主机选择绕过算法、直接保存 JESD 解包后的 CHA 原始样点，两者共用 FIFO、DDR4 环和 PCIe C2H 通道。
 
+本次会话扩展以 [2026-12-02 会话协议](../../docs/SESSION_PROTOCOL_20261202.md) 为准：AXI-Lite 提供完整 P64/C64 和冻结快照、独立 INIT、带会话 ID 的 ACK。START/STOP 保持累计；旧 DDR ACK 不再消费。新增 0x18～0xCC 管理寄存器，状态协议为幅相 4、原始 5；旧 BIT 与新上位机不兼容。
+
 ## 同步输入与窗口
 
 - 子卡 J8 → SYNC_FPGA → FMC C22/LA18_P_CC → KU5P AC13/Bank84，顶层端口 `sync_fpga`。
@@ -74,45 +76,15 @@ frame_addr = 0x00100000 + (k % slot_count) * stride
 
 写端在真正开始采样时预留一个槽，`started-consumed < slot_count`才接收。写请求的地址和长度保持直到FDMA全部应答完成；只有正常完成的整帧才增加produced。未读帧不会被覆盖。
 
-## 主机轮询、C2H和ACK
-
-状态邮箱仍位于DDR `0x20`，一次C2H读取32字节，字段为小端无符号32位。**幅相窗口协议为2，原始ADC窗口协议为3**；只支持协议2的旧软件应拒绝原始模式，不能按幅相格式解码。
-
-| 字节偏移 | 内容 |
-|---:|---|
-| 0x00 | magic=0x31504143（CAP1） |
-| 0x04 | 协议版本：幅相=2，原始ADC=3 |
-| 0x08 | 数据区起点=0x00100000 |
-| 0x0C | 当前stride（每帧字节数） |
-| 0x10 | 当前slot_count |
-| 0x14 | 已完整写入DDR的累计帧数produced（低32位） |
-| 0x18 | FPGA已接收的累计消费帧数consumed（低32位） |
-| 0x1C | flags |
-
-flags低位兼容旧布局：bit0 ready、bit1窗口正在采样、bit2采集/FIFO/FDMA未完全空闲、bit3溢出、bit4所选源缺拍、bit5写超时、bit6环满、bit7 ACK错误、bit8邮箱读超时、bit9邮箱写超时。bit10 armed、bit11 trigger_overrun、bit12 config_error、bit13 config_busy、bit14 raw_adc、bit15保留；bit16～31是START/STOP命令累计序号。版本、模式、stride和游标在同一个32字节快照中发布。
-
-ACK邮箱仍位于DDR `0x00`，使用H2C写32字节：word0=0x314B4341（ACK1）、word1=1、word2=连续消费完成的累计帧数低32位、word3～7=0。ACK版本保持1；只有状态协议升级。ACK不得超前、回退或跨过尚未成功接收的帧。
-
-建议主机流程：
-
-1. 等STATUS.ready=1、busy=0，确认无硬故障；读取状态邮箱，核对magic和版本。
-2. 改变窗口长度或数据模式前，先C2H读完旧帧并ACK，等待consumed追上produced及busy=0。写0x08、0x0C、0x14，可读回核对；旧幅相软件不写0x14时仍使用默认模式。
-3. 写START，等待armed；外部发生器可以持续工作，FPGA只接收武装后的新上升沿。
-4. 轮询DDR状态邮箱，核对本次配置对应的版本、raw_adc和stride，再按produced读取已发布帧。原始模式按小端int16解码有效的N点，跳过尾部补零；保留本次START的N快照，不能单凭对齐后的stride推断有效点数。
-5. C2H可以批量读取物理连续的若干完整帧，遇环尾拆分请求。DMA块边界和trace边界不必一致，主机按帧序号和固定stride重组。
-6. 数据安全进入主机自有缓冲后，再批量推进ACK；写盘线程可与C2H并行。
-7. 写STOP，等待busy=0，继续读取最终produced范围内的数据，ACK后再调整窗口长度。
-
-状态邮箱是最近一次完整发布的快照，会受当前数据写事务影响；不能把瞬间读到的旧produced视为丢帧。AXI-Lite中的ready、empty及状态位先在UI域寄存，再独立同步到主机域，因此存在数个时钟的状态延迟；这些独立标志不构成原子多位数据快照。
-
-## 异常行为
-
-- 窗口/延迟阶段收到额外上升沿：置overrun，完成当前窗口，禁止后续触发。主机应将本次采集标记为同步事件不完整；显式STOP/START开始新的采集段时清除该标志。
-- 环满：拒绝新窗口并锁存。主机消费旧数据后仍需STOP/START，ACK不会自动恢复采集。
-- valid缺拍、FIFO溢出或写超时：锁存硬故障，不发布坏帧。已承诺的FDMA事务尽量排空/补零以释放接口，但补零数据不会计入produced。恢复需要复位采集链或重新配置FPGA。
-- 主机/DDR/ADC时钟和复位必须正常；本功能不承诺PCIe热复位或单域复位下保留在途采集。
-
-## 工程与验证
+## 主机状态与消费确认
++
++通过会话接口请求一致快照，读取 P64、C64、会话 ID、有效位与布局。上位机按完整帧定位与组批 C2H；完整成功并转交独占主机缓冲后，通过 AXI-Lite 提交当前会话的累计 ACK64。状态及消费接口的字段、错误码、INIT 条件和时序见会话协议。
++
++DDR 0x20 仍发布 CAP1 诊断状态，布局保留、版本改为 4/5；其中 P/C 低位不可用于新进程完整位置恢复。DDR 0x00 ACK 轮询在活动 SESSION_MODE 中关闭，写入旧 ACK 不再生效。数据区和数据格式保持不变。
++
++STOP 后继续读完最终完整帧并 ACK，再等待写盘。INIT 还要求停止和排空，拒绝丢弃未读帧；正常 START 不自动清零。触发重叠、环满等行为保持；硬故障恢复不由安全 INIT 强制绕过。
++
++## 工程与验证
 
 活动路径：`capture_window_config`负责配置握手和紧密槽计算，`window_capture_writer`负责外部沿/窗口/组包，`fdma_frame_wr`负责写事务，`capture_ring_manager`负责邮箱和消费确认，`fdma_write_arbiter`仲裁数据与邮箱写入。旧连续采集模块保留作历史回归，不在活动XPR路径中。
 

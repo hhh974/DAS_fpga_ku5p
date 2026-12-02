@@ -87,7 +87,10 @@ module window_capture_writer #(
     input                                        cfg_raw_adc_adc             , // START握手提交的模式，整个采集段保持
     input                                        raw_adc_valid               , // JESD解包后的有效标志，与原始样点同拍
     input        [ 13:0]                         raw_adc_sample0             , // CHA较早的14位补码样点
-    input        [ 13:0]                         raw_adc_sample1               // CHA紧随其后的14位补码样点
+    input        [ 13:0]                         raw_adc_sample1             , // CHA紧随其后的14位补码样点
+    input                                        session_pause               , // 停止消费游标的新跨域发送
+    output                                       cursor_idle                 , // 上一次消费握手已完整结束
+    output       [63:0]                           produced_total                // 完整提交计数
 );
 
     //-------------配置参数区域-------------//
@@ -234,6 +237,7 @@ module window_capture_writer #(
     assign st_sample_gap            = sample_gap_ui_sync[1];     // 块内源缺拍故障
     assign st_ring_full             = ring_full_ui_sync[1];      // 等待显式停启恢复的环满状态
     assign st_capture_active        = capture_running_ui_sync[1]; // 块内正在接收样点
+    assign cursor_idle              = (cursor_state_ui == CURSOR_SEND) && !cursor_send_ui && !cursor_received_ui;
     assign st_idle                  = (&idle_confirm_ui) && idle_now_ui; // 当前仍空闲且历史四拍均已确认
 
     //--------------状态机区域--------------//
@@ -252,7 +256,7 @@ module window_capture_writer #(
         case (cursor_state_ui)
             // 发送阶段由任务过程锁定载荷并拉高请求。
             CURSOR_SEND: begin
-                cursor_state_ui_next = CURSOR_WAIT_ACK;
+                if (session_pause !== 1'b1) cursor_state_ui_next = CURSOR_WAIT_ACK;
             end
 
             // 接收确认到达后才撤销源端请求。
@@ -286,8 +290,10 @@ module window_capture_writer #(
             case (cursor_state_ui)
                 // 发起一次新的稳定载荷传输。
                 CURSOR_SEND: begin
-                    cursor_payload_ui   <= consumed_blocks_ui;
-                    cursor_send_ui      <= 1'b1;
+                    if (session_pause !== 1'b1) begin
+                        cursor_payload_ui <= consumed_blocks_ui;
+                        cursor_send_ui    <= 1'b1;
+                    end
                 end
 
                 // 确认后撤销发送；载荷仍保持到本轮握手结束。
@@ -598,6 +604,7 @@ module window_capture_writer #(
         .cfg_slot_bytes           (cfg_slot_bytes_ui                 ),
         .cfg_last_addr            (cfg_last_addr_ui                  ),
         .cfg_start_addr           (cfg_first_addr_ui                 ),
+        .produced_total          (produced_total                    ),
         .source_fault             (st_fifo_overflow || st_sample_gap ), // 源故障阻止正常块发布
         .fifo_dout                (fifo_read_data                    ), // FWFT 当前拍
         .fifo_empty               (fifo_empty || fifo_rd_rst_busy    ), // 复位未完成时也视为空

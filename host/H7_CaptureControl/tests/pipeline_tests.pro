@@ -1,0 +1,9 @@
+QT += core gui widgets
+TEMPLATE = app
+TARGET = pipeline_tests
+CONFIG += console c++17
+CONFIG -= app_bundle
+DEFINES += WIN32_LEAN_AND_MEAN NOMINMAX
+INCLUDEPATH += ..
+SOURCES += pipeline_tests.cpp ../capture_pipeline.cpp ../capture_protocol.cpp ../capture_window.cpp
+HEADERS += ../capture_pipeline.h ../capture_protocol.h ../xdma_user.h ../capture_window.h

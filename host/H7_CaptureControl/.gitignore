@@ -1,0 +1,5 @@
+build-msvc64/
+tests/build-msvc64/
+packages/
+review/
+backups/

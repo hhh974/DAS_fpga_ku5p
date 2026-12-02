@@ -2,7 +2,7 @@
 //Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-//Date        : Tue Nov 24 15:51:35 2026
+//Date        : Wed Dec  2 10:56:46 2026
 //Host        : happy running 64-bit major release  (build 9200)
 //Command     : generate_target system_wrapper.bd
 //Design      : system_wrapper
@@ -58,6 +58,10 @@ module system_wrapper
     pcie_refclk,
     pcie_refclk_gt,
     reset_rtl_0,
+    session_busy_0,
+    session_payload_0,
+    session_request_0,
+    session_response_0,
     sysclk,
     sysrst_n,
     trigger_delay_0,
@@ -113,6 +117,10 @@ module system_wrapper
   input pcie_refclk;
   input pcie_refclk_gt;
   input reset_rtl_0;
+  input session_busy_0;
+  output [231:0]session_payload_0;
+  output session_request_0;
+  input [639:0]session_response_0;
   input sysclk;
   input sysrst_n;
   output [31:0]trigger_delay_0;
@@ -169,6 +177,10 @@ module system_wrapper
   wire pcie_refclk;
   wire pcie_refclk_gt;
   wire reset_rtl_0;
+  wire session_busy_0;
+  wire [231:0]session_payload_0;
+  wire session_request_0;
+  wire [639:0]session_response_0;
   wire sysclk;
   wire sysrst_n;
   wire [31:0]trigger_delay_0;
@@ -226,6 +238,10 @@ module system_wrapper
         .pcie_refclk(pcie_refclk),
         .pcie_refclk_gt(pcie_refclk_gt),
         .reset_rtl_0(reset_rtl_0),
+        .session_busy_0(session_busy_0),
+        .session_payload_0(session_payload_0),
+        .session_request_0(session_request_0),
+        .session_response_0(session_response_0),
         .sysclk(sysclk),
         .sysrst_n(sysrst_n),
         .trigger_delay_0(trigger_delay_0),

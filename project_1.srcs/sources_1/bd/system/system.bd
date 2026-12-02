@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x5BE537D27CC38F53",
+      "boundary_crc": "0x4D0B13DE872A924D",
       "device": "xcku5p-ffvb676-2-i",
       "gen_directory": "../../../../project_1.gen/sources_1/bd/system",
       "name": "system",
@@ -530,6 +530,22 @@
       },
       "capture_raw_adc_0": {
         "direction": "O"
+      },
+      "session_request_0": {
+        "direction": "O"
+      },
+      "session_payload_0": {
+        "direction": "O",
+        "left": "231",
+        "right": "0"
+      },
+      "session_busy_0": {
+        "direction": "I"
+      },
+      "session_response_0": {
+        "direction": "I",
+        "left": "639",
+        "right": "0"
       }
     },
     "components": {
@@ -838,7 +854,7 @@
       },
       "axi_lite_reg_0": {
         "vlnv": "xilinx.com:user:axi_lite_reg:1.0",
-        "ip_revision": "7",
+        "ip_revision": "8",
         "xci_name": "system_axi_lite_reg_0_0",
         "xci_path": "ip\\system_axi_lite_reg_0_0\\system_axi_lite_reg_0_0.xci",
         "inst_hier_path": "axi_lite_reg_0",
@@ -982,6 +998,18 @@
           "capture_stop_0"
         ]
       },
+      "axi_lite_reg_0_session_payload": {
+        "ports": [
+          "axi_lite_reg_0/session_payload",
+          "session_payload_0"
+        ]
+      },
+      "axi_lite_reg_0_session_request": {
+        "ports": [
+          "axi_lite_reg_0/session_request",
+          "session_request_0"
+        ]
+      },
       "axi_lite_reg_0_trigger_delay": {
         "ports": [
           "axi_lite_reg_0/trigger_delay",
@@ -1045,6 +1073,18 @@
           "ddr4_0/c0_ddr4_aresetn",
           "ui_FDMA_0/M_AXI_ARESETN",
           "axi_smc/aresetn"
+        ]
+      },
+      "session_busy_0_1": {
+        "ports": [
+          "session_busy_0",
+          "axi_lite_reg_0/session_busy"
+        ]
+      },
+      "session_response_0_1": {
+        "ports": [
+          "session_response_0",
+          "axi_lite_reg_0/session_response"
         ]
       },
       "sysclk_1": {

@@ -83,3 +83,12 @@
 - 规格模块：`fdma_frame_wr`
 - RTL 路径：`fdma_frame_wr.v`
 - 交付要求：本文档、WaveJSON 和 SVG 必须与同一版本规格一同发布。
+
+
+## 会话扩展 2026年12月2日
+
+frame_wr_cnt_o扩展到64位，正常整帧写应答完成时加1；原frame_wr_cnt输出低32位，produced_total输出完整计数。同步复位清除全部高低位和写地址，普通START/STOP保持累计。
+
+```text
+STOP完成 → 旧帧全部ACK → 等管理握手空闲 → 各域同步清理 → 重新就绪 → START
+```

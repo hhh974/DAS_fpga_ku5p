@@ -68,8 +68,19 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
     input                                        capture_ready               , // DDR 邮箱已就绪
     input                                        capture_empty               , // 已发布帧全部消费且采集链空闲
     input        [31:0]                          capture_status              , // 主机时钟域状态快照，供0x10读取
-    output                                       capture_raw_adc               // 0选择幅相，1选择原始CHA；START时锁定
+    output                                       capture_raw_adc , // 模式输出
+    output wire                                  session_request             , // 命令提交脉冲
+    output wire [231:0]                          session_payload             , // 序号32 操作8 会话128 ACK64
+    input  wire                                  session_busy                , // 跨域请求正在执行
+    input  wire [639:0]                          session_response              // 二十个只读返回字
 );
+    // 会话命令暂存区：0x40..0x4C为会话ID，0x50..0x54为ACK64。
+    reg [191:0] session_arguments;
+    reg [31:0]  session_sequence;
+    reg [231:0] session_payload_o;
+    reg         session_request_o;
+    assign session_payload = session_payload_o;
+    assign session_request = session_request_o;
     //-------------配置参数区域-------------//
     localparam [C_S_AXI_ADDR_WIDTH-1:0] START_ADDR  = 'h00;
     localparam [C_S_AXI_ADDR_WIDTH-1:0] STOP_ADDR   = 'h04;
@@ -137,12 +148,17 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
             write_strobe          <= 0;
             write_valid_o         <= 1'b0;
             write_response_o      <= 2'b00;
+            session_arguments     <= 192'd0;
+            session_sequence      <= 32'd0;
+            session_payload_o     <= 232'd0;
+            session_request_o     <= 1'b0;
             capture_start_o       <= 1'b0;
             capture_stop_o        <= 1'b0;
             window_samples_o      <= 32'd5000;
             trigger_delay_o       <= 32'd0;
             capture_raw_adc_o     <= 1'b0;
         end else begin
+            session_request_o <= 1'b0;
             capture_start_o <= 1'b0;
             capture_stop_o  <= 1'b0;
             if (S_AXI_AWREADY && S_AXI_AWVALID) begin
@@ -201,6 +217,26 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                             end
                         end
                     end
+                    'h18: begin
+                        if (write_strobe == 4'hf && write_data >= 1 && write_data <= 3 &&
+                            session_busy !== 1'b1 && !session_request_o) begin
+                            session_sequence  <= session_sequence + 1'b1;
+                            session_payload_o <= {session_sequence + 32'd1, write_data[7:0], session_arguments};
+                            session_request_o <= 1'b1;
+                        end else write_response_o <= 2'b10;
+                    end
+                    'h40, 'h44, 'h48, 'h4c, 'h50, 'h54: begin
+                        if (session_busy !== 1'b1 && !session_request_o) begin
+                            case (write_address)
+                                'h40: session_arguments[31:0]    <= (session_arguments[31:0] & ~write_mask) | (write_data & write_mask);
+                                'h44: session_arguments[63:32]   <= (session_arguments[63:32] & ~write_mask) | (write_data & write_mask);
+                                'h48: session_arguments[95:64]   <= (session_arguments[95:64] & ~write_mask) | (write_data & write_mask);
+                                'h4c: session_arguments[127:96]  <= (session_arguments[127:96] & ~write_mask) | (write_data & write_mask);
+                                'h50: session_arguments[159:128] <= (session_arguments[159:128] & ~write_mask) | (write_data & write_mask);
+                                'h54: session_arguments[191:160] <= (session_arguments[191:160] & ~write_mask) | (write_data & write_mask);
+                            endcase
+                        end else write_response_o <= 2'b10;
+                    end
                     default: write_response_o <= 2'b10;
                 endcase
                 write_address_pending <= 1'b0;
@@ -228,6 +264,29 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                 DELAY_ADDR:           read_data_o <= trigger_delay_o;
                 STATUS_ADDR:          read_data_o <= capture_status;
                 MODE_ADDR:            read_data_o <= {31'd0, capture_raw_adc_o};
+                'h1c: read_data_o <= {30'd0, session_request_o, (session_busy === 1'b1)};
+                'h20: read_data_o <= 32'h31534553;
+                'h24: read_data_o <= session_sequence;
+                'h80: read_data_o <= session_response[31:0];
+                'h84: read_data_o <= session_response[63:32];
+                'h88: read_data_o <= session_response[95:64];
+                'h8c: read_data_o <= session_response[127:96];
+                'h90: read_data_o <= session_response[159:128];
+                'h94: read_data_o <= session_response[191:160];
+                'h98: read_data_o <= session_response[223:192];
+                'h9c: read_data_o <= session_response[255:224];
+                'ha0: read_data_o <= session_response[287:256];
+                'ha4: read_data_o <= session_response[319:288];
+                'ha8: read_data_o <= session_response[351:320];
+                'hac: read_data_o <= session_response[383:352];
+                'hb0: read_data_o <= session_response[415:384];
+                'hb4: read_data_o <= session_response[447:416];
+                'hb8: read_data_o <= session_response[479:448];
+                'hbc: read_data_o <= session_response[511:480];
+                'hc0: read_data_o <= session_response[543:512];
+                'hc4: read_data_o <= session_response[575:544];
+                'hc8: read_data_o <= session_response[607:576];
+                'hcc: read_data_o <= session_response[639:608];
                 default:              read_response_o <= 2'b10;
             endcase
             read_valid_o <= 1'b1;

@@ -71,7 +71,8 @@ module fdma_frame_wr #(
     // 运行时几何由上层在全部旧数据消费后计算，默认关闭以兼容固定块路径。
     input       [31:0]        cfg_slot_bytes  , // 新槽跨度，等于有效帧字节数
     input       [31:0]        cfg_last_addr   , // 新环最后一槽起始地址
-    input       [31:0]        cfg_start_addr    // 按累计帧序号计算的下一槽地址
+    input       [31:0]        cfg_start_addr   , // 按累计帧序号计算的下一槽地址
+    output      [63:0]        produced_total     // 完整累计已提交帧数
 );
 
     //-------------配置参数区域-------------//
@@ -119,7 +120,7 @@ module fdma_frame_wr #(
 
     //---------------输出信号---------------//
     // 原有寄存输出通过 assign 直接桥接。
-    reg       [31:0]                     frame_wr_cnt_o      ; // 累计已发布的正常块数
+    reg       [63:0]                     frame_wr_cnt_o      ; // 累计已发布的正常块数
     reg                                  write_timeout_o     ; // 已锁存的无进展超时
     reg       [31:0]                     fdma_waddr_o        ; // 当前环形槽地址
 
@@ -140,7 +141,8 @@ module fdma_frame_wr #(
 
     //-------------输出信号连线-------------//
     // 请求、长度和发送数据均保持原有组合输出时机。
-    assign frame_wr_cnt     = frame_wr_cnt_o;          // 已提交正常块的累计游标
+    assign produced_total   = frame_wr_cnt_o;
+    assign frame_wr_cnt     = frame_wr_cnt_o[31:0];          // 已提交正常块的累计游标
     assign write_timeout    = write_timeout_o;         // 持续故障状态
     assign fdma_waddr       = fdma_waddr_o;             // 当前槽起始地址
     assign state_debug      = state;                   // 直接输出原状态编码

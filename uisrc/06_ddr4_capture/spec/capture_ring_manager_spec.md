@@ -90,3 +90,12 @@ DDR状态邮箱发布、主机ACK轮询及合法消费游标推进
 - 规格模块：`capture_ring_manager`
 - RTL 路径：`capture_ring_manager.v`
 - 交付要求：本文档、WaveJSON 和 SVG 必须与同一版本规格一同发布。
+
+
+## 会话扩展 2026年12月2日
+
+SESSION_MODE=1时关闭DDR ACK轮询，session_consumed为完整控制器验证的消费低位，状态版本为幅相4/原始5。session_pause阻止空闲时新发布；mailbox_idle表示读写状态及底层无在途事务。meta_wareq在rstn=0时屏蔽，防止局部清理时向仍运行的仲裁器提交新请求。默认SESSION_MODE=0保留旧测试行为。
+
+```text
+STOP完成 → 旧帧全部ACK → 等管理握手空闲 → 各域同步清理 → 重新就绪 → START
+```

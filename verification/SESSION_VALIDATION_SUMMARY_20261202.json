@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-02",
+  "status_protocols": [
+    4,
+    5
+  ],
+  "session_interface": 1,
+  "software_tests": {
+    "passed": 50,
+    "failed": 0
+  },
+  "functional_simulations": {
+    "tb_capture_session": "D:\\vbuild\\H7_session20261202\\final_sim\\tb_capture_session\\simulate.log",
+    "tb_session_window": "D:\\vbuild\\H7_session20261202\\final_sim\\tb_session_window\\simulate.log",
+    "tb_ddr_dci_startup": "D:\\vbuild\\H7_session20261202\\regression\\tb_ddr_dci_startup\\simulate.log",
+    "tb_clk_freq_meter_cdc": "D:\\vbuild\\H7_session20261202\\regression\\tb_clk_freq_meter_cdc\\simulate.log",
+    "tb_spi_output_timing": "D:\\vbuild\\H7_session20261202\\regression\\tb_spi_output_timing\\simulate.log",
+    "tb_window_config": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_config\\simulate.log",
+    "tb_axi_lite_reg": "D:\\vbuild\\H7_session20261202\\regression\\tb_axi_lite_reg\\simulate.log",
+    "tb_fdma_window_boundary": "D:\\vbuild\\H7_session20261202\\regression\\tb_fdma_window_boundary\\simulate.log",
+    "tb_continuous_ring": "D:\\vbuild\\H7_session20261202\\regression\\tb_continuous_ring\\simulate.log",
+    "window_mode_0": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_0.log",
+    "window_mode_1": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_1.log",
+    "window_mode_2": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_2.log",
+    "window_mode_3": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_3.log",
+    "window_mode_4": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_4.log",
+    "window_mode_5": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_5.log",
+    "window_mode_6": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_6.log",
+    "window_mode_7": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_7.log",
+    "window_mode_8": "D:\\vbuild\\H7_session20261202\\regression\\tb_window_capture\\simulate_mode_8.log"
+  },
+  "top_rtl_elaboration": "passed_with_vendor_interface_stubs",
+  "session_ooc_synthesis": "passed",
+  "native_checks": {
+    "compile": "passed",
+    "ast": "failed",
+    "readability": "failed",
+    "comment": "failed",
+    "naming": "failed",
+    "profile": "failed",
+    "testbench": "not_requested",
+    "toolchain": "not_requested"
+  },
+  "native_all_passed": false,
+  "bitstream_generated": false,
+  "hardware_verified": false,
+  "sources": [
+    {
+      "path": "uisrc/06_ddr4_capture/capture_control.v",
+      "sha256": "a963d13dc2f7a25e3e9739f7ad08cc2ce67fc4b8f8180b3ac1178e8fae40fcef"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_ring_manager.v",
+      "sha256": "68914337a43cf738d2647165d0a6bc14b5d3b64b3ed9f96d07254ca59c79a5bc"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_run_control.v",
+      "sha256": "42b06358b3b0639f56e8b45dfcd7b2cc2096fc9a5030fce9f8ed7241eb08fc4d"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_session_control.v",
+      "sha256": "dc19dd3f7ce18998a6fad8f137880b8d42f7138c45d18a7e1aa3cebea6a6787f"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_window_config.v",
+      "sha256": "b087f801030a1a643c5596532f96d20cfa35dc12e3ac6e02429c76c6ad5edc6e"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/clk_freq_meter.v",
+      "sha256": "5dd4bb35a508502d4774399f450d363ff4fb0708970cfe2b328a14e96389f1ac"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/continuous_capture_writer.v",
+      "sha256": "5a8856ffd61c2831ac4bb74eea91fb181777ef52fdbaac94d864a68e15b0f2c7"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/ddr4_polar_top.v",
+      "sha256": "d70cff7cc49fe4c6d52f9311e6819d11c760eecb29b01aa8115ff93b07ae70e3"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/ddr_dci_startup.v",
+      "sha256": "87ca575061debe7c92957a5ad18edb74cf21fcf9ef629f871381553972e41451"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/fdma_frame_wr.v",
+      "sha256": "3e6c6852f67a7fbb6c15cca1e1dd55cb10e6babe010598f5ca1241e47470ffe2"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/fdma_write_arbiter.v",
+      "sha256": "6b8d90fa0b07a83b671777624605f521ec2d93e4c646145a2b3e3cbabfacec97"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/fifo_256x512.v",
+      "sha256": "c2cc9a2c32df490d13a3dd261b32a167da4592d521cd049b961f922eae14dc0b"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/frame_wr_verify.v",
+      "sha256": "329b70a812e1aa020f58a4bcdfea97c7831a169aea71888b1d1a93dff2c44579"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/polar_capture.v",
+      "sha256": "ff6217556bf8bd19887aefa5cd5592668f53afe4dcde3cbc7728be9c91eed735"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/polar_capture_top.v",
+      "sha256": "c38ad2e104488ba011e72eadd77ea779a6ddb95431146b1fae1552fcb70b5373"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/polar_capture_writer.v",
+      "sha256": "b16f5a025a74d3912e63d91b8ced40ccc182d5461a87942da451ddd5d96f9001"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/polar_pat_gen.v",
+      "sha256": "d9a0921baaeea780e6fb73e7c254f3262ebc9149a819fb905daaa5ac96de596b"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/tb_polar_capture.v",
+      "sha256": "b6d065d4806551473026bf489e00a9281ed6af57b0a86e9684de79ec28fe9439"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/window_capture_writer.v",
+      "sha256": "305c8c0325dcd8c4d9493c507af18b26a41f23f928a3da10adc5a675d1fdd2d1"
+    },
+    {
+      "path": "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg.v",
+      "sha256": "9e8343adad94adae40bd8512829f9c6d078eb4d921f6498c8c12ab2f80ff669b"
+    },
+    {
+      "path": "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v",
+      "sha256": "0bf4d86c7350dc2df1311c5f20738709aa369f7e371f48fd7ae4de45f72e6fc7"
+    },
+    {
+      "path": "host/H7_CaptureControl/build.ps1",
+      "sha256": "705705a5f19b4e756b147ccd287fa23ece2a1ee17bccc7c70ca3509d2f7b9592"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_control.pro",
+      "sha256": "87f56e8144bc48689421c336c70f4a6e60cef4a6f13fb71d4fc9e7e249304ce7"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_pipeline.cpp",
+      "sha256": "5e7df87d3d9204aa7749ecca70cde19ab3c3cddcf78bce8496ea5c66a0165cce"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_pipeline.h",
+      "sha256": "227b120e7538ae26bd2d43950bc161ddbb6c043daff9c0e7f8dd5385ad65ea92"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_protocol.cpp",
+      "sha256": "e4c5cc3849f013c43d1d23628873527378f498191ae51b1eb8e26b2e433340bb"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_protocol.h",
+      "sha256": "4d3417a1c82eaac2c807c0bd6cee1cf3e56ba74f4352bcadd705c70ce6e54199"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_window.cpp",
+      "sha256": "2cb1473ffb7b2b46de9f033ac4f4d5e8db59ca0f33c1c85ea7a039b8fc912cd6"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_window.h",
+      "sha256": "609de7fc51630bf85e971765bdb3a21ca7faed1cd23bb1e3bb425928f7aac5e7"
+    },
+    {
+      "path": "host/H7_CaptureControl/main.cpp",
+      "sha256": "6568f151a6202e48d78037bc942b1e6f76e0010b87ec2dc1ce332461d6aa1ef4"
+    },
+    {
+      "path": "host/H7_CaptureControl/package.ps1",
+      "sha256": "0c2af9523386b907c694936939dcb13289d0b93556b3e4141026a8e52a05a8dd"
+    },
+    {
+      "path": "host/H7_CaptureControl/xdma_user.cpp",
+      "sha256": "78126fa7ce4812165551a7c121352c999908eeb7f8a1a4061b486b9739eece90"
+    },
+    {
+      "path": "host/H7_CaptureControl/xdma_user.h",
+      "sha256": "582417eb62cc099bc086e891cb1cb56fc72177a44acb41d0a2d9021156c60715"
+    },
+    {
+      "path": "host/H7_CaptureControl/tests/pipeline_tests.cpp",
+      "sha256": "01548690423ba95a9a7fed1bba1b1d7b60663ecb7643ee894b1aa167e23eeca3"
+    },
+    {
+      "path": "host/H7_CaptureControl/tests/pipeline_tests.pro",
+      "sha256": "92819d53363090f44ae31112c426ea0b24e0eb1f21f2657713d4046aac6c48e2"
+    },
+    {
+      "path": "host/H7_CaptureControl/tests/run-tests.ps1",
+      "sha256": "2fd24b4b15442292e60d5a9f129cfa9487d1937aad008b6d2f5a9d89441787ae"
+    },
+    {
+      "path": "uisrc/01_rtl/top.v",
+      "sha256": "b5d89b59a961f2192c4c518c4885330d072627e9b257d323f227ac3387b143f5"
+    },
+    {
+      "path": "project_1.gen/sources_1/bd/system/hdl/system_wrapper.v",
+      "sha256": "ad377c13a994f2ade2e0aca1de4cfe31a6b11f8ad69db4d2ea3b9bed70c48e71"
+    },
+    {
+      "path": "project_1.srcs/sources_1/bd/system/system.bd",
+      "sha256": "91e7a510fa83984f8d7fbd79c7ca33c779c02a72c275b3008399b87f7e54381c"
+    },
+    {
+      "path": "ip_repo/axi_lite_reg_1_0/component.xml",
+      "sha256": "963ec1ffbf97f0f3486acb101de253fa7cae2a665e1afb6407f3b23a6edb93a4"
+    }
+  ],
+  "host_release": {
+    "path": "D:\\vivado_project\\H7_CaptureControl\\build-msvc64\\release\\capture_control.exe",
+    "bytes": 119808,
+    "sha256": "397f3a7aac58bf16e4616702c28c361ad5d2ae23ee5cb2face53846455566830"
+  },
+  "session_cdc": {
+    "scope": "OOC synthesis with explicit module port clock domains",
+    "info": 11,
+    "warning": 0,
+    "critical": 0
+  }
+}

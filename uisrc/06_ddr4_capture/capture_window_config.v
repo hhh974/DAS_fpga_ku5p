@@ -78,7 +78,9 @@ module capture_window_config #(
     output       [31:0]                          slot_count_adc              , // 握手送达 ADC 域的稳定环容量
     input                                        cfg_raw_adc_host            , // 主机选择：0幅相，1原始CHA
     output                                       raw_adc_ui                  , // 已提交模式，与DDR槽几何一起生效
-    output                                       raw_adc_adc                   // ADC握手载荷中的模式，武装前稳定
+    output                                       raw_adc_adc                 , // ADC握手载荷中的模式，武装前稳定
+    output                                       session_stopped             , // 主机STOP已完成UI状态机退出
+    output       [31:0]                          session_delay                 // UI域已提交触发延迟
 );
     //-------------状态参数区域-------------//
     localparam [1:0] H_IDLE    = 2'd0;
@@ -169,6 +171,8 @@ module capture_window_config #(
     wire [15:0] status_bits_host; // 独立状态位的主机域快照，非原子多位数据
 
     //-------------其他信号连线-------------//
+    assign session_delay         = adc_payload_ui[63:32];
+    assign session_stopped       = ui_state == U_IDLE;
     assign produced_extended_ui = {produced_high_ui, produced_ui};
     assign div_trial_ui         = {div_remainder_ui, div_shift_ui[63]};
     assign div_subtract_ui      = div_trial_ui >= {1'b0, div_denominator_ui};

@@ -114,3 +114,12 @@ STOP → 撤销武装并排空 → busy=0；已提交模式保持为1
 - 规格模块：`capture_window_config`
 - RTL 路径：`capture_window_config.v`
 - 交付要求：本文档、WaveJSON 和 SVG 必须与同一版本规格一同发布。
+
+
+## 会话扩展 2026年12月2日
+
+session_stopped表示UI状态为U_IDLE，session_delay输出UI域锁定载荷的延迟，快照不直接读取ADC域多位总线。INIT同步清理host/UI管理状态；原配置寄存器保留，下一次START重新锁定应用。
+
+```text
+STOP完成 → 旧帧全部ACK → 等管理握手空闲 → 各域同步清理 → 重新就绪 → START
+```

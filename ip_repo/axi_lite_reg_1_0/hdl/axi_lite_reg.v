@@ -42,13 +42,21 @@
     input   wire                                 capture_ready               ,
     input   wire                                 capture_empty               ,
     input   wire [31:0]                          capture_status              ,
-    output  wire                                 capture_raw_adc
+    output  wire                                 capture_raw_adc , // 模式输出
+    output wire                                  session_request             , // 命令提交脉冲
+    output wire [231:0]                          session_payload             , // 操作和会话载荷
+    input  wire                                  session_busy                , // 完整跨域往返尚未完成
+    input  wire [639:0]                          session_response              // 完整返回快照
     );
 // AXI-Lite从接口和窗口控制端口的一对一直通包装。
     axi_lite_reg_slave_lite_v1_0_S00_AXI # (
         .C_S_AXI_DATA_WIDTH       (C_S00_AXI_DATA_WIDTH              ),
         .C_S_AXI_ADDR_WIDTH       (C_S00_AXI_ADDR_WIDTH              )
     ) axi_lite_reg_slave_lite_v1_0_S00_AXI_inst (
+        .session_request          (session_request                   ),
+        .session_payload          (session_payload                   ),
+        .session_busy             (session_busy                      ),
+        .session_response         (session_response                  ),
         .capture_start            (capture_start                     ),
         .window_samples           (window_samples                    ),
         .trigger_delay            (trigger_delay                     ),

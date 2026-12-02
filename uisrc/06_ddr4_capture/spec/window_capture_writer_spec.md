@@ -126,3 +126,12 @@ J8外部沿触发的窗口、延迟、可选幅相/原始CHA组包及DDR环写�
 - 规格模块：`window_capture_writer`
 - RTL 路径：`window_capture_writer.v`
 - 交付要求：本文档、WaveJSON 和 SVG 必须与同一版本规格一同发布。
+
+
+## 会话扩展 2026年12月2日
+
+session_pause/cursor_idle用于消费位置完整CDC握手结束后的清理准入。produced_total输出完整64位提交计数。INIT通过原同步复位接口清除ADC预留/消费副本、组包状态和FIFO；不改变同步沿到首对样点时序。
+
+```text
+STOP完成 → 旧帧全部ACK → 等管理握手空闲 → 各域同步清理 → 重新就绪 → START
+```

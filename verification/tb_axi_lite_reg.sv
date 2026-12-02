@@ -29,6 +29,10 @@ module tb_axi_lite_reg;
     reg S_AXI_RREADY = 0;
     wire capture_start, capture_stop;
     wire capture_raw_adc;
+    wire session_request;
+    wire [231:0] session_payload;
+    reg session_busy=0;
+    reg [639:0] session_response=0;
     wire [31:0] window_samples, trigger_delay;
     reg capture_busy=0, capture_ready=1, capture_empty=1;
     reg [31:0] capture_status=0;
@@ -256,13 +260,19 @@ module tb_axi_lite_reg;
                 read_reg(address,5000);
             end else if (address==0 || address==4 || address==12 || address==16 || address==20) begin
                 read_reg(address,0);
+            end else if (address==28 || address==36) begin
+                write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
+                read_reg(address,0);
+            end else if (address==32) begin
+                write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
+                read_reg(address,32'h31534553);
             end else begin
                 write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
                 read_reg(address,0,2'b10);
             end
         end
         write_reg(12'h18,32'h0,4'h0,0,2'b10);
-        check_unmapped_stalled(12'h040);
+        check_unmapped_stalled(12'h0d0);
         check_unmapped_stalled(12'h100);
         check_unmapped_stalled(12'hffc);
         expect_commands(2,2);

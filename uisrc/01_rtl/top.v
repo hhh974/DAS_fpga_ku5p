@@ -473,6 +473,25 @@ module top
         .src_clk(pcie_axi_clk), .src_in_bin(command_sequence_pcie),
         .dest_clk(ui_clk), .dest_out_bin(command_sequence_ui)
     );
+    wire          session_request;
+    wire [231:0]  session_payload;
+    wire [639:0]  session_response;
+    wire          session_busy;
+    wire          session_valid;
+    wire          session_pause_ui;
+    wire          session_clear_ui;
+    wire          session_clear_host;
+    wire          session_clear_adc;
+    wire          session_stopped;
+    wire          session_cursor_idle;
+    wire          session_mailbox_idle;
+    wire [63:0]   session_produced;
+    wire [63:0]   session_consumed;
+    wire [31:0]   session_flags;
+    wire [31:0]   session_delay;
+    wire          capture_ui_rstn = ui_rstn && !session_clear_ui;
+    wire          capture_host_rstn = pcie_axi_rstn && !session_clear_host;
+    wire          capture_adc_rstn = cap_rst_sync[2] && !session_clear_adc;
     wire ring_ready_ui;
     wire ack_error, mailbox_read_timeout, mailbox_write_timeout;
     wire [31:0] consumed_blocks_ui;
@@ -493,13 +512,14 @@ module top
 
     // START先锁定窗口参数，完整跨域并配置DDR几何之后才接受J8上升沿。
     capture_window_config u_capture_config (
-        .host_clk(pcie_axi_clk), .host_rstn(pcie_axi_rstn),
+        .host_clk(pcie_axi_clk), .host_rstn(capture_host_rstn),
         .start_command(capture_start_pcie), .stop_command(capture_stop_pcie),
         .cfg_samples_host(window_samples_pcie), .cfg_delay_host(trigger_delay_pcie),
         .cfg_raw_adc_host(capture_raw_adc_pcie),
+        .session_stopped(session_stopped), .session_delay(session_delay),
         .busy_host(capture_busy_pcie), .ready_host(capture_ready_pcie),
         .empty_host(capture_empty_pcie), .status_host(capture_status_pcie),
-        .ui_clk(ui_clk), .ui_rstn(ui_rstn), .ready_ui(ring_ready_ui), .idle_ui(capture_idle_ui),
+        .ui_clk(ui_clk), .ui_rstn(capture_ui_rstn), .ready_ui(ring_ready_ui), .idle_ui(capture_idle_ui),
         .produced_ui(st_frame_wr_cnt), .consumed_ui(consumed_blocks_ui),
         .fault_status_ui({1'b0, mailbox_write_timeout, mailbox_read_timeout, ack_error,
                           st_ring_full, st_write_timeout, st_sample_gap, st_fifo_overflow}),
@@ -524,7 +544,7 @@ module top
         .FRAME_BEATS(625), .SLOT_BYTES(20000),
         .N_FRAMES(107321), .FRAME_BASE(32'h00100000)
     ) u_ddr4_cap (
-        .clk_adc(glblclk), .rstn_adc(cap_rst_sync[2]), .enable(cap_enable),
+        .clk_adc(glblclk), .rstn_adc(capture_adc_rstn), .enable(cap_enable),
         .sync_fpga(sync_fpga), .cfg_samples_adc(window_samples_adc),
         .cfg_delay_adc(window_delay_adc), .cfg_slot_count_adc(window_slot_count_adc),
         .cfg_apply_ui(window_apply_ui), .cfg_samples_ui(window_samples_ui),
@@ -534,7 +554,9 @@ module top
         .mag1(cha_magnitude1), .ph1(cha_phase1),
         .cfg_raw_adc_adc(window_raw_adc_adc), .raw_adc_valid(adc_data_valid),
         .raw_adc_sample0(cha_sample0), .raw_adc_sample1(cha_sample1),
-        .ui_clk(ui_clk), .ui_rstn(ui_rstn),
+        .ui_clk(ui_clk), .ui_rstn(capture_ui_rstn),
+        .session_pause(session_pause_ui), .cursor_idle(session_cursor_idle),
+        .produced_total(session_produced),
         .consumed_blocks_ui(consumed_blocks_ui),
         .fdma_waddr(data_waddr), .fdma_wsize(data_wsize),
         .fdma_wareq(data_wareq), .fdma_wdata(data_wdata),
@@ -554,9 +576,11 @@ module top
     wire fdma_rareq, fdma_rready, fdma_rbusy, fdma_rvalid;
     wire [255:0] fdma_rdata;
     capture_ring_manager #(
-        .WINDOW_MODE(1), .BLOCK_BYTES(20000), .BLOCK_COUNT(107321)
+        .SESSION_MODE(1), .WINDOW_MODE(1), .BLOCK_BYTES(20000), .BLOCK_COUNT(107321)
     ) u_ring_manager (
-        .clk(ui_clk), .rstn(ui_rstn), .produced_blocks(st_frame_wr_cnt),
+        .clk(ui_clk), .rstn(capture_ui_rstn),
+        .session_consumed(session_consumed[31:0]), .session_pause(session_pause_ui),
+        .mailbox_idle(session_mailbox_idle), .produced_blocks(st_frame_wr_cnt),
         .capture_active(st_capture_active), .capture_idle(capture_idle_ui),
         .window_slot_bytes(window_slot_bytes_ui), .window_slot_count(window_slot_count_ui),
         .window_flags({window_raw_adc_ui, window_config_busy_ui, window_config_error_ui, window_overrun_ui, window_armed_ui}),
@@ -570,6 +594,26 @@ module top
         .fdma_raddr(fdma_raddr), .fdma_rareq(fdma_rareq), .fdma_rsize(fdma_rsize),
         .fdma_rready(fdma_rready), .fdma_rbusy(fdma_rbusy),
         .fdma_rdata(fdma_rdata), .fdma_rvalid(fdma_rvalid)
+    );
+
+    assign session_flags = {command_sequence_ui, 1'b0, window_raw_adc_ui,
+                            window_config_busy_ui, window_config_error_ui, window_overrun_ui,
+                            window_armed_ui, mailbox_write_timeout, mailbox_read_timeout,
+                            ack_error, st_ring_full, st_write_timeout, st_sample_gap,
+                            st_fifo_overflow, !capture_idle_ui, st_capture_active, ring_ready_ui};
+    capture_session_control u_capture_session (
+        .host_clk(pcie_axi_clk), .host_rstn(pcie_axi_rstn),
+        .request(session_request), .request_payload(session_payload),
+        .busy(session_busy), .response(session_response),
+        .ui_clk(ui_clk), .ui_rstn(ui_rstn), .adc_clk(glblclk),
+        .stopped(session_stopped), .capture_idle(capture_idle_ui),
+        .cursor_idle(session_cursor_idle), .mailbox_idle(session_mailbox_idle),
+        .ring_ready(ring_ready_ui), .produced(session_produced),
+        .flags(session_flags), .samples(window_samples_ui), .delay_cycles(session_delay),
+        .stride(window_slot_bytes_ui), .slots(window_slot_count_ui),
+        .consumed(session_consumed), .valid_host(session_valid),
+        .pause_ui(session_pause_ui), .clear_ui(session_clear_ui),
+        .clear_host(session_clear_host), .clear_adc(session_clear_adc)
     );
 
     fdma_write_arbiter u_fdma_write_arbiter (
@@ -659,8 +703,12 @@ module top
         .capture_stop_0        (capture_stop_pcie),
         .window_samples_0     (window_samples_pcie),
         .trigger_delay_0      (trigger_delay_pcie),
-        .capture_busy_0       (capture_busy_pcie),
-        .capture_ready_0      (capture_ready_pcie),
+        .session_request_0    (session_request),
+        .session_payload_0    (session_payload),
+        .session_busy_0       (session_busy),
+        .session_response_0   (session_response),
+        .capture_busy_0       (capture_busy_pcie || session_busy),
+        .capture_ready_0      (capture_ready_pcie && session_valid),
         .capture_empty_0      (capture_empty_pcie),
         .capture_status_0     (capture_status_pcie),
         .capture_raw_adc_0    (capture_raw_adc_pcie),

@@ -38,6 +38,7 @@ module capture_ring_manager #(
     parameter   integer   BLOCK_COUNT    = 2047    , // 环形数据槽数量
     parameter   integer   POLL_CYCLES    = 30000   , // 两次 ACK 读取之间的空闲计数周期
     parameter   integer   TIMEOUT_CYCLES = 300000 , // 读写各自连续无进展的周期上限
+    parameter   integer   SESSION_MODE   = 0        , // 完整消费位置由会话控制器提供
     parameter   integer   WINDOW_MODE    = 0        // 窗口模式使用动态几何和协议号2
 ) (
     // UI 域时钟、同步复位与采集状态。
@@ -76,7 +77,10 @@ module capture_ring_manager #(
     // 窗口模式额外状态；固定块模式不会读取这些端口。
     input       [31:0]        window_slot_bytes , // 当前窗口字节数
     input       [31:0]        window_slot_count , // 当前环可容纳的完整窗口数
-    input       [4:0]         window_flags        // flags[14:10]：armed/overrun/config_error/config_busy/raw_adc
+    input       [4:0]         window_flags      , // flags[14:10]：armed/overrun/config_error/config_busy/raw_adc
+    input       [31:0]        session_consumed  , // 会话控制器验证后的消费低位
+    input                    session_pause     , // 初始化期间停止发布新邮箱事务
+    output                   mailbox_idle        // 已承诺的邮箱事务全部结束
 );
 
     //-------------配置参数区域-------------//
@@ -149,7 +153,7 @@ module capture_ring_manager #(
         flags, consumed_blocks_o, produced_blocks,
         (WINDOW_MODE ? window_slot_count : BLOCK_COUNT[31:0]),
         (WINDOW_MODE ? window_slot_bytes : BLOCK_BYTES[31:0]),
-        32'h00100000, (WINDOW_MODE ? (window_flags[4] ? 32'd3 : 32'd2) : 32'd1), STATUS_MAGIC
+        32'h00100000, (WINDOW_MODE ? (SESSION_MODE ? (window_flags[4] ? 32'd5 : 32'd4) : (window_flags[4] ? 32'd3 : 32'd2)) : 32'd1), STATUS_MAGIC
     };
 
     // 进展会清除相应看门狗，单纯等待 busy/ready/data 不算进展。
@@ -167,6 +171,7 @@ module capture_ring_manager #(
 
     //-------------输出信号连线-------------//
     // 初始化完成及所有邮箱故障共同决定是否允许发起新轮询。
+    assign mailbox_idle        = (write_state == W_IDLE) && (read_state == R_IDLE) && !meta_wbusy && !fdma_rbusy;
     assign consumed_blocks     = consumed_blocks_o; // 合法消费游标直接桥接
     assign ack_error           = ack_error_o;        // 协议错误持续可见
     assign read_timeout        = read_timeout_o;     // 读事务超时持续可见
@@ -175,7 +180,7 @@ module capture_ring_manager #(
 
     // 首个写事务清空 ACK 游标，此后只发布采集状态快照。
     assign meta_waddr          = flag_ack_initializing ? 32'h00000000 : 32'h00000020; // 初始化写 ACK 邮箱，正常发布写状态邮箱
-    assign meta_wareq          = write_state == W_REQUEST; // 请求保持到仲裁器回传 busy
+    assign meta_wareq          = (write_state == W_REQUEST) && rstn; // 请求保持到仲裁器回传 busy
     assign meta_wvalid         = write_state == W_DATA;    // 数据阶段只有一拍
     assign meta_wdata          = flag_ack_initializing ? // 初始化清零消费游标，正常事务发送锁定快照
                         {160'd0, 32'd0, 32'd1, ACK_MAGIC} : status_snapshot;
@@ -223,7 +228,7 @@ module capture_ring_manager #(
 
             // 空闲：本拍变化先锁定快照，下一拍从请求阶段发送。
             W_IDLE: begin
-                if (current_status != published_status) begin
+                if (current_status != published_status && session_pause !== 1'b1) begin
                     write_state_next = W_REQUEST;
                 end
             end
@@ -250,7 +255,7 @@ module capture_ring_manager #(
         case (read_state)
             // 空闲：邮箱可用且轮询间隔到达才请求。
             R_IDLE: begin
-                if (ready && (poll_count == POLL_CYCLES - 1)) begin
+                if (!SESSION_MODE && ready && (poll_count == POLL_CYCLES - 1)) begin
                     read_state_next  = R_REQUEST;
                 end
             end
@@ -327,6 +332,7 @@ module capture_ring_manager #(
             received_ack          <= 0;
             ack_error_o           <= 1'b0;
         end else begin
+            if (SESSION_MODE) consumed_blocks_o <= session_consumed;
             case (read_state)
                 // 轮询间隔只在空闲且 ready 时计数，故障后不再发起新轮询。
                 R_IDLE: begin
