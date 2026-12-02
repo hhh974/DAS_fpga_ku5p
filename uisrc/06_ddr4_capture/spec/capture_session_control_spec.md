@@ -32,3 +32,12 @@ busy       ___|保持至完整握手和响应完成|________________
 ## 验证
 
 tb_capture_session覆盖64位快照冻结、会话校验、非法ACK、INIT拒绝、排空超时和ADC缺时钟。tb_session_window使用真实XPM和FIFO网表，检查AXI-Lite请求、幅相和原始帧、DDR应答后发布、跨域计数清理及首槽地址。
+
+## 输出速率快照
+
+响应word1为接口2，word19/0xCC为输出采样率：flags.bit14为0时125000000，为1时500000000。采样率与word17模式、word12源点数、stride及计数在同一个UI沿冻结，跨域宽度仍640位。INIT/ACK64条件、握手和时序不变。
+
+```text
+U_SNAPSHOT沿：同时锁存模式/采样率/N/stride/P64/C64
+U_SEND/ACK：保持640位载荷 → 主机整体接收 → 响应保持至下次命令
+```

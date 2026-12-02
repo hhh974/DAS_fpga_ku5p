@@ -541,8 +541,8 @@ module top
 
     // 首1MiB保留邮箱；其余DDR按实际窗口长度紧密排布，每个同步脉冲对应一帧。
     window_capture_writer #(
-        .FRAME_BEATS(625), .SLOT_BYTES(20000),
-        .N_FRAMES(107321), .FRAME_BASE(32'h00100000)
+        .FRAME_BEATS(157), .SLOT_BYTES(5024),
+        .N_FRAMES(427236), .FRAME_BASE(32'h00100000)
     ) u_ddr4_cap (
         .clk_adc(glblclk), .rstn_adc(capture_adc_rstn), .enable(cap_enable),
         .sync_fpga(sync_fpga), .cfg_samples_adc(window_samples_adc),
@@ -576,7 +576,7 @@ module top
     wire fdma_rareq, fdma_rready, fdma_rbusy, fdma_rvalid;
     wire [255:0] fdma_rdata;
     capture_ring_manager #(
-        .SESSION_MODE(1), .WINDOW_MODE(1), .BLOCK_BYTES(20000), .BLOCK_COUNT(107321)
+        .SESSION_MODE(1), .WINDOW_MODE(1), .BLOCK_BYTES(5024), .BLOCK_COUNT(427236)
     ) u_ring_manager (
         .clk(ui_clk), .rstn(capture_ui_rstn),
         .session_consumed(session_consumed[31:0]), .session_pause(session_pause_ui),

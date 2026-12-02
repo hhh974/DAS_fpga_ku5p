@@ -172,10 +172,12 @@ module tb_session_window;
                             end
                         end else begin
                             for(j=0;j<8;j=j+1) begin
-                                sample_number=expected_cycle[transactions]*2+word_index*8+j;
-                                expected_mag=sample_number;
-                                expected_phase=expected_mag^((j%2==0)?16'ha500:16'h5a00);
-                                expected_beat[j*32+:32]={expected_phase,expected_mag};
+                                if(word_index*8+j < expected_samples[transactions]/4) begin
+                                    sample_number=expected_cycle[transactions]*2+(word_index*8+j)*4;
+                                    expected_mag=sample_number;
+                                    expected_phase=expected_mag^16'ha500;
+                                    expected_beat[j*32+:32]={expected_phase,expected_mag};
+                                end
                             end
                         end
                         if(fdma_wdata!==expected_beat) $fatal(1,"Sample mismatch frame=%d beat=%d actual=%h expected=%h",transactions,word_index,fdma_wdata,expected_beat);
@@ -191,7 +193,7 @@ module tb_session_window;
                         if(current_addr==0) ack_memory=mailbox_pending;
                         else if(current_addr==32'h20) begin
                             status_memory=mailbox_pending;
-                            if(status_memory[63:32] !== (status_memory[238] ? 32'd5 : 32'd4))
+                            if(status_memory[63:32] !== (status_memory[238] ? 32'd5 : 32'd6))
                                 $fatal(1,"Mode/version snapshot mismatch");
                         end else begin
                             transactions=transactions+1;
@@ -258,7 +260,7 @@ module tb_session_window;
                 expected_cycle[expected_frames]=adc_cycle+4+cfg_delay_host;
                 expected_samples[expected_frames]=cfg_samples_host;
                 expected_raw[expected_frames]=cfg_raw_adc_host;
-                expected_stride[expected_frames]=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : cfg_samples_host*4;
+                expected_stride[expected_frames]=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : ((cfg_samples_host+31)/32)*32;
                 expected_frames=expected_frames+1;
             end
             repeat(high_cycles) @(negedge clk_adc);
@@ -269,7 +271,7 @@ module tb_session_window;
         integer expected_bytes;
         begin
             write_reg(0,1,15,0,0); wait(armed_ui); repeat(5) @(negedge clk_adc);
-            expected_bytes=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : cfg_samples_host*4;
+            expected_bytes=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : ((cfg_samples_host+31)/32)*32;
             if(slot_bytes_ui!==expected_bytes||slot_count_ui!==CAPACITY/expected_bytes) $fatal(1,"Runtime geometry calculation");
             if(raw_adc_adc!==cfg_raw_adc_host||raw_adc_ui!==cfg_raw_adc_host) $fatal(1,"Mode not bundled with START");
         end

@@ -44,7 +44,7 @@
 | `overrun_ui` | input | 1 | ui_clk | control_or_data | 延迟或窗口内出现额外同步沿 |
 | `cfg_apply_ui` | output | 1 | ui_clk | control_or_data | 几何稳定后单拍提交给 DDR 写入器 |
 | `samples_ui` | output | [31:0] | ui_clk | control_or_data | 已提交的每窗口样点数 |
-| `slot_bytes_ui` | output | [31:0] | ui_clk | control_or_data | 幅相N*4；原始ceil(N/16)*32字节 |
+| `slot_bytes_ui` | output | [31:0] | ui_clk | control_or_data | 幅相ceil(N/32)*32；原始ceil(N/16)*32字节，N为源窗口点数 |
 | `slot_count_ui` | output | [31:0] | ui_clk | control_or_data | 数据区可容纳的完整窗口数 |
 | `first_addr_ui` | output | [31:0] | ui_clk | control_or_data | 本次 START 的下一帧写地址，保持累计位置 |
 | `last_addr_ui` | output | [31:0] | ui_clk | control_or_data | 当前几何最后一个环槽的起始地址 |
@@ -122,4 +122,12 @@ session_stopped表示UI状态为U_IDLE，session_delay输出UI域锁定载荷的
 
 ```text
 STOP完成 → 旧帧全部ACK → 等管理握手空闲 → 各域同步清理 → 重新就绪 → START
+```
+
+## 四倍抽取布局
+
+START仍原子提交模式、源窗口点数N和4ns延迟D。幅相输出N/4点，有效N字节，槽跨度ceil(N/32)*32；RAW有效2N字节并32字节对齐。默认5000源点=10us，对应幅相5024字节/427236槽。旧帧未消费前不得改变N或模式。
+
+```text
+START锁定N/D/模式 → UI计算新stride/count/address → ADC整包接收 → 武装J8
 ```

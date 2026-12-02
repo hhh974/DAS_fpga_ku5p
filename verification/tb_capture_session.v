@@ -20,7 +20,7 @@ module tb_capture_session;
         .busy(busy),.response(response),.ui_clk(ui_clk),.ui_rstn(ui_rstn),.adc_clk(adc_clk),
         .stopped(stopped),.capture_idle(capture_idle),.cursor_idle(cursor_idle),
         .mailbox_idle(mailbox_idle),.ring_ready(1'b1),.produced(produced),.flags(flags),
-        .samples(32'd5000),.delay_cycles(32'd25),.stride(32'd20000),.slots(32'd107321),
+        .samples(32'd5000),.delay_cycles(32'd25),.stride(32'd5024),.slots(32'd427236),
         .consumed(consumed),.valid_host(valid_host),.pause_ui(pause_ui),
         .clear_ui(clear_ui),.clear_host(clear_host),.clear_adc(clear_adc)
     );
@@ -38,6 +38,8 @@ module tb_capture_session;
             wait(busy);wait(!busy);
             if(response[95:64]!==req_number || response[127:96]!==expected)
                 $fatal(1,"bad reply req_number/result seq=%d response=%h",req_number,response);
+            if(response[63:32]!==2 || response[639:608]!== (flags[14] ? 32'd500000000 : 32'd125000000))
+                $fatal(1,"snapshot version or atomic sample rate mismatch");
         end
     endtask
     reg [639:0] frozen;
@@ -45,6 +47,8 @@ module tb_capture_session;
         #40;host_rstn=1;ui_rstn=1;#80;
         transact(1,0,0,0);
         if(response[607:576]!==0) $fatal(1,"boot must be invalid");
+        flags[14]=1;transact(1,0,0,0);
+        flags[14]=0;transact(1,0,0,0);
         transact(2,128'h1111,0,0);
         if(!valid_host || response[383:256]!==128'h1111 || !clear_seen) $fatal(1,"init failed");
         @(negedge ui_clk);produced=64'h00000001_00000005;

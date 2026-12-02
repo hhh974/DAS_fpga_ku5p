@@ -34,9 +34,9 @@
 // 2026年11月20日   V1.1        AI 辅助           对齐端口和例化，说明准入、打包及排空时序
 
 module window_capture_writer #(
-    parameter   integer   FRAME_BEATS  = 625           , // 每块的 256 bit 数据拍数
-    parameter   integer   SLOT_BYTES   = 20000         , // 环形槽字节跨度，等于 FRAME_BEATS * 32
-    parameter   integer   N_FRAMES     = 107321          , // 环形数据槽数量
+    parameter   integer   FRAME_BEATS  = 157           , // 默认10us幅相窗口的256 bit拍数
+    parameter   integer   SLOT_BYTES   = 5024          , // 默认1250点幅相，末拍补齐32字节
+    parameter   integer   N_FRAMES     = 427236        , // 默认幅相布局的环形数据槽数量
     parameter   [31:0]    FRAME_BASE   = 32'h0010_0000 , // 第一个数据槽的字节地址
     parameter   integer   STALL_CYCLES = 333250         // 写事务连续无进展周期上限
 ) (
@@ -94,7 +94,7 @@ module window_capture_writer #(
 );
 
     //-------------配置参数区域-------------//
-    // 每拍输入一对双通道样点，四对样点组成一个 256 bit 数据拍。
+    // 输入始终每拍相邻两点；窗口长度继续按500 MS/s源时间网格计数。
     localparam  integer   PAIRS_PER_BLOCK     = FRAME_BEATS * 4; // 一个固定块包含的样点对数量
     localparam  integer   PAIR_COUNTER_WIDTH  = 17; // 块内索引位宽
 
@@ -138,7 +138,9 @@ module window_capture_writer #(
     reg                                 fifo_overflow_adc         ; // 待入队数据遇满的锁存故障
     reg                                 sample_gap_adc            ; // 块内 valid 缺拍的锁存故障
     reg                                 ring_full_adc             ; // 新块无可用环槽的锁存状态
-    reg       [191:0]                   pack_shift_adc            ; // 保存组包所需的前三对样点
+    reg       [191:0]                   pack_shift_adc            ; // 保存当前抽取点对之前的三对幅相数据
+    reg       [ 31:0]                   polar_first_adc           ; // 抽取点对中较早的幅相样点
+    reg       [ 63:0]                   polar_pair_adc            ; // 已组成的两个抽取样点，较早点在低位
     reg       [223:0]                   raw_shift_adc             ; // 原始模式保存前七对16位样点
     wire      [ 31:0]                   raw_pair_adc              ; // 两个14位补码符号扩展到16位，较早样点在低位
     wire                                selected_valid_adc        ; // 只检查所选数据源的有效性
@@ -174,6 +176,8 @@ module window_capture_writer #(
     wire                                restart_after_full_adc    ; // 环满后的新 START 满足全部恢复条件
     wire                                take_sample_pair_adc      ; // 本拍实际参与组包
     wire                                pack_beat_now_adc         ; // 本拍凑齐第四对样点
+    wire                                take_polar_sample_adc     ; // 源索引0、4、8等样点被保留
+    wire                                take_polar_pair_adc       ; // 本拍收齐一对间隔8ns的幅相样点
 
     //---------------其他信号---------------//
     // 多位数据载荷保持原有字节和样点顺序。
@@ -218,12 +222,14 @@ module window_capture_writer #(
     assign st_armed                  = armed_ui_sync[1];
     assign st_trigger_overrun        = overrun_ui_sync[1];
 
-    // 四对样点按时间顺序放入一个 256 bit 拍，先到样点位于低位。
+    // 源valid仍逐拍检查；抽取只控制组包，不把正常丢弃当成源缺拍。
     assign sample_pair_adc          = {ph1, mag1, ph0, mag0}; // 每个 ADC 时钟输入的 64 bit 样点对
     assign take_sample_pair_adc     = capture_running_adc && selected_valid_adc && capture_allowed_adc;
+    assign take_polar_sample_adc    = take_sample_pair_adc && !cfg_raw_adc_adc && !pair_index_adc[0];
+    assign take_polar_pair_adc      = take_polar_sample_adc && pair_index_adc[1];
     assign pack_beat_now_adc        = take_sample_pair_adc &&
                                      (cfg_raw_adc_adc ? ((pair_index_adc[2:0] == 3'd7) || block_end_adc) :
-                                                        (pair_index_adc[1:0] == 2'd3));
+                                                        ((pair_index_adc[3:0] == 4'd15) || block_end_adc));
     assign fifo_write_en            = packed_beat_pending_adc && !fifo_full && capture_allowed_adc; // 环满不屏蔽最后一个完整拍
 
     // 空闲必须同时满足源端无活动、FIFO 排空、写状态空闲且 FDMA 无在途事务。
@@ -520,26 +526,38 @@ module window_capture_writer #(
         end
     end
 
-    // 幅相每四对、原始每八对合成一拍；原始半拍尾部补零，下一拍由pending写FIFO。
-    // 保留非阻塞赋值的旧值语义，不能把 pack_shift_adc 的更新提前到当前拼接。
+    // 幅相窗口内4取1：先保存前点，再配对；原始模式保留相邻两点。
+    // 幅相拍在最后一个源周期确认后提交，尾部被丢弃的源周期也必须valid。
+    // pack_shift移动的是上一对；当前polar_pair在随后奇数源周期参与末拍拼接。
     always @(posedge clk_adc) begin
         if (!rstn_adc) begin
             pack_shift_adc           <= 0;
+            polar_first_adc          <= 0;
+            polar_pair_adc           <= 0;
             raw_shift_adc            <= 0;
             packed_beat_adc          <= 0;
             packed_beat_pending_adc  <= 0;
         end else begin
             packed_beat_pending_adc  <= pack_beat_now_adc && !fifo_overflow_now_adc;
-            if (take_sample_pair_adc) begin
-                if (cfg_raw_adc_adc) begin
-                    raw_shift_adc    <= {raw_pair_adc, raw_shift_adc[223:32]};
-                end else begin
-                    pack_shift_adc   <= {sample_pair_adc, pack_shift_adc[191:64]};
-                end
+            if (take_sample_pair_adc && cfg_raw_adc_adc) begin
+                raw_shift_adc        <= {raw_pair_adc, raw_shift_adc[223:32]};
+            end
+            if (take_polar_sample_adc && !pair_index_adc[1]) begin
+                polar_first_adc      <= sample_pair_adc[31:0];
+            end
+            if (take_polar_pair_adc) begin
+                polar_pair_adc       <= {sample_pair_adc[31:0], polar_first_adc};
+                pack_shift_adc       <= {polar_pair_adc, pack_shift_adc[191:64]};
             end
             if (pack_beat_now_adc) begin
                 if (!cfg_raw_adc_adc) begin
-                    packed_beat_adc  <= {sample_pair_adc, pack_shift_adc};
+                    // N保持8源点对齐，幅相末拍可能含2、4、6或8个有效点。
+                    case (pair_index_adc[3:2])
+                        2'd0: packed_beat_adc <= {192'd0, polar_pair_adc};
+                        2'd1: packed_beat_adc <= {128'd0, polar_pair_adc, pack_shift_adc[191:128]};
+                        2'd2: packed_beat_adc <= {64'd0, polar_pair_adc, pack_shift_adc[191:64]};
+                        default: packed_beat_adc <= {polar_pair_adc, pack_shift_adc};
+                    endcase
                 end else if (pair_index_adc[2:0] == 3'd7) begin
                     packed_beat_adc  <= {raw_pair_adc, raw_shift_adc};
                 end else begin

@@ -8,8 +8,11 @@ class CaptureTransport;
 namespace CaptureProtocol
 {
 constexpr quint32 MiB = 1024 * 1024;
-constexpr quint32 PolarStatusVersion = 4;
+constexpr quint32 PolarStatusVersion = 6;
 constexpr quint32 RawStatusVersion = 5;
+constexpr quint32 SessionInterfaceVersion = 2;
+constexpr quint32 SourceSampleRateHz = 500000000;
+constexpr quint32 PolarDecimation = 4;
 enum class DataMode : quint32 { Polar = 0, RawCha = 1 };
 constexpr quint32 MinWindowSamples = 8;
 constexpr quint32 MaxWindowSamples = 251200;
@@ -36,9 +39,24 @@ inline quint32 protocolVersion(DataMode mode)
     return mode == DataMode::RawCha ? RawStatusVersion : PolarStatusVersion;
 }
 
+inline quint32 decimationFactor(DataMode mode)
+{
+    return mode == DataMode::RawCha ? 1U : PolarDecimation;
+}
+
+inline quint32 sampleRateHz(DataMode mode)
+{
+    return SourceSampleRateHz / decimationFactor(mode);
+}
+
+inline quint32 outputSamples(quint32 sourceSamples, DataMode mode)
+{
+    return sourceSamples / decimationFactor(mode);
+}
+
 inline quint32 payloadBytes(quint32 samples, DataMode mode)
 {
-    return samples * (mode == DataMode::RawCha ? 2U : 4U);
+    return outputSamples(samples, mode) * (mode == DataMode::RawCha ? 2U : 4U);
 }
 
 inline quint32 slotBytes(quint32 samples, DataMode mode)
@@ -54,7 +72,7 @@ inline bool validWindowSamples(quint32 samples)
 struct Status
 {
     quint32 base;
-    quint32 blockBytes; // DDR 槽跨度，原始模式包含末拍填充，不能反推有效样点数。
+    quint32 blockBytes; // DDR 槽跨度，两种模式均可能包含末拍填充。
     quint32 blockCount;
     quint32 produced;
     quint32 consumed;
@@ -64,8 +82,9 @@ struct Status
     quint64 consumedTotal = 0;
     std::array<quint32,4> sessionId{};
     bool sessionValid = false;
-    quint32 samples = 0;
+    quint32 samples = 0; // 500 MS/s源时间网格的窗口点数，幅相输出点数为其四分之一。
     quint32 delayCycles = 0;
+    quint32 outputSampleRateHz = 0;
 
     DataMode dataMode() const { return (flags & RawAdc) ? DataMode::RawCha : DataMode::Polar; }
     quint16 sequence() const { return quint16(flags >> 16); }

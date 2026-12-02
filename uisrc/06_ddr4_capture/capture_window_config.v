@@ -133,6 +133,7 @@ module capture_window_config #(
     reg         raw_adc_ui_o; // 最近成功提交的格式，STOP后仍用于解释DDR旧帧
     wire [31:0] requested_raw_bytes_ui; // 原始数据按32字节拍向上对齐
     wire [31:0] requested_stride_ui; // 当前模式的DDR槽跨度
+    wire [31:0] requested_polar_bytes_ui; // 四倍抽取幅相的32字节对齐跨度
     reg  [31:0] samples_ui_o; // 当前已提交窗口点数
     reg  [31:0] slot_bytes_ui_o; // 当前已提交槽跨度
     reg  [31:0] slot_count_ui_o; // 当前已提交完整槽数
@@ -182,7 +183,8 @@ module capture_window_config #(
     assign mul_next_ui          = mul_factor_ui[0] ? mul_sum_ui + mul_term_ui : mul_sum_ui;
     assign data_empty_ui        = idle_ui && (produced_ui == consumed_ui);
     assign requested_raw_bytes_ui = ((requested_samples_ui + 32'd15) >> 4) << 5;
-    assign requested_stride_ui = requested_raw_adc_ui ? requested_raw_bytes_ui : (requested_samples_ui << 2);
+    assign requested_polar_bytes_ui = ((requested_samples_ui + 32'd31) >> 5) << 5;
+    assign requested_stride_ui = requested_raw_adc_ui ? requested_raw_bytes_ui : requested_polar_bytes_ui;
     assign status_bits_ui      = {2'd0, raw_adc_ui_o, fault_status_ui, config_busy_ui,
                                   config_error_ui_o, overrun_ui, armed_ui, ready_ui};
 
@@ -341,10 +343,10 @@ module capture_window_config #(
             requested_raw_adc_ui <= 1'b0;
             raw_adc_ui_o         <= 1'b0;
             samples_ui_o         <= DEFAULT_SAMPLES;
-            slot_bytes_ui_o      <= DEFAULT_SAMPLES * 4;
-            slot_count_ui_o      <= DATA_BYTES / (DEFAULT_SAMPLES * 4);
+            slot_bytes_ui_o      <= ((DEFAULT_SAMPLES + 31) / 32) * 32;
+            slot_count_ui_o      <= DATA_BYTES / (((DEFAULT_SAMPLES + 31) / 32) * 32);
             first_addr_ui_o      <= DATA_BASE;
-            last_addr_ui_o       <= DATA_BASE + (DATA_BYTES / (DEFAULT_SAMPLES * 4) - 1) * (DEFAULT_SAMPLES * 4);
+            last_addr_ui_o       <= DATA_BASE + (DATA_BYTES / (((DEFAULT_SAMPLES + 31) / 32) * 32) - 1) * (((DEFAULT_SAMPLES + 31) / 32) * 32);
             config_error_ui_o    <= 1'b0;
             adc_payload_ui       <= 97'd0;
             adc_send_ui          <= 1'b0;

@@ -3,7 +3,7 @@
 // 黄金样点由原始外部脉冲时刻和采样周期计算，不使用 DUT 的窗口计数器生成。
 module tb_window_capture;
     localparam [31:0] BASE = 32'h00100000;
-    localparam [31:0] CAPACITY = 32'd3014400; // 最大窗口恰好三槽，便于回卷/满环验证
+    localparam [31:0] CAPACITY = 32'd753600; // 最大幅相三槽、最大原始一槽，验证余量和回卷
     reg host_clk=0, ui_clk=0, clk_adc=0;
     always #2.501 host_clk=~host_clk;
     always #1.501 ui_clk=~ui_clk;
@@ -66,7 +66,7 @@ module tb_window_capture;
     );
     wire [31:0] data_waddr; wire [15:0] data_wsize; wire [255:0] data_wdata;
     wire data_wareq,data_wvalid,data_wbusy,data_wready;
-    window_capture_writer #(.STALL_CYCLES(10000)) dut (
+    window_capture_writer #(.STALL_CYCLES(40000)) dut (
         .clk_adc(clk_adc), .rstn_adc(rstn_adc), .enable(enable_adc), .sync_fpga(sync_fpga),
         .cfg_samples_adc(samples_adc), .cfg_delay_adc(delay_adc), .cfg_slot_count_adc(slot_count_adc),
         .valid(valid), .mag0(mag0), .ph0(ph0), .mag1(mag1), .ph1(ph1),
@@ -151,10 +151,12 @@ module tb_window_capture;
                             end
                         end else begin
                             for(j=0;j<8;j=j+1) begin
-                                sample_number=expected_cycle[transactions]*2+word_index*8+j;
-                                expected_mag=sample_number;
-                                expected_phase=expected_mag^((j%2==0)?16'ha500:16'h5a00);
-                                expected_beat[j*32+:32]={expected_phase,expected_mag};
+                                if(word_index*8+j < expected_samples[transactions]/4) begin
+                                    sample_number=expected_cycle[transactions]*2+(word_index*8+j)*4;
+                                    expected_mag=sample_number;
+                                    expected_phase=expected_mag^16'ha500;
+                                    expected_beat[j*32+:32]={expected_phase,expected_mag};
+                                end
                             end
                         end
                         if(fdma_wdata!==expected_beat) $fatal(1,"Sample mismatch frame=%d beat=%d actual=%h expected=%h",transactions,word_index,fdma_wdata,expected_beat);
@@ -170,7 +172,7 @@ module tb_window_capture;
                         if(current_addr==0) ack_memory=mailbox_pending;
                         else if(current_addr==32'h20) begin
                             status_memory=mailbox_pending;
-                            if(status_memory[63:32] !== (status_memory[238] ? 32'd3 : 32'd2))
+                            if(status_memory[63:32] !== (status_memory[238] ? 32'd3 : 32'd6))
                                 $fatal(1,"Mode/version snapshot mismatch");
                         end else begin
                             transactions=transactions+1;
@@ -237,7 +239,7 @@ module tb_window_capture;
                 expected_cycle[expected_frames]=adc_cycle+4+cfg_delay_host;
                 expected_samples[expected_frames]=cfg_samples_host;
                 expected_raw[expected_frames]=cfg_raw_adc_host;
-                expected_stride[expected_frames]=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : cfg_samples_host*4;
+                expected_stride[expected_frames]=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : ((cfg_samples_host+31)/32)*32;
                 expected_frames=expected_frames+1;
             end
             repeat(high_cycles) @(negedge clk_adc);
@@ -248,7 +250,7 @@ module tb_window_capture;
         integer expected_bytes;
         begin
             write_reg(0,1,15,0,0); wait(armed_ui); repeat(5) @(negedge clk_adc);
-            expected_bytes=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : cfg_samples_host*4;
+            expected_bytes=cfg_raw_adc_host ? ((cfg_samples_host*2+31)/32)*32 : ((cfg_samples_host+31)/32)*32;
             if(slot_bytes_ui!==expected_bytes||slot_count_ui!==CAPACITY/expected_bytes) $fatal(1,"Runtime geometry calculation");
             if(raw_adc_adc!==cfg_raw_adc_host||raw_adc_ui!==cfg_raw_adc_host) $fatal(1,"Mode not bundled with START");
         end
@@ -265,6 +267,7 @@ module tb_window_capture;
     endtask
 
     integer initial_frames;
+    integer test_length;
     integer fault_mode;
     reg [31:0] test_mode[0:0];
     initial begin
@@ -273,11 +276,11 @@ module tb_window_capture;
         repeat(40) @(negedge clk_adc); rstn_adc=1; ui_rstn=1; host_rstn=1;
         wait(ready_host&&empty_host);
         fault_mode=test_mode[0];
-        if(test_mode[0]>=5) begin
+        if(test_mode[0]>=5 && test_mode[0]<=8) begin
             fault_mode=test_mode[0]-4;
             raw_adc_valid=1; valid=0;
             write_reg(20,1,15,0,0);
-            if(fault_mode==2) write_reg(8,251200,15,0,0); // 原始5000点不足以填满512拍FIFO
+
         end
         if (fault_mode==1) begin
             check_data=0;
@@ -293,6 +296,7 @@ module tb_window_capture;
         end
         if (fault_mode==2) begin
             check_data=0; inject_stall=1;
+            write_reg(8,251200,15,0,0); // 两种模式都使用足以填满FIFO的窗口
             start_run(); pulse(1,2); wait(fifo_overflow);
             @(negedge ui_clk); inject_stall=0;
             stop_run();
@@ -321,6 +325,16 @@ module tb_window_capture;
             $display("PASS: in-flight source gap completes the promised FDMA length without publishing the trace");
             $finish;
         end
+        if (fault_mode==9) begin
+            check_data=0;
+            start_run(); pulse(1,2);
+            while(adc_cycle < expected_cycle[0]+cfg_samples_host/2-2) @(negedge clk_adc);
+            valid=0; @(negedge clk_adc); valid=1;
+            wait(sample_gap); stop_run();
+            if(produced_ui!=0||fifo_overflow||write_timeout) $fatal(1,"Discarded final source cycle was not checked");
+            $display("PASS: final discarded source cycle remains mandatory and bad frame is not published");
+            $finish;
+        end
         read_reg(8,5000,0); read_reg(12,0,0); read_reg(0,0,0);
         write_reg(8,0,15,1,2); write_reg(8,9,15,2,2); write_reg(8,251208,15,0,2);
         write_reg(9,8,15,0,2); read_reg(9,0,2); write_reg(16,0,15,0,2);
@@ -342,6 +356,12 @@ module tb_window_capture;
         // 最小窗口及1拍延迟，改变配置后仍按累计帧序号定位。
         write_reg(8,8,15,1,0); write_reg(12,1,15,2,0);
         start_run(); pulse(1,2); wait(produced_ui==expected_frames); stop_run(); ack_all();
+
+        // 覆盖幅相末拍2/4/6点与完整拍，并跨过首个32字节边界。
+        for(test_length=16;test_length<=56;test_length=test_length+8) begin
+            write_reg(8,test_length,15,0,0);
+            start_run(); pulse(1,2); wait(produced_ui==expected_frames); stop_run(); ack_all();
+        end
 
         // 长延迟被STOP取消，未预留环槽，也不产生空数据帧。
         write_reg(12,32'hffffffff,15,0,0); start_run();
@@ -385,14 +405,14 @@ module tb_window_capture;
         start_run(); pulse(1,2); wait(produced_ui==expected_frames); stop_run(); ack_all();
         write_reg(8,251200,15,0,0);
         start_run();
-        repeat(6) begin pulse(1,2); wait(produced_ui==expected_frames); end
+        repeat(1) begin pulse(1,2); wait(produced_ui==expected_frames); end
         pulse(0,2); wait(ring_full); stop_run(); ack_all();
         start_run(); pulse(1,2); wait(produced_ui==expected_frames); stop_run(); ack_all();
-        // 消费完后切回幅相，默认数据排列和协议2必须恢复。
+        // 消费完后切回幅相，四倍抽取布局和协议6必须恢复。
         write_reg(20,0,15,0,0); valid=1; raw_adc_valid=0;
         write_reg(8,5000,15,0,0);
         start_run(); pulse(1,2); wait(produced_ui==expected_frames); stop_run(); ack_all();
-        wait(!status_memory[238] && status_memory[63:32]==2);
+        wait(!status_memory[238] && status_memory[63:32]==6);
         if(fifo_overflow||sample_gap||write_timeout) $fatal(1,"Raw/polar mode transition fault");
         if(commits!=expected_frames||transactions!=expected_frames) $fatal(1,"Lost or duplicate window");
         $display("PASS: polar/raw/polar, sign extension, tail zero padding, selected-valid, START mode CDC, mode guards, 8/16/24/5000/251200 samples, STOP, ring/ACK/wrap; frames=%0d beats=%0d",commits,checked_beats);
@@ -401,7 +421,7 @@ module tb_window_capture;
     initial begin
         #1;
         if (test_mode[0]==0) begin #7000000; end
-        else begin #100000; end
+        else begin #1000000; end
         $fatal(1,"Window integration timeout host=%d ui=%d adc=%d writer=%d empty=%b enable=%b busy=%b gap=%b overflow=%b timeout=%b", control.host_state,control.ui_state,dut.capture_state_adc,writer_state,dut.fifo_empty,enable_adc,busy_host,sample_gap,fifo_overflow,write_timeout);
     end
 endmodule

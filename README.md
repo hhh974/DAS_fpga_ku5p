@@ -2,9 +2,11 @@
 
 活动工程为本目录的 [project_1.xpr](project_1.xpr)，顶层 `top`，器件 `xcku5p-ffvb676-2-i`。最近一次完整构建使用 Vivado 2026.1。开发约定见 [AGENTS.md](AGENTS.md)。
 
-ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默认保存幅度/相位，也可选择原始 CHA；两种模式共用 FIFO、DDR4 环形缓冲和 PCIe Gen3 ×8 通道。完整寄存器、时序和主机协议以 [采集合同](uisrc/06_ddr4_capture/README.md) 为准。
+ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默认保存 125 MS/s 幅度/相位（窗口内四取一，时长不变），也可选择原始 CHA；两种模式共用 FIFO、DDR4 环形缓冲和 PCIe Gen3 ×8 通道。完整寄存器、时序和主机协议以 [采集合同](uisrc/06_ddr4_capture/README.md) 为准。
 
-当前源码已增加完整 64 位计数、冻结状态快照和独立会话初始化，协议变为 4/5；见 [会话协议](docs/SESSION_PROTOCOL_20261202.md)。此前发布 BIT 不包含这些功能，本次尚未生成新 BIT。
+当前源码已增加完整 64 位计数、冻结状态快照和独立会话初始化，幅相状态协议为 6、原始状态协议为 5，会话快照接口为 2；见 [会话协议](docs/SESSION_PROTOCOL_20261202.md)。此前发布 BIT 不包含这些功能，本次尚未生成新 BIT。
+
+125 MS/s 修改与验证范围见 [四倍抽取验证记录](verification/POLAR_DECIMATION_VALIDATION_20261202.md)。采集、FIR 和 CORDIC 时钟保持不变，未修改 IP 配置或 XDC。
 
 ## 常用入口
 

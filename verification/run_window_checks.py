@@ -73,8 +73,8 @@ def main() -> None:
         globals_ = ["glbl"] if glbl in sources else []
         run([tools["xelab"], top, *globals_, "-s", top + "_standalone", "--standalone",
              "--mt", "off", "-L", "unisims_ver", "-L", "unimacro_ver"], directory, "elaborate")
-        # 模式0覆盖幅相/原始/幅相；1..4为幅相故障，5..8为相同的原始数据故障。
-        modes = range(9) if top == "tb_window_capture" else [None]
+        # 模式0检查数据与尾拍；1..8覆盖两种模式故障，9检查被丢弃的最后源周期。
+        modes = range(10) if top == "tb_window_capture" else [None]
         for mode in modes:
             label = "simulate" if mode is None else f"simulate_mode_{mode}"
             if mode is not None:

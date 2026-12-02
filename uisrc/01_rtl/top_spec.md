@@ -9,3 +9,11 @@ UI清理 → 同步host/ADC → 返回确认 → 撤销清理 → 重新就绪 �
 ```
 
 完整顶层RTL展开检查BD接口；厂商IP接口黑盒不能当作完整实现或时序验证。数据链行为由tb_session_window中的真实XPM/FIFO与FDMA对端模型验证。
+
+## 125 MS/s幅相窗口
+
+FIR、CORDIC、JESD及glblclk保持原配置。窗口写入器内部4取1，默认FRAME_BEATS=157、SLOT_BYTES=5024、N_FRAMES=427236；环管理器默认几何一致。RAW旁路保持500 MS/s。既有XDC继续约束250 MHz；没有新时钟域。
+
+```text
+J8 → 原延迟 → N/2源周期 → 幅相N/4输出点 → 末拍补零 → 原FDMA提交
+```

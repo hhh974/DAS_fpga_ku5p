@@ -34,7 +34,7 @@ module tb_window_config;
         input raw_mode;
         reg [63:0] expected_stride,expected_count,expected_first,expected_last;
         begin
-            expected_stride=raw_mode ? ((samples*64'd2+31)/32)*32 : samples*64'd4;
+            expected_stride=raw_mode ? ((samples*64'd2+31)/32)*32 : ((samples+64'd31)/32)*32;
             expected_count=64'h7ff00000/expected_stride;
             expected_first=64'h00100000+(logical_frame%expected_count)*expected_stride;
             expected_last=64'h00100000+(expected_count-1)*expected_stride;
@@ -59,6 +59,9 @@ module tb_window_config;
         repeat(40) @(negedge host_clk); rstn=1;
         wait(ready&&empty);
         check_geometry(5000,0,0,0);
+        check_geometry(16,0,1,0);
+        check_geometry(24,0,2,0);
+        check_geometry(32,0,3,0);
         check_geometry(8,1,64'hfffffffe,0);
         check_geometry(251200,32'hffffffff,64'hffffffff,0);
         check_geometry(5000,13,64'h100000000,0);

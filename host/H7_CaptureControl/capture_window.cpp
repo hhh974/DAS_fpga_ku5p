@@ -68,7 +68,7 @@ CaptureWindow::CaptureWindow(QWidget *parent)
     m_windowSamples->setSingleStep(8);
     m_windowSamples->setValue(CaptureProtocol::DefaultWindowSamples);
     m_windowSamples->setSuffix(" 点");
-    m_windowSamples->setToolTip("8～251200 点，必须为 8 的倍数。500 MSPS 下每点 2 ns。");
+    m_windowSamples->setToolTip("抽取前窗口长度：8～251200 点，必须为 8 的倍数，每点 2 ns。幅相四取一后输出点数减少，窗口时长不变。");
     // QSpinBox 的有符号范围不足以表示完整的 uint32，double 可精确容纳这些整数。
     m_triggerDelayCycles->setObjectName("triggerDelayCycles");
     m_triggerDelayCycles->setDecimals(0);
@@ -95,7 +95,7 @@ CaptureWindow::CaptureWindow(QWidget *parent)
     settings->addRow("数据模式", m_dataMode);
     settings->addRow("采集会话", m_initializeSession);
     m_initializeSession->setToolTip("仅停止且旧帧已全部 ACK 时允许。未勾选则保留当前会话并恢复完整位置。");
-    settings->addRow("窗口样点数", windowSetting);
+    settings->addRow("窗口样点数（抽取前）", windowSetting);
     settings->addRow("触发延迟（4 ns / 周期）", delaySetting);
     settings->addRow("主机接收缓冲", m_memoryMiB);
     settings->addRow("单次 DMA 上限", m_batchMiB);
@@ -131,11 +131,13 @@ void CaptureWindow::updateTimingLabels()
     const auto mode = CaptureProtocol::DataMode(m_dataMode->currentData().toUInt());
     const quint32 payload = CaptureProtocol::payloadBytes(samples, mode);
     const quint32 stride = CaptureProtocol::slotBytes(samples, mode);
-    m_frameLayout->setText(QString("每帧文件数据：%1 字节；DDR 槽跨度：%2 字节。%3")
-        .arg(payload).arg(stride)
+    m_frameLayout->setText(QString("输出 %1 点，%2 MS/s；每帧文件数据：%3 字节；DDR 槽跨度：%4 字节。写盘去除 %5 字节填充。%6")
+        .arg(CaptureProtocol::outputSamples(samples, mode))
+        .arg(CaptureProtocol::sampleRateHz(mode) / 1000000)
+        .arg(payload).arg(stride).arg(stride - payload)
         .arg(mode == CaptureProtocol::DataMode::RawCha
-                 ? QString("写盘时去除 %1 字节填充，保存小端 int16 样点。").arg(stride - payload)
-                 : QString("每点依次保存 16 位幅度、16 位相位。")));
+                 ? QString("保存小端 int16 原始样点。")
+                 : QString("每点依次保存 16 位幅度、16 位相位，相邻输出点间隔 8 ns。")));
 }
 
 void CaptureWindow::startCapture()

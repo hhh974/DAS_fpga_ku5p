@@ -48,20 +48,22 @@ struct FakeState
     quint32 publishOnStart = 12;
     quint32 publishOnStop = 3;
     quint32 initialPending = 0;
-    quint32 frameBytes = 20000;
+    quint32 frameBytes = 5024;
     quint32 windowSamples = 5000;
     quint32 triggerDelayCycles = 0;
     quint32 requestedSamples = 5000;
     quint32 requestedDelay = 0;
     quint32 dataMode = 0;
     DataMode requestedMode = DataMode::Polar;
-    quint32 initialFrameBytes = 20000;
-    quint32 initialProtocolVersion = 4;
+    quint32 initialFrameBytes = 5024;
+    quint32 initialProtocolVersion = 6;
     bool modeChangeOnRun = false;
     bool modeFlagMismatch = false;
     bool wrongAppliedMode = false;
     quint32 maxBatchBytes = 8 * MiB;
-    quint32 protocolVersion = 4;
+    quint32 protocolVersion = 6;
+    quint32 sessionVersion = 2;
+    quint32 forcedSampleRate = 0;
     quint32 failedRegister = 0xffffffff;
     quint32 ignoredRegister = 0xffffffff;
     quint32 initialSoftFlags = 0;
@@ -156,10 +158,10 @@ public:
             alignas(4096) std::array<quint32,8> snapshot{};
             read(StatusAddress,snapshot.data(),32);
             for(auto &word:snapshot) word=qFromLittleEndian(word);
-            reply={0x31534553,1,requestSequence,result,quint32(s->produced),quint32(s->produced>>32),
+            reply={0x31534553,s->sessionVersion,requestSequence,result,quint32(s->produced),quint32(s->produced>>32),
                 quint32(s->consumed),quint32(s->consumed>>32),token[0],token[1],token[2],token[3],
                 s->windowSamples,s->triggerDelayCycles,snapshot[3],snapshot[4],snapshot[7],
-                snapshot[1]==5?1U:0U,1,0};
+                snapshot[1]==5?1U:0U,1,s->forcedSampleRate ? s->forcedSampleRate : (snapshot[1]==5 ? 500000000U : 125000000U)};
             return;
         }
         s->registerWrites.emplace_back(offset, value);
@@ -196,8 +198,8 @@ public:
                     "mode register offset/value mismatch");
             const bool raw = s->wrongAppliedMode ? !bool(s->dataMode) : bool(s->dataMode);
             // 独立于被测协议辅助函数计算 FPGA 发布的布局。
-            s->frameBytes = raw ? ((s->windowSamples * 2 + 31) / 32) * 32 : s->windowSamples * 4;
-            s->protocolVersion = raw ? 5 : 4;
+            s->frameBytes = raw ? ((s->windowSamples * 2 + 31) / 32) * 32 : ((s->windowSamples + 31) / 32) * 32;
+            s->protocolVersion = raw ? 5 : 6;
             s->running = true;
             s->produced = s->first + s->publishOnStart;
         } else {
@@ -305,7 +307,8 @@ public:
                     qToLittleEndian<qint16>(value, frame + sample * 2);
                 }
             } else {
-                std::memset(frame, int((s->received + block) % 251), s->frameBytes);
+                std::memset(frame, 0xcc, s->frameBytes);
+                std::memset(frame, int((s->received + block) % 251), s->windowSamples);
             }
         }
         s->received += blocks;
@@ -395,7 +398,7 @@ void checkSavedData(const Run &run, quint64 expectedBlocks)
     const CaptureResult &result = run.result;
     require(result.error.isEmpty(), result.error.toUtf8().constData());
     const bool raw = run.state->requestedMode == DataMode::RawCha;
-    const quint32 payload = run.state->requestedSamples * (raw ? 2 : 4);
+    const quint32 payload = run.state->requestedSamples * (raw ? 2 : 1);
     require(result.receivedBytes == expectedBlocks * payload, "received payload byte count mismatch");
     require(result.dmaBytes == expectedBlocks * run.state->frameBytes, "DMA byte count mismatch");
     require(result.savedBytes == result.receivedBytes, "writer was not fully drained");
@@ -424,7 +427,7 @@ void checkSavedData(const Run &run, quint64 expectedBlocks)
     QFile info(result.file + ".json");
     require(info.open(QIODevice::ReadOnly), "cannot read capture metadata");
     const QJsonObject metadata = QJsonDocument::fromJson(info.readAll()).object();
-    require(metadata["protocolVersion"].toInt() == (raw ? 5 : 4), "metadata protocol version mismatch");
+    require(metadata["protocolVersion"].toInt() == (raw ? 5 : 6), "metadata protocol version mismatch");
     require(metadata["dataMode"].toInt() == (raw ? 1 : 0), "metadata mode mismatch");
     require(metadata["frameBytes"].toInt() == int(payload), "metadata file frame size mismatch");
     require(metadata["fileFrameBytes"].toInt() == int(payload), "explicit file stride missing");
@@ -434,6 +437,12 @@ void checkSavedData(const Run &run, quint64 expectedBlocks)
     require(!metadata["fileContainsPadding"].toBool(true), "file padding declaration mismatch");
     require(metadata["dmaBytes"].toString().toULongLong() == result.dmaBytes, "metadata DMA size mismatch");
     require(metadata["windowSamples"].toInt() == int(run.state->requestedSamples), "metadata window mismatch");
+    require(metadata["outputSamples"].toInt() == int(run.state->requestedSamples / (raw ? 1 : 4)), "output sample count mismatch");
+    require(metadata["sampleRateHz"].toInt() == (raw ? 500000000 : 125000000), "output sample rate mismatch");
+    require(metadata["decimationFactor"].toInt() == (raw ? 1 : 4), "decimation metadata mismatch");
+    require(metadata["sourceSampleRateHz"].toInt() == 500000000, "source sample rate changed");
+    require(metadata["sessionInterfaceVersion"].toInt() == 2, "snapshot interface metadata mismatch");
+    require(metadata["windowDurationNs"].toInteger() == qint64(run.state->requestedSamples) * 2, "window duration changed");
     require(metadata["triggerDelayCycles"].toInteger() == run.state->requestedDelay,
             "metadata truncated unsigned delay");
     require(metadata["triggerDelayNs"].toInteger() == qint64(run.state->requestedDelay) * 4,
@@ -503,7 +512,7 @@ int main(int argc, char **argv)
             auto *batch = window.findChild<QComboBox *>("dmaBatch");
             require(mode && samples && delay && layout && batch, "UI setting missing");
             require(mode->currentData().toUInt() == 0 && samples->value() == 5000, "UI defaults changed");
-            require(layout->text().contains("20000"), "polar layout missing");
+            require(layout->text().contains("5024") && layout->text().contains("1250"), "polar layout missing");
             mode->setCurrentIndex(1);
             require(layout->text().contains("10000") && layout->text().contains("10016"),
                     "raw payload and DDR stride are not distinct in UI");
@@ -526,7 +535,7 @@ int main(int argc, char **argv)
             delay->setValue(0);
             app.processEvents();
             mode->setCurrentIndex(0);
-            require(layout->text().contains("20000"), "switch back to polar failed");
+            require(layout->text().contains("5024") && layout->text().contains("1250"), "switch back to polar failed");
         });
         test("protocol version, raw flag and stride are validated together", [&] {
             for (const auto &words : std::vector<std::array<quint32, 8>>{
@@ -541,6 +550,33 @@ int main(int argc, char **argv)
                 bool rejected = false;
                 try { decodeStatus(encoded); } catch (const std::runtime_error &) { rejected = true; }
                 require(rejected, "invalid mailbox accepted");
+            }
+        });
+        test("decimated polar payload, all tails and batch compaction", [&] {
+            for (quint32 samples : {8U, 16U, 24U, 32U, 40U, 48U, 56U, 5000U, 251200U}) {
+                auto state = std::make_shared<FakeState>();
+                checkSavedData(runSession(directory.filePath(QString("polar-tail-%1.bin").arg(samples)),
+                    state, {}, 4 * MiB, samples, 13), 15);
+            }
+            for (quint32 batch : {4U * MiB, 8U * MiB}) {
+                auto state = std::make_shared<FakeState>();
+                state->publishOnStart = 1800;
+                state->stopAfterBlocks = 1800;
+                const Run run = runSession(directory.filePath(QString("polar-batch-%1.bin").arg(batch)),
+                    state, {}, batch);
+                checkSavedData(run, 1803);
+                require(state->frameBytes == 5024 && state->readBlocks.front() == batch / 5024,
+                        "polar DMA batching used payload instead of padded stride");
+            }
+        });
+        test("legacy snapshot and inconsistent output rate are rejected before START", [&] {
+            for (int fault : {0, 1}) {
+                auto state = std::make_shared<FakeState>();
+                if (fault == 0) state->sessionVersion = 1;
+                else state->forcedSampleRate = 500000000;
+                const Run run = runSession(directory.filePath(QString("rate-reject-%1.bin").arg(fault)), state);
+                require(!run.result.error.isEmpty() && state->startCalls == 0 && state->dataCalls == 0,
+                        "incompatible sample-rate protocol reached acquisition");
             }
         });
         test("raw default strips per-frame padding for both DMA batch sizes", [&] {
@@ -756,9 +792,10 @@ int main(int argc, char **argv)
         });
         test("maximum window splits batches on whole frame boundaries", [&] {
             auto state = std::make_shared<FakeState>();
+            state->publishOnStart = 40;
             const Run run = runSession(file("maximum.bin"), state, {}, 4 * MiB, 251200, 10);
-            checkSavedData(run, 15);
-            require(state->readBlocks.front() == 4, "4 MiB request did not contain four full maximum frames");
+            checkSavedData(run, 43);
+            require(state->readBlocks.front() == 16, "4 MiB request did not contain sixteen decimated maximum frames");
         });
         test("invalid window values prevent device writes", [&] {
             for (quint32 samples : {0U, 7U, 5001U, 251208U}) {
@@ -808,7 +845,7 @@ int main(int argc, char **argv)
             const Run run = runSession(file("overrun.bin"), state);
             require(!run.result.error.isEmpty(), "overrun was reported as successful capture");
             require(run.result.file.endsWith(".partial"), "overrun lost incomplete marker");
-            require(run.result.savedBytes == 15 * 20000, "overrun dropped completed frames");
+            require(run.result.savedBytes == 15 * 5000, "overrun dropped completed frames");
             require(state->stopCalls == 1, "overrun did not send exactly one STOP");
         });
         test("geometry change during capture stops without misaddressed reads", [&] {
@@ -820,13 +857,13 @@ int main(int argc, char **argv)
         });
         test("ring split, late STOP publication and disk buffer ownership", [&] {
             auto state = std::make_shared<FakeState>();
-            state->first = 107319;
-            state->publishOnStart = 1536;
+            state->first = 427234;
+            state->publishOnStart = 4096;
             state->publishOnStop = 3;
             const Run run = runSession(file("ring.bin"), state, state->first);
-            checkSavedData(run, 1539);
+            checkSavedData(run, 4099);
             require(state->readBlocks.front() == 2, "first request did not end at ring boundary");
-            require(std::find(state->readBlocks.begin(), state->readBlocks.end(), 419)
+            require(std::find(state->readBlocks.begin(), state->readBlocks.end(), 1669)
                         != state->readBlocks.end(), "no 8 MiB batch was issued");
         });
         test("counter and command sequence wrap", [&] {
@@ -870,7 +907,7 @@ int main(int argc, char **argv)
             state->ackFailure = true;
             const Run run = runSession(file("ack-failure.bin"), state);
             require(!run.result.error.isEmpty(), "failed ACK was reported successful");
-            require(run.result.receivedBytes == 12 * 20000, "completed C2H was not retained");
+            require(run.result.receivedBytes == 12 * 5000, "completed C2H was not retained");
             require(run.result.savedBytes == run.result.receivedBytes, "disk queue lost completed C2H");
             require(run.result.file.endsWith(".partial"), "failed ACK capture was finalized");
             require(state->stopCalls == 1, "failed ACK did not issue STOP");

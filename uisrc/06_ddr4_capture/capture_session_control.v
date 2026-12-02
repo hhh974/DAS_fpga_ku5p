@@ -211,10 +211,12 @@ module capture_session_control #(
                     end else if (expired) result_code <= 6;
                 end
                 U_SNAPSHOT: begin
-                    snapshot <= {32'd0, {31'd0, session_valid}, {31'd0, flags[14]}, flags,
+                    // 快照同时发布模式与输出采样率，窗口点数仍表示500 MS/s源时间。
+                    snapshot <= {(flags[14] ? 32'd500000000 : 32'd125000000),
+                                 {31'd0, session_valid}, {31'd0, flags[14]}, flags,
                                  slots, stride, delay_cycles, samples, session_id,
                                  consumed_o, produced, result_code, command[231:200],
-                                 32'd1, 32'h31534553};
+                                 32'd2, 32'h31534553};
                 end
                 U_SEND: reply_send <= !reply_received;
                 U_ACK: reply_send <= 0;
