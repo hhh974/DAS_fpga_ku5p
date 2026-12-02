@@ -1,0 +1,96 @@
+{
+  "document": "H7_DAS_Software_Hardware_Protocol_20261202.docx",
+  "version": "1.1",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "source_baseline": "1d56c15",
+  "session_interface_version": 1,
+  "status_versions": {
+    "polar": 4,
+    "raw_cha": 5
+  },
+  "previous_document": "H7_DAS_Software_Hardware_Protocol_20261126.docx",
+  "previous_sha256": "c1fe3f6ab5996119a8bf8563fb99492cb677229dc8b89d394b39e37f7cd4278b",
+  "docx_sha256": "2df3b10f4813fa43286254cc151c6dce2b668f183521ca45284e691a3589381b",
+  "sources": [
+    {
+      "path": "docs/SESSION_PROTOCOL_20261202.md",
+      "bytes": 6983,
+      "sha256": "08506e2cd07002f760c64203844ccb9d88cca85cebe60315cbde8f1864e150a8"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/README.md",
+      "bytes": 9114,
+      "sha256": "d2a18a89caada73104340d3d28326cb006ce9869bd4b02aa16c2524125156630"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_session_control.v",
+      "bytes": 12003,
+      "sha256": "dc19dd3f7ce18998a6fad8f137880b8d42f7138c45d18a7e1aa3cebea6a6787f"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_ring_manager.v",
+      "bytes": 22569,
+      "sha256": "68914337a43cf738d2647165d0a6bc14b5d3b64b3ed9f96d07254ca59c79a5bc"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/fdma_frame_wr.v",
+      "bytes": 17642,
+      "sha256": "3e6c6852f67a7fbb6c15cca1e1dd55cb10e6babe010598f5ca1241e47470ffe2"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/window_capture_writer.v",
+      "bytes": 39491,
+      "sha256": "305c8c0325dcd8c4d9493c507af18b26a41f23f928a3da10adc5a675d1fdd2d1"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_window_config.v",
+      "bytes": 32603,
+      "sha256": "b087f801030a1a643c5596532f96d20cfa35dc12e3ac6e02429c76c6ad5edc6e"
+    },
+    {
+      "path": "uisrc/01_rtl/top.v",
+      "bytes": 42190,
+      "sha256": "b5d89b59a961f2192c4c518c4885330d072627e9b257d323f227ac3387b143f5"
+    },
+    {
+      "path": "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v",
+      "bytes": 19241,
+      "sha256": "0bf4d86c7350dc2df1311c5f20738709aa369f7e371f48fd7ae4de45f72e6fc7"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_protocol.h",
+      "bytes": 2766,
+      "sha256": "4d3417a1c82eaac2c807c0bd6cee1cf3e56ba74f4352bcadd705c70ce6e54199"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_protocol.cpp",
+      "bytes": 4994,
+      "sha256": "e4c5cc3849f013c43d1d23628873527378f498191ae51b1eb8e26b2e433340bb"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_pipeline.cpp",
+      "bytes": 29719,
+      "sha256": "5e7df87d3d9204aa7749ecca70cde19ab3c3cddcf78bce8496ea5c66a0165cce"
+    },
+    {
+      "path": "host/H7_CaptureControl/capture_window.cpp",
+      "bytes": 10924,
+      "sha256": "2cb1473ffb7b2b46de9f033ac4f4d5e8db59ca0f33c1c85ea7a039b8fc912cd6"
+    },
+    {
+      "path": "verification/DAS_SESSION_VALIDATION_20261202.md",
+      "bytes": 5608,
+      "sha256": "8c40fdeb43434591a398c0e6d7e2688d21dff79a0eac43761a9e93992c1a8377"
+    },
+    {
+      "path": "verification/SESSION_VALIDATION_SUMMARY_20261202.json",
+      "bytes": 9353,
+      "sha256": "a51471901f1843fccb03d9e409739789eceefc8af5f7e16295011afbb1552d04"
+    }
+  ],
+  "scope": "Protocol document update only; no RTL/host modifications or new hardware validation.",
+  "pages": 12,
+  "docx_bytes": 54350,
+  "render_engine": "Installed WPS actual DOCX export; pypdfium2 page images"
+}

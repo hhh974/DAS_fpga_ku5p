@@ -11,6 +11,7 @@ ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默
 | 工作 | 入口 |
 | --- | --- |
 | 打开活动工程 | [project_1.xpr](project_1.xpr) |
+| 阅读软硬件协议 Word | [1.1版完整协议](docs/H7_DAS_Software_Hardware_Protocol_20261202.docx)；[版本与文本说明](docs/README.md) |
 | 查找源码、IP、约束和测试 | [目录说明](docs/PROJECT_LAYOUT.md) |
 | 查找最新烧录包及配套文件 | [发布索引](releases/README.md) |
 | 查看构建脚本和回归入口 | [脚本说明](scripts/README.md) |
