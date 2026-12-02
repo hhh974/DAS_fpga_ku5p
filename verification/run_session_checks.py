@@ -22,8 +22,9 @@ def main():
     cap=root/'uisrc/06_ddr4_capture';xpm=vivado/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv'
     glbl=vivado/'data/verilog/src/glbl.v'
     cases={
+        'tb_capture_adc_reset':[cap/'capture_adc_reset.v'],
         'tb_capture_session':[cap/'capture_session_control.v'],
-        'tb_session_window':[cap/(name+'.v') for name in ['capture_session_control','capture_window_config','window_capture_writer','fdma_frame_wr','capture_ring_manager','fdma_write_arbiter']]+[root/'ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v',args.fifo_netlist.resolve()]
+        'tb_session_window':[cap/(name+'.v') for name in ['capture_adc_reset','capture_session_control','capture_window_config','window_capture_writer','fdma_frame_wr','capture_ring_manager','fdma_write_arbiter']]+[root/'ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v',args.fifo_netlist.resolve()]
     }
     for top,sources in cases.items():
         cwd=args.output.resolve()/top;cwd.mkdir(parents=True,exist_ok=True)

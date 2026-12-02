@@ -131,3 +131,7 @@ ADC/JESD/幅相算法、外部同步窗口、DDR和XDMA整合顶层
 ## 125 MS/s幅相窗口
 
 默认幅相在window_capture_writer内部按窗口源索引0、4、8抽取；FIR/CORDIC及250MHz时钟不变。5000源点仍10us，输出1250点/5000字节，DDR槽5024字节。RAW保持原格式和采样率。会话接口2同拍公布125000000或500000000 Hz。
+
+## 采集复位补充合同
+
+ADC 采集局部复位由 u_capture_adc_reset 寄存输出，基础复位可异步断言，基础释放和 INIT 清理通过一拍 ADC 寄存后生效。下游数据逻辑继续使用原同步复位，普通采样流水线不变。完整会话合同和新增时序见 [top 会话规格](../top_spec.md) 与 [capture_adc_reset 规格](../../06_ddr4_capture/capture_adc_reset_spec.md)。

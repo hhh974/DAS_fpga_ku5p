@@ -6,6 +6,8 @@ RTL：`tb_session_window.v`。用途：会话与真实FIFO窗口集成。无外�
 
 PCIe、UI、ADC采用不同相位时钟；INIT通过各域原同步复位清理采集状态。
 
+ADC 采集复位使用实际 `capture_adc_reset`，与顶层一样增加一级局部复位寄存，检查原 INIT 返回确认、FIFO 恢复和重新采集流程仍然成立。
+
 ## 黄金值与边界
 
 通过AXI-Lite发INIT、START、STOP、ACK；独立黄金源索引验证125MS/s幅相和500MS/s RAW。

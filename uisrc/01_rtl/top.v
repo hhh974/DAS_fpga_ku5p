@@ -491,7 +491,14 @@ module top
     wire [31:0]   session_delay;
     wire          capture_ui_rstn = ui_rstn && !session_clear_ui;
     wire          capture_host_rstn = pcie_axi_rstn && !session_clear_host;
-    wire          capture_adc_rstn = cap_rst_sync[2] && !session_clear_adc;
+    wire          capture_adc_rstn;
+    // INIT 清理先在 ADC 域寄存；基础复位仍能在停钟时断言，FIFO 复位源端不经过组合合并。
+    capture_adc_reset u_capture_adc_reset (
+        .clk_adc           (glblclk           ),
+        .base_rstn_adc     (cap_rst_sync[2]   ),
+        .clear_adc         (session_clear_adc ),
+        .capture_rstn_adc  (capture_adc_rstn  )
+    );
     wire ring_ready_ui;
     wire ack_error, mailbox_read_timeout, mailbox_write_timeout;
     wire [31:0] consumed_blocks_ui;

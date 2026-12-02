@@ -29,7 +29,13 @@ module tb_session_window;
     wire [31:0] session_delay;
     wire cr_ui=ui_rstn&&!clear_ui;
     wire cr_host=host_rstn&&!clear_host;
-    wire cr_adc=rstn_adc&&!clear_adc;
+    wire cr_adc;
+    capture_adc_reset u_capture_adc_reset (
+        .clk_adc           (clk_adc   ),
+        .base_rstn_adc     (rstn_adc  ),
+        .clear_adc         (clear_adc ),
+        .capture_rstn_adc  (cr_adc    )
+    );
     // AXI-Lite 主机，不假定 AW 与 W 同周期。
     reg [11:0] awaddr=0, araddr=0;
     reg awvalid=0, wvalid=0, bready=0, arvalid=0, rready=0;
