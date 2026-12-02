@@ -1,0 +1,76 @@
+{
+  "summary_comparison": [
+    {
+      "report": "_report\\b4\\linked_cdc.rpt",
+      "rows": [
+        [
+          "CDC-3",
+          "Info",
+          "295"
+        ],
+        [
+          "CDC-6",
+          "Warning",
+          "1"
+        ],
+        [
+          "CDC-9",
+          "Info",
+          "20"
+        ],
+        [
+          "CDC-10",
+          "Critical",
+          "1"
+        ],
+        [
+          "CDC-15",
+          "Warning",
+          "2037"
+        ]
+      ]
+    },
+    {
+      "report": "_report\\b5\\linked_cdc.rpt",
+      "rows": [
+        [
+          "CDC-3",
+          "Info",
+          "296"
+        ],
+        [
+          "CDC-6",
+          "Warning",
+          "1"
+        ],
+        [
+          "CDC-9",
+          "Info",
+          "20"
+        ],
+        [
+          "CDC-15",
+          "Warning",
+          "2037"
+        ]
+      ]
+    }
+  ],
+  "warning_destinations": {
+    "jesd204b_interface_inst/jesd204c_rx_inst": 1140,
+    "u_freqm/g1_reg[31:0]": 1,
+    "system_i/system_i": 897
+  },
+  "cdc6": [
+    [
+      "13",
+      "CDC-6",
+      "Warning",
+      "Multi-bit synchronized with ASYNC_REG property",
+      "3",
+      "Max Delay Datapath Only",
+      "u_freqm/gray_t_reg[31:0]/C",
+      "u_freqm/g1_reg[31:0]/D"
+    ]
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "task_class": [
+    "analyze",
+    "repair",
+    "validate"
+  ],
+  "vivado": "E:/2026.1/Vivado/bin/vivado.bat",
+  "isolated_build": "D:/vbuild/H7_20261203_cdc",
+  "external_flow": "existing local Vivado project build, explicitly requested by user",
+  "missing_skill_dependencies": [
+    "erie-remote-ssh",
+    "readable-script-generator",
+    "readable-python-generator",
+    "wavedrom@3.6.1"
+  ],
+  "dependency_installation_performed": false,
+  "native_gates": {
+    "native_after": {
+      "errors": 3760,
+      "strict_warnings": 38,
+      "gates": {
+        "compile": "passed",
+        "ast": "failed",
+        "readability": "failed",
+        "comment": "failed",
+        "naming": "failed",
+        "profile": "failed",
+        "testbench": "not_requested",
+        "toolchain": "not_requested"
+      },
+      "source": "unchanged RTL from source commit f16161b; gate run in previous implementation task"
+    },
+    "native_top": {
+      "errors": 1514,
+      "strict_warnings": 42,
+      "gates": {
+        "compile": "passed",
+        "ast": "failed",
+        "readability": "failed",
+        "comment": "failed",
+        "naming": "failed",
+        "profile": "failed",
+        "testbench": "not_requested",
+        "toolchain": "not_requested"
+      },
+      "source": "current staged repaired RTL"
+    },
+    "native_reset": {
+      "errors": 34,
+      "strict_warnings": 0,
+      "gates": {
+        "compile": "passed",
+        "ast": "failed",
+        "readability": "failed",
+        "comment": "failed",
+        "naming": "failed",
+        "profile": "passed",
+        "testbench": "not_requested",
+        "toolchain": "not_requested"
+      },
+      "source": "current staged repaired RTL"
+    }
+  },
+  "hardware_access_requested": false,
+  "base_commit": "f16161bb5921b5997640b706053f084d0b85b04c",
+  "source_commit": "523d4a55e02a121b204a8dfc6e5a4a32efb590f9"
+}

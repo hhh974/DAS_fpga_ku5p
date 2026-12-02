@@ -2,7 +2,7 @@
 
 ## 最新已记录构建
 
-[PCIe LED / 可选原始 CHA / SPI x4](pcie_led_spi4_20261124/README.md)。发布标识沿用 2026-11-24，BIT 头实际日期为 2026-11-25。该版本已记录完整构建及文件校验通过，尚未上板验证。
+[125 MS/s 幅相 / 会话接口 2 / SPI x4](polar_125m_spi4_20261203/README.md)。包含复位 CDC 修复、配套 BIT/LTX/BIN、Qt 上位机和上板说明。完整构建、时序与文件校验通过，尚未上板；旧主机/旧镜像不能混用。
 
 ## 历史版本
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 幅相窗口原版 | `_report/bitstream_20261122/output/` | 旧实现；配套 SPI x1 BIN 在 `_report/flash_20261123/output/` |
 | CDC/DCI 修复版 | `_report/cdc_dci_20261123/output/` | 不含后续可选原始 CHA、PCIe 状态灯；配套 SPI x1 BIN 在 `_report/flash_repaired_20261123/output/` |
-| PCIe LED / raw CHA / SPI x4 | `_report/bitstream_pcie_led_20261124/output/` | 最新已记录构建，使用其配套 BIT、LTX、BIN、PRM |
+| PCIe LED / raw CHA / SPI x4 | `_report/bitstream_pcie_led_20261124/output/` | 历史原始 CHA 版本，不含新会话接口与 125 MS/s 幅相；仅使用其历史配套文件 |
 
 历史 SPI x1 说明见 [Flash 编程记录](../verification/FLASH_PROGRAMMING.md)。不要混用不同版本的 BIT、LTX、BIN 或 PRM。
 

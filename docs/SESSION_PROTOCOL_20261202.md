@@ -1,6 +1,6 @@
 # DAS 会话与完整计数协议
 
-日期：2026-12-02。适用于四倍抽取幅相及会话功能的 FPGA 源码和配套上位机；幅相状态协议 6、原始 CHA 5，会话快照接口 2。幅相为125 MS/s，RAW保持500 MS/s。旧会话接口1及旧BIT均不兼容，新主机必须拒绝。此次不生成 BIT，不应使用旧烧录文件验证新功能。
+日期：2026-12-02。适用于四倍抽取幅相及会话功能的 FPGA 源码和配套上位机；幅相状态协议 6、原始 CHA 5，会话快照接口 2。幅相为125 MS/s，RAW保持500 MS/s。旧会话接口1及旧BIT均不兼容，新主机必须拒绝。配套 [2026-12-03 SPIx4发布](../releases/polar_125m_spi4_20261203/README.md)已生成；必须使用本版BIT和新主机，不能使用旧烧录文件验证新功能。
 
 ## 使用行为
 
@@ -92,4 +92,4 @@ sequenceDiagram
 
 实际 Qt 开发目录为 D:/vivado_project/H7_CaptureControl；本仓库 host/H7_CaptureControl 保存同版源码与构建入口，便于在另一台电脑重建。两个位置的源码须同步维护；构建缓存和运行包不提交 Git。新进程从 FPGA C64 开始接管尚未确认的数据；已 ACK 但进程退出前尚未保存到硬盘的数据，不能由恢复计数自动找回。
 
-运行 verification/run_session_checks.py 并指定匹配的真实 FIFO 网表与短路径输出目录；现有 run_window_checks.py 继续检查历史模式及数据链。Qt 使用 tests/run-tests.ps1 做模拟 DMA 与真实临时文件写盘回归。硬件链路、实盘吞吐和新的布局布线/时序仍需后续验证。
+运行 verification/run_session_checks.py 并指定匹配的真实 FIFO 网表与短路径输出目录；现有 run_window_checks.py 继续检查历史模式及数据链。Qt 使用 tests/run-tests.ps1 做模拟 DMA 与真实临时文件写盘回归。本版完整布局布线/时序及INIT/FIFO复位CDC修复验证见 [构建记录](../verification/POLAR_125M_SPI4_BUILD_20261203.md)。硬件链路、外部引脚时序、实盘吞吐和Flash启动仍需上板验证。

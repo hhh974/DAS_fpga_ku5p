@@ -11,6 +11,8 @@
 
 ## 已使用的构建流程快照
 
+[125 MS/s / 会话接口 2 / SPI x4 快照](recorded_builds/polar_125m_spi4_20261203/README.md)保存本次复位 CDC 修复后的隔离构建、检查和发布脚本。包含源文件备份/推广守卫、真实 FIFO CDC 对比、最终物理检查及镜像一致性校验。实际验证见 [构建记录](../verification/POLAR_125M_SPI4_BUILD_20261203.md)。
+
 [PCIe LED / raw CHA / SPI x4 构建快照](recorded_builds/pcie_led_spi4_20261124/README.md)保存 2026-11-24 启动、2026-11-25 完成的实际脚本及配套输入。2026-11-26 整理时逐字节复制并核对 SHA-256，纳入 Git；原件继续保留在 `_report`。
 
 这些脚本保留日期、绝对路径、输出覆盖行为和已有 IP checkpoint 前提。快照用于追溯与恢复，**不能直接从新目录执行**。本工程当前没有经过验证的、从干净克隆开始的一键构建入口；本轮不将历史脚本包装成已经验证的可移植构建工具。
@@ -18,4 +20,4 @@
 
 ## 会话管理回归
 
-[run_session_checks.py](../verification/run_session_checks.py) 需要 --fifo-netlist 与短路径 --output，验证会话CDC及真实FIFO集成链。当前协议与初始化行为见 [会话协议](../docs/SESSION_PROTOCOL_20261202.md)，本轮结果见 [验证记录](../verification/DAS_SESSION_VALIDATION_20261202.md)。
+[run_session_checks.py](../verification/run_session_checks.py) 需要 --fifo-netlist 与短路径 --output，验证复位边界、会话CDC及真实FIFO集成链。当前协议与初始化行为见 [会话协议](../docs/SESSION_PROTOCOL_20261202.md)，本轮结果见 [验证记录](../verification/DAS_SESSION_VALIDATION_20261202.md)。

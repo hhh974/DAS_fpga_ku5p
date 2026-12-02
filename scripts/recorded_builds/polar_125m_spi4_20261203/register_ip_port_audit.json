@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "source": "Actual linked IP DCP embedded interface; same SHA as previously rebuilt and opened IP run",
+  "generated_dcp": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\bd\\system\\ip\\system_axi_lite_reg_0_0\\system_axi_lite_reg_0_0.dcp",
+  "run_dcp": "D:\\vbuild\\H7_20261203_cdc\\project_1.runs\\system_axi_lite_reg_0_0_synth_1\\system_axi_lite_reg_0_0.dcp",
+  "dcp_sha256": "42bd4189cb065baa236a8086c45a1ca6e5f64d09008589ec403a9a80e7b8403d",
+  "ports": {
+    "session_request": [
+      "output",
+      1
+    ],
+    "session_payload": [
+      "output",
+      232
+    ],
+    "session_busy": [
+      "input",
+      1
+    ],
+    "session_response": [
+      "input",
+      640
+    ],
+    "capture_raw_adc": [
+      "output",
+      1
+    ]
+  },
+  "initial_console_port_listing_truncated": true
+}

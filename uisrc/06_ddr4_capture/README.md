@@ -94,6 +94,6 @@ STOP 后继续读完最终完整帧并 ACK，再等待写盘。INIT 还要求停
 
 原始模式功能开发阶段的证据见 `verification/RAW_ADC_UPLOAD_VALIDATION.md`，旧窗口证据见 `verification/WINDOW_CAPTURE_VALIDATION.md`；这两份记录描述各自阶段的验证范围。
 
-当前125 MS/s幅相修改的证据见 [四倍抽取验证记录](../../verification/POLAR_DECIMATION_VALIDATION_20261202.md)。本次保留FIR、CORDIC及所有物理时钟和XDC，在窗口组包处抽取；下面列出的历史发布包不包含本次功能。
+当前125 MS/s幅相修改的证据见 [四倍抽取验证记录](../../verification/POLAR_DECIMATION_VALIDATION_20261202.md)。本次保留FIR、CORDIC及所有物理时钟和XDC，在窗口组包处抽取。配套 [SPIx4发布](../../releases/polar_125m_spi4_20261203/README.md)已生成并通过完整实现和文件校验，尚未上板。上板前检查还修复了INIT/FIFO复位CDC：新增capture_adc_reset由ADC域单一寄存器驱动，基础复位异步拉低，释放和INIT响应在ADC边沿更新；会话仍等待清理握手及ready，正常数据流水线不变。见 [构建记录](../../verification/POLAR_125M_SPI4_BUILD_20261203.md)。
 
-后续 PCIe LED / SPI x4 构建已经生成包含可选原始 CHA 的新 BIT、LTX 和 BIN，实际 BIT 日期为2026-11-25，源码提交为 `3b3f295`。当前文件入口见 [发布索引](../../releases/README.md)，构建证据见 [构建记录](../../verification/PCIE_LED_SPI4_BUILD_20261124.txt)。尚无该版本的上板或 Flash 启动验证记录。此前CDC/DCI版本的bit不含原始模式功能；配置延迟默认0不代表光路/算法延迟已经标定。
+历史 PCIe LED / SPI x4 构建曾生成可选原始 CHA 的 BIT、LTX 和 BIN（不含新会话和抽取功能），实际 BIT 日期为2026-11-25，源码提交为 `3b3f295`。当前文件入口见 [发布索引](../../releases/README.md)，构建证据见 [构建记录](../../verification/PCIE_LED_SPI4_BUILD_20261124.txt)。尚无该版本的上板或 Flash 启动验证记录。此前CDC/DCI版本的bit不含原始模式功能；配置延迟默认0不代表光路/算法延迟已经标定。

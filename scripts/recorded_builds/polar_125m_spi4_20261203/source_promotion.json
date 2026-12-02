@@ -1,0 +1,66 @@
+{
+  "status": "PASS 11 validated repair files promoted and committed",
+  "base_commit": "f16161bb5921b5997640b706053f084d0b85b04c",
+  "backup_sha256": "b6778af72e5e3f7b6a8490b98e778a9f085c5e9f28805acb557e3f7f33c2fc7c",
+  "files": [
+    {
+      "path": "project_1.xpr",
+      "before_sha256": "fc87dc988ffa1470456a8ae09110763d294fd12a48b46d967b25a26219823299",
+      "after_sha256": "876e55dd017d36c3dfc795efaa0685a30c84355c050b32cfad8346f372e58572"
+    },
+    {
+      "path": "uisrc/01_rtl/spec/top_spec.md",
+      "before_sha256": "1a32a955b938a24ecb43729bbeb069b07346f353b12979a916c4f43ded2df590",
+      "after_sha256": "cac72893ce6933e9fa82d5c3abfd92f230f4d7c05f13430a308539848baf9655"
+    },
+    {
+      "path": "uisrc/01_rtl/top.v",
+      "before_sha256": "521e813f46d0e9a3afbb7a4103f0b53e25ec01d32b482f572c2f9756d08a59b9",
+      "after_sha256": "91a52337a9a19e993debe3f4aec88acb62e71df4101edf2ec21ae1df29b1d967"
+    },
+    {
+      "path": "uisrc/01_rtl/top_spec.md",
+      "before_sha256": "0ea4130ca1bbb2dd879be8649242bd9b2932732952952cc9877d813224dacc6c",
+      "after_sha256": "ce7f586dd674c326ea27d00d7a7ab4205bd1a77f68e7de2aca84d1a57bc86ad3"
+    },
+    {
+      "path": "verification/run_session_checks.py",
+      "before_sha256": "4a18e5054a9a84451ef11890612f705296f37f6c5bb3be32239b0016c7c88317",
+      "after_sha256": "38ea8f19442b902d723d59302706f5f330cbe32c2a890fec84f8e31b483f488d"
+    },
+    {
+      "path": "verification/tb_session_window.v",
+      "before_sha256": "55a7f2ecdf55b3dca09f815810c6484dc37d768ee4d58f1aa2f82364ed62e6f9",
+      "after_sha256": "73221dd15a5e2bc04970c8d49a08560c69215c07c682f99347b26584f5365c96"
+    },
+    {
+      "path": "verification/tb_session_window_spec.md",
+      "before_sha256": "b62865405dd63806cca136a9c18c9e9efdb9a8721178f8647aa9dbada7b7d64e",
+      "after_sha256": "c7af204d0ee510127a9a4793a19d5f67a014361d44b0c38fcb9583ff4b442e61"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_adc_reset.v",
+      "before_sha256": null,
+      "after_sha256": "d759e707186a4216ea1525e4e688a2beea6d19ebdb49e5838bf7a5736964df13"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_adc_reset_spec.md",
+      "before_sha256": null,
+      "after_sha256": "3c9c14997c4792e8200b582b49e4d5b308796774e7b37e9715c09805053b3895"
+    },
+    {
+      "path": "verification/tb_capture_adc_reset.v",
+      "before_sha256": null,
+      "after_sha256": "e281a47a3d6dd2b11e996c7c46f7fd7440fb77d073d22128eabb7e9f009ab6e2"
+    },
+    {
+      "path": "verification/tb_capture_adc_reset_spec.md",
+      "before_sha256": null,
+      "after_sha256": "904c64035d5e6e8ac56c51b4e6d2669b67f427aa14f29b0ad099b795e444d786"
+    }
+  ],
+  "validated_input_count": 238,
+  "staged_validation_file": "staged_build_info.json",
+  "staged_validation_sha256": "30744a8627b79334800bd14de52f2d27cfd7f04de535bb3f7cc106acbaa0b1ae",
+  "source_commit": "523d4a55e02a121b204a8dfc6e5a4a32efb590f9"
+}

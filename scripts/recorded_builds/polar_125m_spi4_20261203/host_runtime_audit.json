@@ -1,0 +1,613 @@
+{
+  "source_commit": "523d4a55e02a121b204a8dfc6e5a4a32efb590f9",
+  "tested_host_source_commit": "f16161bb5921b5997640b706053f084d0b85b04c",
+  "source_files_verified": [
+    {
+      "path": "build.ps1",
+      "sha256": "705705a5f19b4e756b147ccd287fa23ece2a1ee17bccc7c70ca3509d2f7b9592"
+    },
+    {
+      "path": "capture_control.pro",
+      "sha256": "87f56e8144bc48689421c336c70f4a6e60cef4a6f13fb71d4fc9e7e249304ce7"
+    },
+    {
+      "path": "capture_pipeline.cpp",
+      "sha256": "eba9a2fb96dadaa13abf4820acfe78878d803f9369e03165cf046a5d65ef5fe4"
+    },
+    {
+      "path": "capture_pipeline.h",
+      "sha256": "227b120e7538ae26bd2d43950bc161ddbb6c043daff9c0e7f8dd5385ad65ea92"
+    },
+    {
+      "path": "capture_protocol.cpp",
+      "sha256": "0321c7d83f06ad193a0a9cb2ecd62877342da41d7d75af8507bd7bb16dc91a19"
+    },
+    {
+      "path": "capture_protocol.h",
+      "sha256": "8dbe0c53fb1d95fd1427d673c6c3610abd9b84154f23a7aa34eacf018a1974e1"
+    },
+    {
+      "path": "capture_window.cpp",
+      "sha256": "c763f2c07f8df096c28a161e91cc0f857b776d930c3902a96914c7788a43a3c4"
+    },
+    {
+      "path": "capture_window.h",
+      "sha256": "609de7fc51630bf85e971765bdb3a21ca7faed1cd23bb1e3bb425928f7aac5e7"
+    },
+    {
+      "path": "main.cpp",
+      "sha256": "6568f151a6202e48d78037bc942b1e6f76e0010b87ec2dc1ce332461d6aa1ef4"
+    },
+    {
+      "path": "package.ps1",
+      "sha256": "0c2af9523386b907c694936939dcb13289d0b93556b3e4141026a8e52a05a8dd"
+    },
+    {
+      "path": "xdma_user.cpp",
+      "sha256": "78126fa7ce4812165551a7c121352c999908eeb7f8a1a4061b486b9739eece90"
+    },
+    {
+      "path": "xdma_user.h",
+      "sha256": "582417eb62cc099bc086e891cb1cb56fc72177a44acb41d0a2d9021156c60715"
+    },
+    {
+      "path": "tests/pipeline_tests.cpp",
+      "sha256": "91459810460a51aec7e992171e228be7e6aa3e7962a3f5e9beb6683ffa623cfb"
+    },
+    {
+      "path": "tests/pipeline_tests.pro",
+      "sha256": "92819d53363090f44ae31112c426ea0b24e0eb1f21f2657713d4046aac6c48e2"
+    },
+    {
+      "path": "tests/run-tests.ps1",
+      "sha256": "2fd24b4b15442292e60d5a9f129cfa9487d1937aad008b6d2f5a9d89441787ae"
+    }
+  ],
+  "tests": "52 passed, 0 failed; no XDMA accessed",
+  "dependency_scan": "PASS: application-local or Windows system dependencies",
+  "files": [
+    {
+      "path": "capture_control.exe",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\capture_control.exe",
+      "sha256": "c77946e0242ba7684afe4ddef60da2bcaabe34d18452c7ac46bda04e516c3dff"
+    },
+    {
+      "path": "d3dcompiler_47.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\d3dcompiler_47.dll",
+      "sha256": "1da540a0ddbc54de4142570c8ec4a4566ef610fce72c181efb55a9332c480790"
+    },
+    {
+      "path": "dxcompiler.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\dxcompiler.dll",
+      "sha256": "5da37a35d53123274e2e4e7e247148350871df8ae9ecc05778bf2ac2057932be"
+    },
+    {
+      "path": "dxil.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\dxil.dll",
+      "sha256": "ba2f78f784b39b6e1af3a90ec99ab794953b09f4f617a5db765f800bec22d360"
+    },
+    {
+      "path": "Qt6Core.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\Qt6Core.dll",
+      "sha256": "0cc62e841959fb8f6d366ea116c6f6bbc273e30f0ef90d8aa2e4adeb81fd63f8"
+    },
+    {
+      "path": "Qt6Gui.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\Qt6Gui.dll",
+      "sha256": "ca9f20d9b59d5bc321a87005b926b853ebcd6a2394823e14d3c8b5fc5702fa8c"
+    },
+    {
+      "path": "Qt6Network.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\Qt6Network.dll",
+      "sha256": "2c2f65c70989646f06d668883c031f06fac3f8de1f459278c94cc50dfe89988d"
+    },
+    {
+      "path": "Qt6Svg.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\Qt6Svg.dll",
+      "sha256": "efaf94c5c757a430ec5b89fc209089b14171b5cce945db961c32264f1cc99f80"
+    },
+    {
+      "path": "Qt6Widgets.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\Qt6Widgets.dll",
+      "sha256": "d34ef78b3d3b5506ee8279ce6efbfc263d773b74860af76e66b0715346897a3a"
+    },
+    {
+      "path": "generic/qtuiotouchplugin.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\generic\\qtuiotouchplugin.dll",
+      "sha256": "8e123c011d13ddf884d33f6fba50182d6525a3a7504b7eac0788ef45ab2f2cb1"
+    },
+    {
+      "path": "iconengines/qsvgicon.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\iconengines\\qsvgicon.dll",
+      "sha256": "6418cb7f188af89fc6876059692d3940377a80bbdb55d70ab907406b46f671d0"
+    },
+    {
+      "path": "imageformats/qgif.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\imageformats\\qgif.dll",
+      "sha256": "0ee32e5b48bf1404532842862045c523e0c915f223e34ea900c709e7c72b0b1e"
+    },
+    {
+      "path": "imageformats/qico.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\imageformats\\qico.dll",
+      "sha256": "30b344703bccbf4bf70809cb9b6ce0075b74bdc765d18e539339190b095bb552"
+    },
+    {
+      "path": "imageformats/qjpeg.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\imageformats\\qjpeg.dll",
+      "sha256": "1c3f3996b18b9a6d3f2690ef333843c9195bec2a4eb08f6e68a3b3bc7f097c32"
+    },
+    {
+      "path": "imageformats/qsvg.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\imageformats\\qsvg.dll",
+      "sha256": "d901931d7f5da8b408f9fcfcfe9e53a4d2247b5fa391fd67ac22a9e9f13c1636"
+    },
+    {
+      "path": "networkinformation/qnetworklistmanager.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\networkinformation\\qnetworklistmanager.dll",
+      "sha256": "9950a4a34df745df88b84bb605982999332f27217cba5802c2c30df5197db247"
+    },
+    {
+      "path": "platforms/qwindows.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\platforms\\qwindows.dll",
+      "sha256": "12577a7c4f2230bbea53f279573d7e3d1a08d631197855481e1e1580f61bb877"
+    },
+    {
+      "path": "styles/qmodernwindowsstyle.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\styles\\qmodernwindowsstyle.dll",
+      "sha256": "33f30e3ed3159b607cac9fb13c478f3e1059b63b39201194ee5f67d239180f01"
+    },
+    {
+      "path": "tls/qcertonlybackend.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\tls\\qcertonlybackend.dll",
+      "sha256": "063f369b7975c97fb989eda88f7a78896e7c6d5de2b73cccf30aefa92b608aff"
+    },
+    {
+      "path": "tls/qschannelbackend.dll",
+      "source": "D:\\vivado_project\\H7_KU5P\\_report\\d4\\stage\\host\\H7_CaptureControl\\build-msvc64\\release\\tls\\qschannelbackend.dll",
+      "sha256": "c58ab3c5873d3d5187ff1e6703662810f555ebe60c532e025250c47bbac2e50c"
+    },
+    {
+      "path": "concrt140.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\concrt140.dll",
+      "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376"
+    },
+    {
+      "path": "msvcp140.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140.dll",
+      "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+    },
+    {
+      "path": "msvcp140_1.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140_1.dll",
+      "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
+    },
+    {
+      "path": "msvcp140_2.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140_2.dll",
+      "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9"
+    },
+    {
+      "path": "msvcp140_atomic_wait.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140_atomic_wait.dll",
+      "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479"
+    },
+    {
+      "path": "msvcp140_codecvt_ids.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140_codecvt_ids.dll",
+      "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18"
+    },
+    {
+      "path": "vccorlib140.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vccorlib140.dll",
+      "sha256": "19839407c3fdbc824e5bce189bf68ddf8097f12ec28b757797ffa0415c144ddd"
+    },
+    {
+      "path": "vcruntime140.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140.dll",
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+    },
+    {
+      "path": "vcruntime140_1.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140_1.dll",
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    },
+    {
+      "path": "vcruntime140_threads.dll",
+      "source": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140_threads.dll",
+      "sha256": "219915cf20822f34d5e7c1fdd4e21ae7f3396881096c51036225fb8f84b47afa"
+    }
+  ],
+  "imports": {
+    "capture_control.exe": [
+      "SETUPAPI.dll",
+      "Qt6Widgets.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "MSVCP140.dll",
+      "KERNEL32.dll",
+      "VCRUNTIME140_1.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "SHELL32.dll"
+    ],
+    "concrt140.dll": [
+      "MSVCP140.dll",
+      "VCRUNTIME140_1.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "d3dcompiler_47.dll": [
+      "KERNEL32.dll",
+      "ADVAPI32.dll",
+      "RPCRT4.dll"
+    ],
+    "dxcompiler.dll": [
+      "KERNEL32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "ADVAPI32.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll"
+    ],
+    "dxil.dll": [
+      "KERNEL32.dll",
+      "ole32.dll",
+      "ADVAPI32.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll"
+    ],
+    "msvcp140.dll": [
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "msvcp140_1.dll": [
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "msvcp140_2.dll": [
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "msvcp140_atomic_wait.dll": [
+      "MSVCP140.dll",
+      "VCRUNTIME140_1.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "ADVAPI32.dll",
+      "KERNEL32.dll"
+    ],
+    "msvcp140_codecvt_ids.dll": [
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "Qt6Core.dll": [
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "MPR.dll",
+      "USERENV.dll",
+      "ADVAPI32.dll",
+      "AUTHZ.dll",
+      "KERNEL32.dll",
+      "NETAPI32.dll",
+      "ole32.dll",
+      "SHELL32.dll",
+      "USER32.dll",
+      "VERSION.dll",
+      "WINMM.dll",
+      "WS2_32.dll",
+      "MSVCP140.dll",
+      "MSVCP140_1.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "OLEAUT32.dll"
+    ],
+    "Qt6Gui.dll": [
+      "d3d11.dll",
+      "dxgi.dll",
+      "d3d12.dll",
+      "GDI32.dll",
+      "ole32.dll",
+      "SHELL32.dll",
+      "USER32.dll",
+      "UxTheme.dll",
+      "DWrite.dll",
+      "Qt6Core.dll",
+      "KERNEL32.dll",
+      "MSVCP140.dll",
+      "MSVCP140_1.dll",
+      "MSVCP140_2.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll"
+    ],
+    "Qt6Network.dll": [
+      "Qt6Core.dll",
+      "ADVAPI32.dll",
+      "DNSAPI.dll",
+      "Secur32.dll",
+      "WINHTTP.dll",
+      "WS2_32.dll",
+      "KERNEL32.dll",
+      "ole32.dll",
+      "MSVCP140.dll",
+      "MSVCP140_1.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll"
+    ],
+    "Qt6Svg.dll": [
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "Qt6Widgets.dll": [
+      "dwmapi.dll",
+      "UxTheme.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "KERNEL32.dll",
+      "USER32.dll",
+      "GDI32.dll",
+      "MSVCP140.dll",
+      "MSVCP140_1.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll"
+    ],
+    "vccorlib140.dll": [
+      "KERNEL32.dll",
+      "VCRUNTIME140_1.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "MSVCP140.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "api-ms-win-core-winrt-string-l1-1-0.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "api-ms-win-core-winrt-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll"
+    ],
+    "vcruntime140.dll": [
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "vcruntime140_1.dll": [
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "VCRUNTIME140.dll",
+      "KERNEL32.dll"
+    ],
+    "vcruntime140_threads.dll": [
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "VCRUNTIME140.dll",
+      "KERNEL32.dll"
+    ],
+    "generic\\qtuiotouchplugin.dll": [
+      "Qt6Network.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "iconengines\\qsvgicon.dll": [
+      "Qt6Svg.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "imageformats\\qgif.dll": [
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "imageformats\\qico.dll": [
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "imageformats\\qjpeg.dll": [
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "imageformats\\qsvg.dll": [
+      "Qt6Svg.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "networkinformation\\qnetworklistmanager.dll": [
+      "OLEAUT32.dll",
+      "Qt6Network.dll",
+      "Qt6Core.dll",
+      "ole32.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "platforms\\qwindows.dll": [
+      "ADVAPI32.dll",
+      "dwmapi.dll",
+      "GDI32.dll",
+      "IMM32.dll",
+      "ole32.dll",
+      "OLEAUT32.dll",
+      "SETUPAPI.dll",
+      "SHELL32.dll",
+      "SHLWAPI.dll",
+      "USER32.dll",
+      "WINMM.dll",
+      "WTSAPI32.dll",
+      "api-ms-win-shcore-scaling-l1-1-1.dll",
+      "COMDLG32.dll",
+      "d3d9.dll",
+      "api-ms-win-core-winrt-string-l1-1-0.dll",
+      "api-ms-win-core-winrt-l1-1-0.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "KERNEL32.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll"
+    ],
+    "styles\\qmodernwindowsstyle.dll": [
+      "GDI32.dll",
+      "USER32.dll",
+      "UxTheme.dll",
+      "Qt6Widgets.dll",
+      "Qt6Gui.dll",
+      "Qt6Core.dll",
+      "KERNEL32.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll"
+    ],
+    "tls\\qcertonlybackend.dll": [
+      "Qt6Network.dll",
+      "Qt6Core.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "tls\\qschannelbackend.dll": [
+      "CRYPT32.dll",
+      "Secur32.dll",
+      "bcrypt.dll",
+      "ncrypt.dll",
+      "Qt6Network.dll",
+      "Qt6Core.dll",
+      "MSVCP140.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "KERNEL32.dll"
+    ]
+  }
+}

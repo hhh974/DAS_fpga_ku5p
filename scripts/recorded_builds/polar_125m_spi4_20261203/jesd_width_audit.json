@@ -1,0 +1,40 @@
+{
+  "status": "PASS static configured generated-netlist width audit",
+  "lanes": [
+    {
+      "lane": 0,
+      "phy_upper_32_constant_zero": true,
+      "constant_assignments_seen": 64,
+      "core_consumes_lower_32": true
+    },
+    {
+      "lane": 1,
+      "phy_upper_32_constant_zero": true,
+      "constant_assignments_seen": 64,
+      "core_consumes_lower_32": true
+    },
+    {
+      "lane": 2,
+      "phy_upper_32_constant_zero": true,
+      "constant_assignments_seen": 64,
+      "core_consumes_lower_32": true
+    },
+    {
+      "lane": 3,
+      "phy_upper_32_constant_zero": true,
+      "constant_assignments_seen": 64,
+      "core_consumes_lower_32": true
+    }
+  ],
+  "hardware_jesd_link_tested": false,
+  "sources": [
+    {
+      "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\ip\\jesd204b_phy_rx\\jesd204b_phy_rx_sim_netlist.v",
+      "sha256": "f8bcdd339f67b6ae4a5092741a0c2bf99755e25d48fcbaef406479ededb5c396"
+    },
+    {
+      "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\ip\\jesd204c_0\\jesd204c_0_sim_netlist.v",
+      "sha256": "d361660c2487011c7e81e58da6eca6e37df2847b9aa7a3a748dc154605ecd3f5"
+    }
+  ]
+}

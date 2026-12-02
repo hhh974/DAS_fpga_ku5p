@@ -1,0 +1,256 @@
+{
+  "status": "PASS: routed timing/DRC/CDC, matching LTX UUIDs and byte-identical SPIx4 BIN payload",
+  "name": "H7_DAS_125M_20261203_spi4",
+  "source_commit": null,
+  "source_base_commit": "f16161bb5921b5997640b706053f084d0b85b04c",
+  "publication_ready": false,
+  "source_snapshot_state": "staged repair validated before promotion",
+  "project": "D:\\vivado_project\\H7_KU5P",
+  "isolated_build": "D:\\vbuild\\H7_20261203_cdc",
+  "vivado": "2026.1",
+  "part": "xcku5p-ffvb676-2-i",
+  "bit_header": {
+    "a": "top;COMPRESS=TRUE;UserID=0XFFFFFFFF;Version=2026.1;SW_CRC=29931ef5;SW_HDR_SHA256=894ad59d7c151e761bfa392f8a6520f4750e1effc16ac202fe3e591e38abd63f",
+    "b": "xcku5p-ffvb676-2-i",
+    "c": "2026/12/03",
+    "d": "04:15:01"
+  },
+  "timing": {
+    "wns_ns": 0.1,
+    "tns_ns": 0.0,
+    "setup_failing": 0.0,
+    "setup_total": 441461.0,
+    "whs_ns": 0.002,
+    "ths_ns": 0.0,
+    "hold_failing": 0.0,
+    "hold_total": 439884.0,
+    "wpws_ns": 0.0,
+    "tpws_ns": 0.0,
+    "pulse_failing": 0.0,
+    "pulse_total": 149229.0
+  },
+  "timing_coverage": {
+    "no_clock": 0,
+    "constant_clock": 0,
+    "pulse_width_clock": 0,
+    "unconstrained_internal_endpoints": 0,
+    "no_input_delay": 3,
+    "no_output_delay": 8,
+    "multiple_clock": 0,
+    "generated_clocks": 0,
+    "loops": 0,
+    "partial_input_delay": 0,
+    "partial_output_delay": 0,
+    "latch_loops": 0
+  },
+  "cdc": [
+    {
+      "rule": "CDC-3",
+      "severity": "Info",
+      "count": 349
+    },
+    {
+      "rule": "CDC-6",
+      "severity": "Warning",
+      "count": 5
+    },
+    {
+      "rule": "CDC-9",
+      "severity": "Info",
+      "count": 21
+    },
+    {
+      "rule": "CDC-15",
+      "severity": "Warning",
+      "count": 1062
+    }
+  ],
+  "bus_skew": {
+    "reported_paths_checked": 25,
+    "minimum_slack_ns": 2.434
+  },
+  "source_files_verified": 238,
+  "clock_routes_verified": 30,
+  "implementation_critical_messages": [
+    "Route 35-4475"
+  ],
+  "clock_guidance_at_route_start": {
+    "incomplete_reference_guidance_net_counts": [
+      6
+    ],
+    "final_global_clock_route_audit": "PASS",
+    "audit_file": "../post_route_clock_net_audit.txt",
+    "note": "Route-start reference guidance warning is retained in the log; actual final global clock connectivity is separately verified."
+  },
+  "source_xpr_sha256": "876e55dd017d36c3dfc795efaa0685a30c84355c050b32cfad8346f372e58572",
+  "source_manifest_sha256": "0791bc925271cc7eda2f8d97440cbec657caa3bd9f25097e1701ccf13c8b4774",
+  "configuration_xdc_sha256": "f244a70179602ddb6f17df7620c166d705f0088a33a378729ee22c6de55a526f",
+  "build_scripts": [
+    {
+      "name": "build_latest.tcl",
+      "sha256": "390321997b610c73092bcc6ceb0f8551169e87e29d6a7c41e8e3b3ce5f531a38"
+    },
+    {
+      "name": "export_latest.tcl",
+      "sha256": "d29028d6fa457fb5d475fb898f982751ab903eb3e70402050ebe1fc60f7f58e4"
+    },
+    {
+      "name": "post_synth_audit.tcl",
+      "sha256": "26f859f6a0f20bf8480f49dd32f1ed6a226b473641e386a85231ea7dca1f90b0"
+    },
+    {
+      "name": "audit_linked_io.tcl",
+      "sha256": "d3c29f4e778cfb5f6734a25405a978a03117ee339e0c66a026376fb430a4a911"
+    },
+    {
+      "name": "audit_jesd_read.tcl",
+      "sha256": "ae4db85620505cef9f304f5efe5c10961d7b5263d7cfd8b93431790bd8222ba7"
+    },
+    {
+      "name": "impl_limits.tcl",
+      "sha256": "8bfc642df12a2f6e10b12f968e5085c6e5377f93aedeb7c7e1f30b4519539cf9"
+    },
+    {
+      "name": "verify_release.py",
+      "sha256": "cbaa20072db2d7b920400e776cb2a7eaddc5f734ae3d95d62222ff689c056d2b"
+    }
+  ],
+  "flash": {
+    "part": "mt25qu256-spi-x1_x2_x4",
+    "model": "MT25QU256ABA1EW9-0SIT",
+    "interface": "SPIx4",
+    "capacity_bytes": 33554432,
+    "start_address": "0x00000000",
+    "last_address": "0xbf6533",
+    "configrate_mhz": 31.9,
+    "compress": true
+  },
+  "bit_payload_offset": 215,
+  "bin_payload_byte_identical": true,
+  "debug_cores": [
+    {
+      "name": "dbg_hub",
+      "type": "XSDB_V3",
+      "uuid": null
+    },
+    {
+      "name": "ila_data",
+      "type": "ILA_V3",
+      "uuid": "0FBDD8CE15405F8CA0B9A44A853647CD"
+    },
+    {
+      "name": "system_i/system_i/ddr4_0",
+      "type": "XSDBS_V2",
+      "uuid": "99FE830C40A45F5AA99832F04E784FE0"
+    },
+    {
+      "name": "u_ila_ddr4",
+      "type": "ILA_V3",
+      "uuid": "7C24579BE2685C0F93C354F50D3EE209"
+    }
+  ],
+  "debug_probe_layout_verified": {
+    "ila_data": 18,
+    "u_ila_ddr4": 20
+  },
+  "files": [
+    {
+      "name": "H7_DAS_125M_20261203_spi4.bit",
+      "bytes": 12543499,
+      "sha256": "e2c2330eea42e8e4763386e10dc11dd2904926f7f0f707a0bf6577fb9d270e4e"
+    },
+    {
+      "name": "H7_DAS_125M_20261203_spi4.ltx",
+      "bytes": 96119,
+      "sha256": "71b8f14bf4653c45d3d3957a45f7fb70bdb67fd57b761ca254ca24f8f2762f67"
+    },
+    {
+      "name": "H7_DAS_125M_20261203_spi4_mt25qu256.bin",
+      "bytes": 12543284,
+      "sha256": "aa3987dd0806f3d1c122f92c3f637891738d71682ef044a5853e835f880a89aa"
+    },
+    {
+      "name": "H7_DAS_125M_20261203_spi4_mt25qu256.prm",
+      "bytes": 434,
+      "sha256": "ac202477925e127bd4b9d9ddfd7cf4e1afb17ae279f770f5f3a702f571669d98"
+    },
+    {
+      "name": "H7_DAS_125M_20261203_spi4_routed.dcp",
+      "bytes": 101899068,
+      "sha256": "d6afbaff747c7eb8b338a43027ea9b6d7186f2840cc09721af52868848c22b0e"
+    }
+  ],
+  "source_matches_snapshot": true,
+  "source_rtl_changed_for_build": true,
+  "hardware_verified": false,
+  "repair": {
+    "status": "PASS targeted reset simulation, real-FIFO session integration and before/after CDC proof",
+    "simulations": [
+      {
+        "scenario": "tb_capture_adc_reset",
+        "result": "PASS capture ADC reset: 27 checks, INIT edge isolation, stopped-clock assertion and overlap",
+        "log_sha256": "02993f31b470a3afea8635713b0406c96c0d5e8e14c1236938309a211ea10546"
+      },
+      {
+        "scenario": "tb_capture_session",
+        "result": "PASS tb_capture_session coherent counters, nonce, drain rejection, ACK and timeout",
+        "log_sha256": "7f1ec59c61d1ceaa96e39f47143a78b0d75ff1ab2cd527621770d990698be360"
+      },
+      {
+        "scenario": "tb_session_window",
+        "result": "PASS tb_session_window real XPM FIFO, INIT, unread protection, raw/polar, DDR addresses and stale ACK",
+        "log_sha256": "c5ed7e8a7c7de21136e7eba3810b241a9342a22fb89f2d49d9bcae15b5e9bc2b"
+      }
+    ],
+    "cdc_probe": [
+      {
+        "registered_reset": false,
+        "rows": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 2
+          },
+          {
+            "rule": "CDC-10",
+            "severity": "Critical",
+            "count": 1
+          }
+        ],
+        "sha256": "708b114c64c074299dc2186fe03fbb505ec10e04ce81347be347677f4525f27d"
+      },
+      {
+        "registered_reset": true,
+        "rows": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 3
+          }
+        ],
+        "sha256": "23e3668c22745dad4028cc3ded1e5a51954b6060255c97ea128841d777c4efe2"
+      }
+    ],
+    "probe_scope": "Configured real FIFO IP loaded using read_ip; no remaining black boxes. OOC CDC structure evidence only; not full routed timing.",
+    "failed_attempts": [
+      "session/tb_capture_adc_reset: restricted compiler failed; same elaborate command passed elevated; all three final cases passed under sim",
+      "probe_attempt_direct_checkpoint: unsupported direct IP DCP import; replaced with supported read_ip XCI flow"
+    ],
+    "hardware_verified": false
+  },
+  "session_interface_version": 2,
+  "polar_status_version": 6,
+  "raw_status_version": 5,
+  "polar_sample_rate_hz": 125000000,
+  "raw_sample_rate_hz": 500000000,
+  "default_window_source_samples": 5000,
+  "source_sample_rate_hz": 500000000,
+  "known_limits": [
+    "SYSREF input phase/input-delay remains pending user measurement",
+    "ADC SYNC external output timing remains pending confirmation",
+    "MIG-managed DDR RESET_n has no generic output-delay constraint; startup/calibration require hardware checks",
+    "SPI board-skew allowance remains a design budget, not measured",
+    "Native strict RTL style gates have not all passed",
+    "PCIe enumeration, DMA, DDR and Flash startup need hardware verification"
+  ]
+}

@@ -1,0 +1,552 @@
+{
+  "source_commit": "523d4a55e02a121b204a8dfc6e5a4a32efb590f9",
+  "source_rtl_modified": true,
+  "confirmed": [
+    "Full rebuilt top synthesis and routed implementation passed final physical checks",
+    "Full-design linked and routed CDC reports contain no Critical paths after registered reset repair",
+    "Three repaired reset/session simulations passed, including real configured FIFO integration",
+    "Seven unchanged-module regressions and two 50000-point window scenarios passed before the reset repair",
+    "Actual linked register IP checkpoint has verified 232-bit command and 640-bit response",
+    "Configured JESD width audit and actual linked ARVALID GND driver checks passed",
+    "BIT/BIN payload identity, LTX UUID and probe layout, SPIx4 properties and Flash address range passed",
+    "Validated source snapshot matches all staged build inputs; promotion and publication are separately guarded"
+  ],
+  "required_final_checks": [],
+  "hardware_followups": [
+    "PCIe enumeration and XDMA driver",
+    "DDR calibration and real DMA",
+    "Optical distance zero and trigger alignment",
+    "SYSREF phase and external ADC SYNC timing",
+    "Sustained disk throughput",
+    "SPI x4 Flash program/verify and power-cycle boot"
+  ],
+  "test_attempt_notes": [
+    "First supplementary geometry stimulus skipped an entire 32-bit cursor epoch; corrected by preserving the existing wrap sequence. Initial failure retained under ten_km; final pass under ten_km_verified.",
+    "Vivado get_ports string output was truncated at 500 collection elements; widths were verified against the actual synthesized DCP embedded interface, not inferred from the truncated listing.",
+    "b4 full build stopped after discovering CDC-10; it was not released as a passed build.",
+    "Restricted xelab C compilation failed; same elaborate command passed in allowed execution environment, then all three repaired simulations passed.",
+    "Direct IP checkpoint probe import was incompatible with this flow; read_ip loaded the real FIFO, with no remaining black boxes, and before/after CDC proof passed.",
+    "Copied interrupted synth/impl/.jobs state was moved into an isolated backup after confirming no active build process; completed same-source IP runs were retained before relaunch."
+  ],
+  "native_skill_boundary": "Native strict gates are not all passed; repaired top/helper gates were rerun, unchanged-module gate evidence is retained. Independent Vivado and simulation evidence is reported separately.",
+  "synthesis_warning_review": [
+    {
+      "warning": "JESD 64-bit IP ports connected through 32-bit lanes",
+      "finding": "Configured generated PHY netlists tie bits63:32 to zero in every lane; receiver generated netlist consumes bits31:0. Static audit passed; hardware link remains untested.",
+      "evidence": "jesd_width_audit.json"
+    },
+    {
+      "warning": "Unused polar lane1 and old DDR ACK read state",
+      "finding": "Expected for window-relative indices0,4,8 and active SESSION_MODE. Whole-source valid checks remain in source and passed the prior fault tests."
+    },
+    {
+      "warning": "ILA instance has no outputs",
+      "finding": "ILA is an observation-only IP. Final linked debug-core presence, UUID and probe map are checked before packaging."
+    },
+    {
+      "warning": "Undriven historical JESD config read controls",
+      "finding": "Actual linked-netlist JESD s_axi_arvalid has one matching pin and is driven by GND. This build cannot issue unintended configuration reads; explicit read-control tie-offs remain a source readability cleanup, not a functional change in this artifact.",
+      "evidence": "linked_jesd_read_control.txt"
+    },
+    {
+      "warning": "Undriven rx_end_of_frame",
+      "finding": "This legacy wrapper output has no functional consumers in top; receive-valid and frame extraction use their existing independent paths."
+    },
+    {
+      "warning": "OOC IP assumed clocks differ from actual top clocks",
+      "finding": "Actual linked/routed ADC clock remains 4 ns. Final setup, hold and pulse checks pass at actual top requirements; IP OOC assumptions were not used to relax clock constraints."
+    }
+  ],
+  "source_base_commit": "f16161bb5921b5997640b706053f084d0b85b04c",
+  "repair": {
+    "status": "PASS targeted reset simulation, real-FIFO session integration and before/after CDC proof",
+    "simulations": [
+      {
+        "scenario": "tb_capture_adc_reset",
+        "result": "PASS capture ADC reset: 27 checks, INIT edge isolation, stopped-clock assertion and overlap",
+        "log_sha256": "02993f31b470a3afea8635713b0406c96c0d5e8e14c1236938309a211ea10546"
+      },
+      {
+        "scenario": "tb_capture_session",
+        "result": "PASS tb_capture_session coherent counters, nonce, drain rejection, ACK and timeout",
+        "log_sha256": "7f1ec59c61d1ceaa96e39f47143a78b0d75ff1ab2cd527621770d990698be360"
+      },
+      {
+        "scenario": "tb_session_window",
+        "result": "PASS tb_session_window real XPM FIFO, INIT, unread protection, raw/polar, DDR addresses and stale ACK",
+        "log_sha256": "c5ed7e8a7c7de21136e7eba3810b241a9342a22fb89f2d49d9bcae15b5e9bc2b"
+      }
+    ],
+    "cdc_probe": [
+      {
+        "registered_reset": false,
+        "rows": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 2
+          },
+          {
+            "rule": "CDC-10",
+            "severity": "Critical",
+            "count": 1
+          }
+        ],
+        "sha256": "708b114c64c074299dc2186fe03fbb505ec10e04ce81347be347677f4525f27d"
+      },
+      {
+        "registered_reset": true,
+        "rows": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 3
+          }
+        ],
+        "sha256": "23e3668c22745dad4028cc3ded1e5a51954b6060255c97ea128841d777c4efe2"
+      }
+    ],
+    "probe_scope": "Configured real FIFO IP loaded using read_ip; no remaining black boxes. OOC CDC structure evidence only; not full routed timing.",
+    "failed_attempts": [
+      "session/tb_capture_adc_reset: restricted compiler failed; same elaborate command passed elevated; all three final cases passed under sim",
+      "probe_attempt_direct_checkpoint: unsupported direct IP DCP import; replaced with supported read_ip XCI flow"
+    ],
+    "hardware_verified": false
+  },
+  "source_changes": [
+    {
+      "path": "project_1.xpr",
+      "before_sha256": "fc87dc988ffa1470456a8ae09110763d294fd12a48b46d967b25a26219823299",
+      "after_sha256": "876e55dd017d36c3dfc795efaa0685a30c84355c050b32cfad8346f372e58572"
+    },
+    {
+      "path": "uisrc/01_rtl/spec/top_spec.md",
+      "before_sha256": "1a32a955b938a24ecb43729bbeb069b07346f353b12979a916c4f43ded2df590",
+      "after_sha256": "cac72893ce6933e9fa82d5c3abfd92f230f4d7c05f13430a308539848baf9655"
+    },
+    {
+      "path": "uisrc/01_rtl/top.v",
+      "before_sha256": "521e813f46d0e9a3afbb7a4103f0b53e25ec01d32b482f572c2f9756d08a59b9",
+      "after_sha256": "91a52337a9a19e993debe3f4aec88acb62e71df4101edf2ec21ae1df29b1d967"
+    },
+    {
+      "path": "uisrc/01_rtl/top_spec.md",
+      "before_sha256": "0ea4130ca1bbb2dd879be8649242bd9b2932732952952cc9877d813224dacc6c",
+      "after_sha256": "ce7f586dd674c326ea27d00d7a7ab4205bd1a77f68e7de2aca84d1a57bc86ad3"
+    },
+    {
+      "path": "verification/run_session_checks.py",
+      "before_sha256": "4a18e5054a9a84451ef11890612f705296f37f6c5bb3be32239b0016c7c88317",
+      "after_sha256": "38ea8f19442b902d723d59302706f5f330cbe32c2a890fec84f8e31b483f488d"
+    },
+    {
+      "path": "verification/tb_session_window.v",
+      "before_sha256": "55a7f2ecdf55b3dca09f815810c6484dc37d768ee4d58f1aa2f82364ed62e6f9",
+      "after_sha256": "73221dd15a5e2bc04970c8d49a08560c69215c07c682f99347b26584f5365c96"
+    },
+    {
+      "path": "verification/tb_session_window_spec.md",
+      "before_sha256": "b62865405dd63806cca136a9c18c9e9efdb9a8721178f8647aa9dbada7b7d64e",
+      "after_sha256": "c7af204d0ee510127a9a4793a19d5f67a014361d44b0c38fcb9583ff4b442e61"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_adc_reset.v",
+      "before_sha256": null,
+      "after_sha256": "d759e707186a4216ea1525e4e688a2beea6d19ebdb49e5838bf7a5736964df13"
+    },
+    {
+      "path": "uisrc/06_ddr4_capture/capture_adc_reset_spec.md",
+      "before_sha256": null,
+      "after_sha256": "3c9c14997c4792e8200b582b49e4d5b308796774e7b37e9715c09805053b3895"
+    },
+    {
+      "path": "verification/tb_capture_adc_reset.v",
+      "before_sha256": null,
+      "after_sha256": "e281a47a3d6dd2b11e996c7c46f7fd7440fb77d073d22128eabb7e9f009ab6e2"
+    },
+    {
+      "path": "verification/tb_capture_adc_reset_spec.md",
+      "before_sha256": null,
+      "after_sha256": "904c64035d5e6e8ac56c51b4e6d2669b67f427aa14f29b0ad099b795e444d786"
+    }
+  ],
+  "archive_validation": "Performed separately by package_release.py and published-copy hash checks",
+  "physical_checks": {
+    "timing": {
+      "wns_ns": 0.1,
+      "tns_ns": 0.0,
+      "setup_failing": 0.0,
+      "setup_total": 441461.0,
+      "whs_ns": 0.002,
+      "ths_ns": 0.0,
+      "hold_failing": 0.0,
+      "hold_total": 439884.0,
+      "wpws_ns": 0.0,
+      "tpws_ns": 0.0,
+      "pulse_failing": 0.0,
+      "pulse_total": 149229.0
+    },
+    "timing_coverage": {
+      "no_clock": 0,
+      "constant_clock": 0,
+      "pulse_width_clock": 0,
+      "unconstrained_internal_endpoints": 0,
+      "no_input_delay": 3,
+      "no_output_delay": 8,
+      "multiple_clock": 0,
+      "generated_clocks": 0,
+      "loops": 0,
+      "partial_input_delay": 0,
+      "partial_output_delay": 0,
+      "latch_loops": 0
+    },
+    "cdc": [
+      {
+        "rule": "CDC-3",
+        "severity": "Info",
+        "count": 349
+      },
+      {
+        "rule": "CDC-6",
+        "severity": "Warning",
+        "count": 5
+      },
+      {
+        "rule": "CDC-9",
+        "severity": "Info",
+        "count": 21
+      },
+      {
+        "rule": "CDC-15",
+        "severity": "Warning",
+        "count": 1062
+      }
+    ],
+    "bus_skew": {
+      "reported_paths_checked": 25,
+      "minimum_slack_ns": 2.434
+    },
+    "clock_routes_verified": 30,
+    "implementation_critical_messages": [
+      "Route 35-4475"
+    ]
+  },
+  "clock_guidance_review": {
+    "incomplete_reference_guidance_net_counts": [
+      6
+    ],
+    "final_global_clock_route_audit": "PASS",
+    "audit_file": "../post_route_clock_net_audit.txt",
+    "note": "Route-start reference guidance warning is retained in the log; actual final global clock connectivity is separately verified."
+  },
+  "timing_margin_review": {
+    "worst_hold_paths": [
+      "Slack (MET) :             0.002ns  (arrival time - required time)\n  Source:                 ila_data/inst/<hidden>/<hidden>/<hidden>/<hidden>/<hidden>\n                            (rising edge-triggered cell FDRE clocked by mmcm_clkout5  {rise@0.000ns fall@6.667ns period=13.333ns})\n  Destination:            ila_data/inst/<hidden>/<hidden>/<hidden>/<hidden>/<hidden>\n                            (rising edge-triggered cell FDRE clocked by mmcm_clkout5  {rise@0.000ns fall@6.667ns period=13.333ns})\n  Path Group:             mmcm_clkout5\n  Path Type:              Hold (Min at Slow Process Corner)\n  Requirement:            0.000ns  (mmcm_clkout5 rise@0.000ns - mmcm_clkout5 rise@0.000ns)\n  Data Path Delay:        0.148ns  (logic 0.060ns (40.430%)  route 0.088ns (59.570%))\n  Logic Levels:           0  \n  Clock Path Skew:        0.086ns (DCD - SCD - CPR)\n    Destination Clock Delay (DCD):    4.081ns\n    Source Clock Delay      (SCD):    4.370ns\n    Clock Pessimism Removal (CPR):    -0.375ns\n  Clock Net Delay (Source):      1.501ns (routing 0.676ns, distribution 0.825ns)\n  Clock Net Delay (Destination): 1.650ns (routing 0.739ns, distribution 0.911ns)\n\n    Pin Reuse"
+    ],
+    "zero_margin_period_checks": [
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLK",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLK"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLKMIREPLAYRAM0",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLKMIREPLAYRAM0"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLKMIREPLAYRAM1",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLKMIREPLAYRAM1"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLKMIRXCOMPLETIONRAM0",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLKMIRXCOMPLETIONRAM0"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLKMIRXCOMPLETIONRAM1",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLKMIRXCOMPLETIONRAM1"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLKMIRXPOSTEDREQUESTRAM0",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLKMIRXPOSTEDREQUESTRAM0"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/CORECLKMIRXPOSTEDREQUESTRAM1",
+        "n/a",
+        "2.000",
+        "2.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/CORECLKMIRXPOSTEDREQUESTRAM1"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/PIPECLK",
+        "n/a",
+        "4.000",
+        "4.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/PIPECLK"
+      ],
+      [
+        "Min Period",
+        "n/a",
+        "PCIE40E4/MCAPCLK",
+        "n/a",
+        "8.000",
+        "8.000",
+        "0.000",
+        "PCIE40E4_X0Y0",
+        "system_i/system_i/xdma_0/inst/pcie4_ip_i/inst/system_xdma_0_0_pcie4_ip_pcie_4_0_pipe_inst/pcie_4_0_e4_inst/MCAPCLK"
+      ]
+    ],
+    "finding": "Worst hold +0.002 ns is inside generated ila_data on mmcm_clkout5; nine zero-margin minimum-period checks are PCIe hard-block clocks at their configured nominal limits. All are MET; no frequency or timing requirement was relaxed."
+  },
+  "license_log_review": {
+    "status": "PASS no license/evaluation/time-limited warnings in completed build and implementation logs",
+    "log_sha256": {
+      "D:\\vivado_project\\H7_KU5P\\_report\\b5\\build.log": "268668b137b9884bf2dff3642f0094065c80f2c2d640b05c6960e8bf2840e2f2",
+      "D:\\vbuild\\H7_20261203_cdc\\project_1.runs\\impl_1\\runme.log": "9441028bac90fba50110ff09629fcb4673c3584d4824a20c8e52bd4750824b3e"
+    },
+    "scope": "Log review only; does not independently certify every installed IP license entitlement"
+  },
+  "evidence_hashes": {
+    "post_route_timing.rpt": "669917f6ff53a8301a2e831bfd332e922c2f4a3184e0c22f98a1f2d6fe3fca4b",
+    "post_route_cdc.rpt": "9870dd76b2682523c16f5952976bf6998c40b07b59853b70fb1bbc9bcbeab591",
+    "post_route_drc.rpt": "8fc131ca28f1ab840ace056cc2b23cb9a86008c9ea61b6faf9758d4256561aec",
+    "post_route_bus_skew.rpt": "c759bb4eb8ef4cc241deb1c2296997b011c808d6aab32a91ce497313149e3134",
+    "post_route_check_timing.rpt": "dbfbf122a2e2a5fd59c515008404d79202367847f18958cf5e902671a29b78d2",
+    "post_route_methodology.rpt": "63057b535f4df67167c5bd5dec6802b1f9b56c258b3e802cf9698f232933ed05",
+    "linked_jesd_read_control.txt": "83279c29026f770672318c5c32b75298be51eca60329135a7ee010ef8c48812c",
+    "synth_capture_reset.txt": "6a7fa3ed573df60e0e4364ff7bb017e3b40f6f8a63c29aa52e85646bef5644b6",
+    "repair_validation.json": "0168da69b429fa95dec1bd1c7cef4038fe7f96e87d2b29bf56d0b9a48b97ab61"
+  },
+  "synthesis_warning_delta": {
+    "new_or_increased": {},
+    "removed_or_reduced": {},
+    "counts": [
+      150,
+      150
+    ]
+  },
+  "linked_cdc_comparison": {
+    "summary_comparison": [
+      {
+        "report": "_report\\b4\\linked_cdc.rpt",
+        "rows": [
+          [
+            "CDC-3",
+            "Info",
+            "295"
+          ],
+          [
+            "CDC-6",
+            "Warning",
+            "1"
+          ],
+          [
+            "CDC-9",
+            "Info",
+            "20"
+          ],
+          [
+            "CDC-10",
+            "Critical",
+            "1"
+          ],
+          [
+            "CDC-15",
+            "Warning",
+            "2037"
+          ]
+        ]
+      },
+      {
+        "report": "_report\\b5\\linked_cdc.rpt",
+        "rows": [
+          [
+            "CDC-3",
+            "Info",
+            "296"
+          ],
+          [
+            "CDC-6",
+            "Warning",
+            "1"
+          ],
+          [
+            "CDC-9",
+            "Info",
+            "20"
+          ],
+          [
+            "CDC-15",
+            "Warning",
+            "2037"
+          ]
+        ]
+      }
+    ],
+    "warning_destinations": {
+      "jesd204b_interface_inst/jesd204c_rx_inst": 1140,
+      "u_freqm/g1_reg[31:0]": 1,
+      "system_i/system_i": 897
+    },
+    "cdc6": [
+      [
+        "13",
+        "CDC-6",
+        "Warning",
+        "Multi-bit synchronized with ASYNC_REG property",
+        "3",
+        "Max Delay Datapath Only",
+        "u_freqm/gray_t_reg[31:0]/C",
+        "u_freqm/g1_reg[31:0]/D"
+      ]
+    ]
+  },
+  "routed_cdc_warning_destinations": {
+    "CDC-15:dbg_hub/inst": 4,
+    "CDC-15:jesd204b_interface_inst/jesd204c_rx_inst": 139,
+    "CDC-15:ila_data/inst": 38,
+    "CDC-6:ila_data/inst": 2,
+    "CDC-6:u_freqm/g1_reg[31:0]": 1,
+    "CDC-15:u_ila_ddr4/inst": 34,
+    "CDC-6:u_ila_ddr4/inst": 2,
+    "CDC-15:system_i/system_i": 847
+  },
+  "routed_cdc_reference_comparison": {
+    "warning_source_destination_multisets_identical": true,
+    "previous_report_sha256": "d1edd3f11abdb28da89be830bd4aa543540c8c06645148d957b60308ce4a3b6c",
+    "warning_rows_checked": 1067
+  },
+  "cdc_warning_review": "Routed CDC-6 has one registered Gray frequency-counter path with max-delay/bus-skew constraints and four generated ILA control-bus paths. CDC-15 paths are inside generated JESD/BD/debug IP. All 1067 warning source/destination rows match the previous routed release exactly; this does not replace hardware validation. Linked and routed counts differ because debug cores are implemented after linking. No custom waiver was added for this reset repair.",
+  "external_port_timing_review": {
+    "external_measurement_pending": [
+      "jesd_sysref_p",
+      "AD9694_SYNC1_P",
+      "AD9694_SYNC2_P"
+    ],
+    "mig_managed_reset_without_generic_output_delay": "ddr4_rtl_0_reset_n; startup sequence and calibration still require hardware verification",
+    "asynchronous_inputs_with_existing_false_paths": [
+      "pcie_perst_n",
+      "sync_fpga"
+    ],
+    "control_outputs_with_existing_false_paths": [
+      "LMK04828_SPI_RESET",
+      "led_pcie_link",
+      "led_pcie_reset_released"
+    ],
+    "clock_outputs": [
+      "AD9694_SPI_SCLK",
+      "LMK04828_SPI_CLK"
+    ],
+    "scope": "Internal unconstrained endpoints are zero; external interfaces are not claimed fully measured or timed"
+  },
+  "methodology_summary_rows": [
+    "| LUTAR-1   | Warning  | LUT drives async reset alert                | 24     |",
+    "| TIMING-9  | Warning  | Unknown CDC Logic                           | 1      |",
+    "| TIMING-18 | Warning  | Missing input or output delay               | 7      |",
+    "| XDCB-5    | Warning  | Runtime inefficient way to find pin objects | 4      |",
+    "| CLKC-56   | Advisory | MMCME4 with global clock driver has no LOC  | 1      |"
+  ],
+  "methodology_warning_review": [
+    "LUTAR-1: 23 entries are inside generated debug/JESD/MIG/XDMA IP; the remaining entry is ddr_dci_startup feeding MIG reset",
+    "ddr_dci_startup invariant: reset_dci falls once while locked_sync remains zero; after that reset_dci stays zero and only locked_sync[2] controls mig_reset. Existing startup/lock-loss simulation passed; no new combinational-reset change was made here",
+    "TIMING-18: SYSREF input and two ADC SYNC outputs still require external timing measurements",
+    "Four additional TIMING-18 warnings name SPI CS/SDIO relative to parent sys_clk_100m. These same ports have explicit max/min delays relative to their external generated SCLKs; linked effective 50 ns setup / -40 ns hold requirements were separately checked. Warnings are retained",
+    "TIMING-9 was reviewed together with detailed final CDC coverage; no Critical CDC is accepted",
+    "XDCB-5: four runtime-efficiency warnings refer to generated ILA constraint queries",
+    "CLKC-56: existing system MMCM lacks fixed LOC; final actual clock routing and timing are checked independently"
+  ],
+  "drc_warning_review": {
+    "rows": [
+      [
+        "DPOP-4",
+        "Warning",
+        "2"
+      ],
+      [
+        "PDCN-1569",
+        "Warning",
+        "4"
+      ],
+      [
+        "REQP-1858",
+        "Warning",
+        "22"
+      ],
+      [
+        "REQP-1877",
+        "Warning",
+        "4"
+      ],
+      [
+        "RTSTAT-10",
+        "Warning",
+        "1"
+      ],
+      [
+        "AVAL-155",
+        "Advisory",
+        "8"
+      ]
+    ],
+    "same_rule_severity_counts_as_previous_release": true,
+    "previous_report_sha256": "9e063e334a3d3b594e32c4fdf92d9d366a446a504cef8f672d0893674b7f71cc",
+    "objects_reviewed": [
+      "DPOP-4: two CORDIC generated DSPs; changing pipeline stages would change existing latency",
+      "PDCN-1569: three debug-hub LUT warnings and one generated capture-FIFO LUT warning about connected inputs unused by the LUT equation",
+      "REQP-1858: all 22 BRAM collision advisories are inside generated XDMA PCIe IP; hardware traffic remains untested",
+      "REQP-1877: four unused additional MIG UI-clock buffers",
+      "RTSTAT-10: no-load nets retained by generated/debug logic; independent final routable-net audit passed",
+      "AVAL-155: eight generated complex-multiplier DSP power advisories"
+    ],
+    "scope": "No DRC Error/Critical; historical warning-count comparison is not a proof of hardware behavior"
+  },
+  "final_review_complete": true
+}

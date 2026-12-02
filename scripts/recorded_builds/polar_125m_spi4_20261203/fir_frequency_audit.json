@@ -1,0 +1,95 @@
+{
+  "method": "DFT of actual quantized COE coefficients, relative to DC; not an ADC/CORDIC nonlinear or analog measurement",
+  "filters": [
+    {
+      "name": "iq_fir_i",
+      "taps": 334,
+      "source_rate_hz": 500000000.0,
+      "dc_gain": 1.0080299377441406,
+      "symmetric": true,
+      "linear_group_delay_ns": 333.0,
+      "relative_dc_first_3dB_MHz": 11.337280273437498,
+      "maximum_response_above_62_5MHz_dB": -75.74723938935941,
+      "coefficient_integer_range": [
+        -5082,
+        25086
+      ],
+      "response_dB": {
+        "5": -0.13755751077524378,
+        "10": -0.1393176221998491,
+        "15": -76.60856687559306,
+        "20": -103.39764772670932,
+        "40": -83.95064391141916,
+        "62.5": -94.87601054462047,
+        "100": -106.68572197334235,
+        "125": -79.62927486566689,
+        "200": -79.90180276028175
+      }
+    },
+    {
+      "name": "iq_fir_q",
+      "taps": 334,
+      "source_rate_hz": 500000000.0,
+      "dc_gain": 1.0080299377441406,
+      "symmetric": true,
+      "linear_group_delay_ns": 333.0,
+      "relative_dc_first_3dB_MHz": 11.337280273437498,
+      "maximum_response_above_62_5MHz_dB": -75.74723938935941,
+      "coefficient_integer_range": [
+        -5082,
+        25086
+      ],
+      "response_dB": {
+        "5": -0.13755751077524378,
+        "10": -0.1393176221998491,
+        "15": -76.60856687559306,
+        "20": -103.39764772670932,
+        "40": -83.95064391141916,
+        "62.5": -94.87601054462047,
+        "100": -106.68572197334235,
+        "125": -79.62927486566689,
+        "200": -79.90180276028175
+      }
+    }
+  ],
+  "current_build_coefficient_memory_audit": [
+    {
+      "name": "iq_fir_i",
+      "status": "PASS current generated coefficient memory matches quantized Q19 source exactly",
+      "maximum_coe_serialization_error_in_lsb": "2.62144E-13",
+      "files": [
+        {
+          "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.srcs\\sources_1\\ip\\iq_fir_i\\fir_q19.coe",
+          "sha256": "fa345fb4fba32c473d5ea63ba87009381ea1c7d65b88a5130284e13e7730956f"
+        },
+        {
+          "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\ip\\iq_fir_i\\iq_fir_i.mif",
+          "sha256": "8b25101a3c321e31c2cc5c795b4f447fa7ffc6c177d8f84a56d99d5fc8aadf4a"
+        },
+        {
+          "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\ip\\iq_fir_i\\sim\\iq_fir_i.vhd",
+          "sha256": "0d4e016ef1559739eec6d9289b054526e3fa0525a77028522962e95fee427923"
+        }
+      ]
+    },
+    {
+      "name": "iq_fir_q",
+      "status": "PASS current generated coefficient memory matches quantized Q19 source exactly",
+      "maximum_coe_serialization_error_in_lsb": "2.62144E-13",
+      "files": [
+        {
+          "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.srcs\\sources_1\\ip\\iq_fir_q\\fir_q19.coe",
+          "sha256": "fa345fb4fba32c473d5ea63ba87009381ea1c7d65b88a5130284e13e7730956f"
+        },
+        {
+          "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\ip\\iq_fir_q\\iq_fir_q.mif",
+          "sha256": "8b25101a3c321e31c2cc5c795b4f447fa7ffc6c177d8f84a56d99d5fc8aadf4a"
+        },
+        {
+          "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.gen\\sources_1\\ip\\iq_fir_q\\sim\\iq_fir_q.vhd",
+          "sha256": "56f2418e9bb01400b8e7c7324bc450ff297a1a0568f1320bebc5dcca1b762846"
+        }
+      ]
+    }
+  ]
+}

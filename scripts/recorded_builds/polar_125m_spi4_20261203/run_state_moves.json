@@ -1,0 +1,14 @@
+[
+  {
+    "Source": "D:\\vbuild\\H7_20261203_cdc\\project_1.runs\\synth_1",
+    "Target": "D:\\vbuild\\H7_20261203_cdc\\copied_run_state_backup\\synth_1"
+  },
+  {
+    "Source": "D:\\vbuild\\H7_20261203_cdc\\project_1.runs\\impl_1",
+    "Target": "D:\\vbuild\\H7_20261203_cdc\\copied_run_state_backup\\impl_1"
+  },
+  {
+    "Source": "D:\\vbuild\\H7_20261203_cdc\\project_1.runs\\.jobs",
+    "Target": "D:\\vbuild\\H7_20261203_cdc\\copied_run_state_backup\\.jobs"
+  }
+]

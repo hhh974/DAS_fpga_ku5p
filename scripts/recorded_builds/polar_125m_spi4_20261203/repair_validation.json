@@ -1,0 +1,55 @@
+{
+  "status": "PASS targeted reset simulation, real-FIFO session integration and before/after CDC proof",
+  "simulations": [
+    {
+      "scenario": "tb_capture_adc_reset",
+      "result": "PASS capture ADC reset: 27 checks, INIT edge isolation, stopped-clock assertion and overlap",
+      "log_sha256": "02993f31b470a3afea8635713b0406c96c0d5e8e14c1236938309a211ea10546"
+    },
+    {
+      "scenario": "tb_capture_session",
+      "result": "PASS tb_capture_session coherent counters, nonce, drain rejection, ACK and timeout",
+      "log_sha256": "7f1ec59c61d1ceaa96e39f47143a78b0d75ff1ab2cd527621770d990698be360"
+    },
+    {
+      "scenario": "tb_session_window",
+      "result": "PASS tb_session_window real XPM FIFO, INIT, unread protection, raw/polar, DDR addresses and stale ACK",
+      "log_sha256": "c5ed7e8a7c7de21136e7eba3810b241a9342a22fb89f2d49d9bcae15b5e9bc2b"
+    }
+  ],
+  "cdc_probe": [
+    {
+      "registered_reset": false,
+      "rows": [
+        {
+          "rule": "CDC-3",
+          "severity": "Info",
+          "count": 2
+        },
+        {
+          "rule": "CDC-10",
+          "severity": "Critical",
+          "count": 1
+        }
+      ],
+      "sha256": "708b114c64c074299dc2186fe03fbb505ec10e04ce81347be347677f4525f27d"
+    },
+    {
+      "registered_reset": true,
+      "rows": [
+        {
+          "rule": "CDC-3",
+          "severity": "Info",
+          "count": 3
+        }
+      ],
+      "sha256": "23e3668c22745dad4028cc3ded1e5a51954b6060255c97ea128841d777c4efe2"
+    }
+  ],
+  "probe_scope": "Configured real FIFO IP loaded using read_ip; no remaining black boxes. OOC CDC structure evidence only; not full routed timing.",
+  "failed_attempts": [
+    "session/tb_capture_adc_reset: restricted compiler failed; same elaborate command passed elevated; all three final cases passed under sim",
+    "probe_attempt_direct_checkpoint: unsupported direct IP DCP import; replaced with supported read_ip XCI flow"
+  ],
+  "hardware_verified": false
+}
