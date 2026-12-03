@@ -28,7 +28,7 @@ ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默
 
 约 10 km 可从 50000 源点/100 μs 开始验证，幅相输出 12500 点；默认仍是 5000 源点/10 μs。配套文件、完整 Qt 运行目录及上板步骤见 [发布入口](releases/polar_125m_spi4_20261203/README.md)。
 
-原始证据保存在 `_report/b5/`；发布入口提供 SHA-256 校验的本机副本和 Git 管理的清单。二进制、完整报告及归档资料不在 Git 中，仅克隆仓库不会取得这些本机文件。
+本分支已包含配套 [BIT、LTX 和 SPIx4 BIN](releases/polar_125m_spi4_20261203/README.md#上板文件)，位于 `releases/polar_125m_spi4_20261203/board_files/`，克隆或下载本分支 ZIP 即可取得，附 SHA-256 校验表。完整 Qt 运行目录、DCP、完整报告及归档包仍仅保存在本机 `artifacts/` 和 `_report/b5/`，未纳入 Git。
 
 ## 验证入口
 

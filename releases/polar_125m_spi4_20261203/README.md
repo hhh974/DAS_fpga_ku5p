@@ -4,13 +4,17 @@
 
 ## 上板文件
 
-[完整上板包](artifacts/H7_DAS_125M_20261203_spi4_board_files.zip) 包含同次实现的 BIT、LTX、SPIx4 BIN、PRM、routed DCP、新 Qt 上位机及运行库、检查报告和上板说明。解压后文件直接位于包根目录；保留整个 `host_capture_control` 文件夹。
+本分支的 `board_files/` 已包含同次实现的以下三个文件。使用 Git 克隆或在 GitHub 选择本分支后点击 **Code → Download ZIP**，均可取得；单个文件页面可点击下载原始文件。
 
-- [BIT](artifacts/output/H7_DAS_125M_20261203_spi4.bit)
-- [LTX](artifacts/output/H7_DAS_125M_20261203_spi4.ltx)
-- [SPIx4 BIN](artifacts/output/H7_DAS_125M_20261203_spi4_mt25qu256.bin)
-- [上板说明](artifacts/output/BOARD_TEST_README.txt)
-- [配套上位机](artifacts/output/host_capture_control/capture_control.exe)
+- [BIT：JTAG 下载](board_files/H7_DAS_125M_20261203_spi4.bit)
+- [LTX：Hardware Manager 关联的 ILA 探针](board_files/H7_DAS_125M_20261203_spi4.ltx)
+- [SPIx4 BIN：MT25QU256 Flash 镜像](board_files/H7_DAS_125M_20261203_spi4_mt25qu256.bin)
+- [三文件 SHA-256 校验表](board_files/SHA256SUMS.txt)
+- [上板说明](../../scripts/recorded_builds/polar_125m_spi4_20261203/BOARD_TEST_README.txt)
+
+这三个文件从原发布目录逐字节复制，文件长度与 SHA-256 均与 [原发布清单](manifest.json) 一致；文件名和原始内容未改变。在 `board_files/` 目录下可用 PowerShell 执行 `Get-FileHash .\*.bit, .\*.ltx, .\*.bin -Algorithm SHA256`，与校验表比较。LTX 留在电脑上供 Hardware Manager 使用，不烧入 Flash。
+
+仅本机提供的 [完整上板包](artifacts/H7_DAS_125M_20261203_spi4_board_files.zip) 还包含 PRM、routed DCP、配套新 Qt 上位机及运行库、检查报告。该 ZIP 和 [配套上位机](artifacts/output/host_capture_control/capture_control.exe) 未上传 GitHub；需要主机采集时可按 [上位机说明](../../host/H7_CaptureControl/README.md) 从本分支源码构建，或另行取得完整运行目录。完整包解压后保留整个 `host_capture_control` 文件夹。
 
 Flash 为 MT25QU256ABA1EW9-0SIT / `mt25qu256-spi-x1_x2_x4`，容量 32 MiB，SPIx4，起始地址 0x00000000，配置频率 31.9 MHz。先通过 JTAG 验证功能，再执行 Flash Program/Verify 和掉电启动检查。本轮未操作硬件。
 
@@ -31,4 +35,4 @@ Flash 为 MT25QU256ABA1EW9-0SIT / `mt25qu256-spi-x1_x2_x4`，容量 32 MiB，SPI
 
 ZIP SHA-256：`4df9258207fe01b30d899d5747892393a6453dacb5a8184ad2f75a1aad61d4cb`。ZIP CRC 和全部 86 个成员已回读校验，发布副本再次核对 SHA-256。
 
-二进制与完整运行证据保存在本机 `artifacts/` 和 `_report/b5/`，未纳入 Git；仅克隆仓库不包含它们。两个副本均在同一磁盘，不构成独立备份。
+本分支 Git 管理 `board_files/` 内的 BIT、LTX、SPIx4 BIN 和三文件校验表；其余二进制与完整运行证据仍保存在本机 `artifacts/` 和 `_report/b5/`，未纳入 Git。本次发布文件不改动 RTL、工程配置或原始构建清单，未重新生成 BIT/BIN，也未进行硬件下载或 Flash 烧写。

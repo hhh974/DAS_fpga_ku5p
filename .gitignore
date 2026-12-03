@@ -67,4 +67,8 @@ __pycache__/
 /archive/local/
 /releases/**/artifacts/
 
+# 经发布清单校验的 125 MS/s 上板文件，随对应分支提供下载。
+!/releases/polar_125m_spi4_20261203/board_files/H7_DAS_125M_20261203_spi4.bit
+!/releases/polar_125m_spi4_20261203/board_files/H7_DAS_125M_20261203_spi4.ltx
+
 # RTL、XDC、BD、XCI、COE、MIF、MEM 和自定义 IP XML 不作全局忽略。
