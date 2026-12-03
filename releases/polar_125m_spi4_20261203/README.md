@@ -14,11 +14,25 @@
 
 这三个文件从原发布目录逐字节复制，文件长度与 SHA-256 均与 [原发布清单](manifest.json) 一致；文件名和原始内容未改变。在 `board_files/` 目录下可用 PowerShell 执行 `Get-FileHash .\*.bit, .\*.ltx, .\*.bin -Algorithm SHA256`，与校验表比较。LTX 留在电脑上供 Hardware Manager 使用，不烧入 Flash。
 
-仅本机提供的 [完整上板包](artifacts/H7_DAS_125M_20261203_spi4_board_files.zip) 还包含 PRM、routed DCP、配套新 Qt 上位机及运行库、检查报告。该 ZIP 和 [配套上位机](artifacts/output/host_capture_control/capture_control.exe) 未上传 GitHub；需要主机采集时可按 [上位机说明](../../host/H7_CaptureControl/README.md) 从本分支源码构建，或另行取得完整运行目录。完整包解压后保留整个 `host_capture_control` 文件夹。
+配套上位机及运行库可下载下面的独立 ZIP。仅本机提供的 [完整上板包](artifacts/H7_DAS_125M_20261203_spi4_board_files.zip) 还包含 PRM、routed DCP 和完整检查报告；该完整包未上传 GitHub。
 
 Flash 为 MT25QU256ABA1EW9-0SIT / `mt25qu256-spi-x1_x2_x4`，容量 32 MiB，SPIx4，起始地址 0x00000000，配置频率 31.9 MHz。先通过 JTAG 验证功能，再执行 Flash Program/Verify 和掉电启动检查。本轮未操作硬件。
 
 幅相 CAP1 版本 6、RAW 版本 5、会话快照接口 2。旧 BIT、旧上位机不能混用。约 10 km 窗口设源点数 50000，即约 100 μs、幅相输出 12500 点；默认仍为 5000 源点/10 μs。
+
+## 配套上位机
+
+- [下载 Windows x64 上位机和完整运行库 ZIP](host_files/H7_CaptureControl_125M_20261203_windows_x64.zip)（约 22 MB）
+- [ZIP 与打包清单的 SHA-256](host_files/SHA256SUMS.txt)
+- [打包清单及依赖核对记录](host_files/package_manifest.json)
+
+将 ZIP **完整解压**到本地目录，双击 `host_capture_control/capture_control.exe`。保留整个 `host_capture_control` 目录及其子目录；不要在压缩包内直接运行，也不要只复制 EXE。本包已包含 Qt 6.8.3 插件及 MSVC 2022 x64 运行库，无需安装 Qt 开发环境或 Visual Studio。
+
+连接板卡采集仍需 Windows x64 上已安装并正确配置的 **XDMA 驱动**；ZIP 不含内核驱动。使用上方同版 BIT/LTX/BIN，操作步骤见包内 `README_FIRST.txt` 和 `BOARD_TEST_README.txt`。需要自行构建时见 [上位机源码说明](../../host/H7_CaptureControl/README.md)。
+
+本 ZIP 保留原发布目录的 31 个上位机文件及上板说明，长度与 SHA-256 均与原发布清单一致。另附快速使用说明和包内校验表，共 34 个成员；ZIP CRC 和全部成员已回读校验，30 个 EXE/DLL 的 x64 架构、依赖和 Qt 平台插件已核对。原有 52 项功能测试记录见下方验证文档；本次未重跑功能测试、未进行异机运行或上板实测。
+
+ZIP SHA-256：`0472ae2038b3be5a22da9ef2ec4fccf0e8e0881347d9bffc84f3d6dfc093f01e`。
 
 ## 结果与证据
 
@@ -33,6 +47,6 @@ Flash 为 MT25QU256ABA1EW9-0SIT / `mt25qu256-spi-x1_x2_x4`，容量 32 MiB，SPI
 - [成员校验表](SHA256SUMS.txt)：路径相对 `artifacts/output/` 或解压目录。
 - [构建脚本快照](../../scripts/recorded_builds/polar_125m_spi4_20261203/README.md)
 
-ZIP SHA-256：`4df9258207fe01b30d899d5747892393a6453dacb5a8184ad2f75a1aad61d4cb`。ZIP CRC 和全部 86 个成员已回读校验，发布副本再次核对 SHA-256。
+仅本机完整上板包 ZIP SHA-256：`4df9258207fe01b30d899d5747892393a6453dacb5a8184ad2f75a1aad61d4cb`。ZIP CRC 和全部 86 个成员已回读校验，发布副本再次核对 SHA-256。
 
-本分支 Git 管理 `board_files/` 内的 BIT、LTX、SPIx4 BIN 和三文件校验表；其余二进制与完整运行证据仍保存在本机 `artifacts/` 和 `_report/b5/`，未纳入 Git。本次发布文件不改动 RTL、工程配置或原始构建清单，未重新生成 BIT/BIN，也未进行硬件下载或 Flash 烧写。
+本分支 Git 管理 `board_files/` 内的 BIT、LTX、SPIx4 BIN 和三文件校验表，以及 `host_files/` 内的上位机运行包、打包清单和校验表。DCP、完整上板包与完整运行证据仍保存在本机 `artifacts/` 和 `_report/b5/`，未纳入 Git。本次发布不改动 RTL、工程配置、主机功能源码或原始构建清单，未重新生成镜像或 EXE，也未进行硬件下载或 Flash 烧写。

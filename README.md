@@ -28,7 +28,7 @@ ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默
 
 约 10 km 可从 50000 源点/100 μs 开始验证，幅相输出 12500 点；默认仍是 5000 源点/10 μs。配套文件、完整 Qt 运行目录及上板步骤见 [发布入口](releases/polar_125m_spi4_20261203/README.md)。
 
-本分支已包含配套 [BIT、LTX 和 SPIx4 BIN](releases/polar_125m_spi4_20261203/README.md#上板文件)，位于 `releases/polar_125m_spi4_20261203/board_files/`，克隆或下载本分支 ZIP 即可取得，附 SHA-256 校验表。完整 Qt 运行目录、DCP、完整报告及归档包仍仅保存在本机 `artifacts/` 和 `_report/b5/`，未纳入 Git。
+本分支已包含配套 [BIT、LTX 和 SPIx4 BIN](releases/polar_125m_spi4_20261203/README.md#上板文件) 及 [Windows x64 上位机和完整运行库 ZIP](releases/polar_125m_spi4_20261203/host_files/H7_CaptureControl_125M_20261203_windows_x64.zip)，分别位于本版发布目录的 `board_files/` 和 `host_files/`，附 SHA-256 校验表。上位机 ZIP 完整解压后运行 `host_capture_control/capture_control.exe`，连接板卡需另行安装 XDMA 驱动。DCP、完整报告及原始完整上板包仍仅保存在本机 `artifacts/` 和 `_report/b5/`。
 
 ## 验证入口
 

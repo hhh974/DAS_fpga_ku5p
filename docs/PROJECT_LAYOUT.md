@@ -25,7 +25,7 @@
 | 路径 | 内容 |
 | --- | --- |
 | `scripts/recorded_builds/pcie_led_spi4_20261124/` | 已使用构建脚本的原样快照及来源哈希；不是可直接换目录执行的一键构建工具 |
-| `releases/` | 发布索引、文件清单、校验值；本分支 `polar_125m_spi4_20261203/board_files/` 包含配套 BIT/LTX/BIN；`artifacts/` 下的本机完整包不提交 Git |
+| `releases/` | 发布索引、文件清单、校验值；本版 `board_files/` 包含配套 BIT/LTX/BIN，`host_files/` 包含上位机和运行库 ZIP；`artifacts/` 下的本机完整包不提交 Git |
 | `archive/` | 历史资料目录索引及移动汇总；`local/` 下的原始资料不提交 Git |
 | `docs/` | 工程结构与维护说明 |
 
