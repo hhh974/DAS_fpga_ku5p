@@ -6,7 +6,7 @@
 | --- | --- |
 | [软硬件交互协议 Word](H7_DAS_Software_Hardware_Protocol_20261202.docx) | 历史1.1版，12页；完整寄存器、快照、INIT、ACK64、数据格式和操作示例。 |
 | [会话接口说明](SESSION_PROTOCOL_20261202.md) | 当前会话功能的文本协议，便于软件开发检索。 |
-| [双偏振原始数据采集架构方案](POLARIZATION_DIVERSITY_RAW_ARCHITECTURE_20261205.md) | 待实施方案；CHA/CHB 双路 500 MS/s RAW、DDR 环、会话接口 3、模块改动及验收计划。 |
+| [双偏振原始数据采集架构方案](POLARIZATION_DIVERSITY_RAW_ARCHITECTURE_20261205.md) | 已按八项审查修订，V3 尚未冻结；双路 RAW、故障恢复、配置原子提交、累计 FIFO 预算及分级验收。 |
 | [历史Word依据及校验清单](DAS_PROTOCOL_SOURCES_20261202.json) | Word校验值及依据源码哈希。 |
 | [本次文档更新记录](../verification/DAS_PROTOCOL_DOC_UPDATE_20261202.md) | 源码核对、版面检查与修改边界。 |
 | [历史1.0版 Word](H7_DAS_Software_Hardware_Protocol_20261126.docx) | 协议2/3，DDR ACK及新进程恢复限制为当时设计，不能按其操作当前会话接口。 |
