@@ -46,7 +46,8 @@
     output wire                                  session_request             , // 命令提交脉冲
     output wire [231:0]                          session_payload             , // 操作和会话载荷
     input  wire                                  session_busy                , // 完整跨域往返尚未完成
-    input  wire [639:0]                          session_response              // 完整返回快照
+    input  wire [895:0]                          session_response            , // 完整返回快照
+    output wire [31:0]                          capture_data_mode             // 完整模式选择
     );
 // AXI-Lite从接口和窗口控制端口的一对一直通包装。
     axi_lite_reg_slave_lite_v1_0_S00_AXI # (
@@ -57,6 +58,7 @@
         .session_payload          (session_payload                   ),
         .session_busy             (session_busy                      ),
         .session_response         (session_response                  ),
+        .capture_data_mode        (capture_data_mode                 ),
         .capture_start            (capture_start                     ),
         .window_samples           (window_samples                    ),
         .trigger_delay            (trigger_delay                     ),

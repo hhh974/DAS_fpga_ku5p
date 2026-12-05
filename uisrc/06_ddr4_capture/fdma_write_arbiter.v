@@ -62,7 +62,10 @@ module fdma_write_arbiter (
     output      [255:0]       fdma_wdata   , // 当前获授权通道的数据总线
     output                    fdma_wvalid  , // 当前获授权通道的数据有效
     input                     fdma_wbusy   , // 共享写事务进行中
-    input                     fdma_wready   // 共享写数据接收许可
+    input                     fdma_wready , // 共享写数据接收许可
+    input                     fdma_werror , // 共享事务写应答错误
+    output                    data_werror , // 数据拥有者的错误反馈
+    output                    meta_werror   // 元数据拥有者的错误反馈
 );
 
     //-------------状态参数区域-------------//
@@ -95,6 +98,9 @@ module fdma_write_arbiter (
     assign data_wready = (owner == DATA) && fdma_wready; // 数据块拍接收许可
     assign meta_wbusy  = (owner == META) && fdma_wbusy;  // 元数据事务进度
     assign meta_wready = (owner == META) && fdma_wready; // 元数据拍接收许可
+    // 接单前屏蔽上一事务保留的错误；接单后到释放拥有权均覆盖，包括最后B。
+    assign data_werror = (owner == DATA) && (busy_seen || fdma_wbusy) && (fdma_werror === 1'b1);
+    assign meta_werror = (owner == META) && (busy_seen || fdma_wbusy) && (fdma_werror === 1'b1);
 
     //--------------状态机区域--------------//
     // 第一段：同步保存端口拥有者。

@@ -1,23 +1,16 @@
-# tb_session_window 验证规格
+# tb_session_window 自检规格
 
-RTL：`tb_session_window.v`。用途：会话与真实FIFO窗口集成。无外部模块端口；本文件描述验证激励，不属于可综合设计。
+INIT/ACK64与真实XPM/FIFO整链交互，保留单路RAW/幅相数据及地址检查，并验证统计握手排空后才能清理。
 
-## 时钟与复位
+本testbench无外部模块端口；内部时钟、复位、激励和断言构成验证接口。
+测试使用绝对路径输出目录保存compile/elaborate/simulate日志；出现fatal或无PASS均失败。
+FIFO证据需区分厂商行为模型（不模拟同步延迟）和综合后功能网表。
 
-PCIe、UI、ADC采用不同相位时钟；INIT通过各域原同步复位清理采集状态。
+## 时序与完成合同
 
-ADC 采集复位使用实际 `capture_adc_reset`，与顶层一样增加一级局部复位寄存，检查原 INIT 返回确认、FIFO 恢复和重新采集流程仍然成立。
-
-## 黄金值与边界
-
-通过AXI-Lite发INIT、START、STOP、ACK；独立黄金源索引验证125MS/s幅相和500MS/s RAW。
-
-有未读帧拒绝INIT；完整清理游标；旧会话ACK拒绝；再次START保留计数；布局、DDR地址和发布顺序正确。
-
-## 时序合同
-
-```text
-INIT → START → 窗口/DDR完成 → STOP → ACK → INIT新会话
+```wavedrom
+{"signal":[{"name":"clock","wave":"p......."},{"name":"reset_n","wave":"0.1....."},{"name":"stimulus","wave":"0..1.0.."},{"name":"check_completion","wave":"0.....10"},{"name":"PASS","wave":"0......1"}]}
 ```
 
-出现不匹配或超时执行 `$fatal`；达到全部检查点才输出PASS。xsim实际运行证据见 `POLAR_DECIMATION_VALIDATION_20261202.md`，不把规格说明当作仿真通过。
+图为场景步骤，具体等待周期由握手决定；只有所有断言完成才打印PASS。
+文本和WaveJSON已保存，SVG渲染尚未完成，不声称原生规格门禁通过。

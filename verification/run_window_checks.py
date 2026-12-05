@@ -34,6 +34,7 @@ def main() -> None:
     parser.add_argument("--fifo-netlist", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--suite", choices=("all", "window", "regressions"), default="all")
+    parser.add_argument("--case", default="all", help="只重跑指定testbench；默认执行所选suite")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = (args.output or root / "_report/window_checks").resolve()
@@ -66,7 +67,14 @@ def main() -> None:
             "capture_run_control", "continuous_capture_writer", "fdma_frame_wr",
             "capture_ring_manager", "fdma_write_arbiter")], fifo, glbl,
             root / "verification/tb_continuous_ring.sv"]
+    if args.case != "all" and args.case not in cases:
+        parser.error("--case is not present in the selected --suite: " + args.case)
     for top, sources in cases.items():
+        if args.case not in ("all", top):
+            continue
+        if fifo in sources and fifo.parent.name == "sim":
+            sources += [fifo.parent.parent / "hdl/fifo_generator_v13_2_vl_sim_rfs.v",
+                        fifo.parent.parent / "simulation/fifo_generator_vlog_beh.v"]
         directory = output / top
         directory.mkdir(parents=True, exist_ok=True)
         run([tools["xvlog"], "--sv", str(xpm), *map(str, sources)], directory, "compile")

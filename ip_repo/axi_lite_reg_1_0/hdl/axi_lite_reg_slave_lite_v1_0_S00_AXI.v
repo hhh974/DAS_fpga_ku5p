@@ -72,7 +72,8 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
     output wire                                  session_request             , // 命令提交脉冲
     output wire [231:0]                          session_payload             , // 序号32 操作8 会话128 ACK64
     input  wire                                  session_busy                , // 跨域请求正在执行
-    input  wire [639:0]                          session_response              // 二十个只读返回字
+    input  wire [895:0]                          session_response            , // 二十八个只读返回字
+    output wire [31:0]                          capture_data_mode             // 完整模式寄存器
 );
     // 会话命令暂存区：0x40..0x4C为会话ID，0x50..0x54为ACK64。
     reg [191:0] session_arguments;
@@ -107,6 +108,7 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
     reg [31:0] window_samples_o; // 通过合法性校验后才更新的窗口点数
     reg [31:0] trigger_delay_o; // 仅非忙时可更新的延迟
     reg        capture_raw_adc_o; // 默认幅相；修改模式要求旧帧全部消费
+    reg [31:0] capture_data_mode_o; // 不截断非法值后再判断
     reg [1:0]  write_response_o; // 锁定的 OKAY 或 SLVERR 写响应
     reg        write_valid_o; // 写响应保持至 BREADY 接收
     reg [31:0] read_data_o; // AR 握手时锁定的读取快照
@@ -118,7 +120,7 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                              {8{write_strobe[1]}}, {8{write_strobe[0]}}};
     assign merged_samples = (window_samples_o & ~write_mask) | (write_data & write_mask);
     assign merged_delay   = (trigger_delay_o & ~write_mask) | (write_data & write_mask);
-    assign merged_mode    = ({31'd0, capture_raw_adc_o} & ~write_mask) | (write_data & write_mask);
+    assign merged_mode    = (capture_data_mode_o & ~write_mask) | (write_data & write_mask);
     assign samples_valid  = (merged_samples >= 8) && (merged_samples <= 251200) &&
                             (merged_samples[2:0] == 0);
 
@@ -128,6 +130,7 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
     assign window_samples = window_samples_o;
     assign trigger_delay  = trigger_delay_o;
     assign capture_raw_adc = capture_raw_adc_o;
+    assign capture_data_mode = capture_data_mode_o;
     assign S_AXI_AWREADY  = S_AXI_ARESETN && !write_valid_o && !write_address_pending;
     assign S_AXI_WREADY   = S_AXI_ARESETN && !write_valid_o && !write_data_pending;
     assign S_AXI_BRESP    = write_response_o;
@@ -157,6 +160,7 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
             window_samples_o      <= 32'd5000;
             trigger_delay_o       <= 32'd0;
             capture_raw_adc_o     <= 1'b0;
+            capture_data_mode_o   <= 32'd0;
         end else begin
             session_request_o <= 1'b0;
             capture_start_o <= 1'b0;
@@ -199,7 +203,7 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                     end
                     DELAY_ADDR: begin
                         if (|write_strobe) begin
-                            if (capture_busy) begin
+                            if (capture_busy || ((merged_delay != trigger_delay_o) && !capture_empty)) begin
                                 write_response_o <= 2'b10;
                             end else begin
                                 trigger_delay_o <= merged_delay;
@@ -209,11 +213,12 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                     // 停止且旧帧消费完后才能改变格式，避免未读数据被按另一模式解释。
                     MODE_ADDR: begin
                         if (|write_strobe) begin
-                            if (capture_busy || (merged_mode > 32'd1) ||
-                                ((merged_mode[0] != capture_raw_adc_o) && !capture_empty)) begin
+                            if (capture_busy || (merged_mode > 32'd2) ||
+                                ((merged_mode != capture_data_mode_o) && !capture_empty)) begin
                                 write_response_o <= 2'b10;
                             end else begin
-                                capture_raw_adc_o <= merged_mode[0];
+                                capture_raw_adc_o   <= merged_mode != 0;
+                                capture_data_mode_o <= merged_mode;
                             end
                         end
                     end
@@ -263,10 +268,13 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                 WINDOW_ADDR:          read_data_o <= window_samples_o;
                 DELAY_ADDR:           read_data_o <= trigger_delay_o;
                 STATUS_ADDR:          read_data_o <= capture_status;
-                MODE_ADDR:            read_data_o <= {31'd0, capture_raw_adc_o};
+                MODE_ADDR:            read_data_o <= capture_data_mode_o;
                 'h1c: read_data_o <= {30'd0, session_request_o, (session_busy === 1'b1)};
                 'h20: read_data_o <= 32'h31534553;
                 'h24: read_data_o <= session_sequence;
+                'h28: read_data_o <= 32'd3;
+                'h2c: read_data_o <= 32'd28;
+                'h30: read_data_o <= 32'h00000007;
                 'h80: read_data_o <= session_response[31:0];
                 'h84: read_data_o <= session_response[63:32];
                 'h88: read_data_o <= session_response[95:64];
@@ -287,6 +295,14 @@ module axi_lite_reg_slave_lite_v1_0_S00_AXI #(
                 'hc4: read_data_o <= session_response[575:544];
                 'hc8: read_data_o <= session_response[607:576];
                 'hcc: read_data_o <= session_response[639:608];
+                'hd0: read_data_o <= session_response[671:640];
+                'hd4: read_data_o <= session_response[703:672];
+                'hd8: read_data_o <= session_response[735:704];
+                'hdc: read_data_o <= session_response[767:736];
+                'he0: read_data_o <= session_response[799:768];
+                'he4: read_data_o <= session_response[831:800];
+                'he8: read_data_o <= session_response[863:832];
+                'hec: read_data_o <= session_response[895:864];
                 default:              read_response_o <= 2'b10;
             endcase
             read_valid_o <= 1'b1;

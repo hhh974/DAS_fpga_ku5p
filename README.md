@@ -1,12 +1,18 @@
 # H7 KU5P 采集工程
 
+**本分支为双偏振 RAW 工程：`DATA_MODE=2`，X=CHA、Y=CHB，会话接口 3。**
+打开本工作树的 `project_1.xpr`。接口、重建步骤与旧主机兼容性见
+[双偏振工程说明](docs/POLARIZATION_XY_ENGINEERING.md)，本轮结果见
+[双偏振验证记录](verification/POLARIZATION_XY_VALIDATION.md)。
+下文的 125 MS/s BIT/主机发布包是历史版本，不包含本分支双路功能。
+
 活动工程为本目录的 [project_1.xpr](project_1.xpr)，顶层 `top`，器件 `xcku5p-ffvb676-2-i`。最近一次完整构建使用 Vivado 2026.1。开发约定见 [AGENTS.md](AGENTS.md)。
 
-ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默认保存 125 MS/s 幅度/相位（窗口内四取一，时长不变），也可选择原始 CHA；两种模式共用 FIFO、DDR4 环形缓冲和 PCIe Gen3 ×8 通道。完整寄存器、时序和主机协议以 [采集合同](uisrc/06_ddr4_capture/README.md) 为准。
+ADC/JESD 与解调链持续运行，J8 外部同步触发窗口采集。默认保存 CHA 的 125 MS/s 幅度/相位（窗口内四取一，时长不变），模式 1 保存原始 CHA，模式 2 保存交织的 CHA/CHB；三种模式共用 FIFO、DDR4 环形缓冲和 PCIe Gen3 ×8 通道。最新接口以 [双偏振工程说明](docs/POLARIZATION_XY_ENGINEERING.md) 为准。
 
-当前源码已增加完整 64 位计数、冻结状态快照和独立会话初始化，幅相状态协议为 6、原始状态协议为 5，会话快照接口为 2；见 [会话协议](docs/SESSION_PROTOCOL_20261202.md)。配套 BIT/LTX/SPIx4 BIN 与新上位机已生成，见 [本次发布](releases/polar_125m_spi4_20261203/README.md)；旧镜像不兼容。
+当前源码使用完整 64 位计数、28 字冻结快照和独立会话初始化。CAP1 协议为幅相 6、单路 RAW 5、双路 RAW 7；会话快照接口为 3。历史 [会话协议 2](docs/SESSION_PROTOCOL_20261202.md) 和 [125 MS/s 发布包](releases/polar_125m_spi4_20261203/README.md) 保留用于旧版本，不能作为本分支配套位流或 V3 客户端。
 
-125 MS/s 修改与验证范围见 [四倍抽取验证记录](verification/POLAR_DECIMATION_VALIDATION_20261202.md)。采集、FIR 和 CORDIC 时钟保持不变，未修改 IP 配置或 XDC。
+历史 125 MS/s 修改与验证范围见 [四倍抽取验证记录](verification/POLAR_DECIMATION_VALIDATION_20261202.md)。本分支继续保留采集、FIR 和 CORDIC 时钟；新增接口、FIFO 计数和调试探针的 IP 配置变更见双偏振验证记录。
 
 ## 常用入口
 
@@ -20,7 +26,7 @@ ADC/JESD 与解调链持续运行，J8 外部同步触发 CHA 窗口采集。默
 | 查找旧资料或恢复原路径 | [归档索引](archive/README.md) |
 | 查看此次整理检查结果 | [2026-11-26 整理记录](verification/PROJECT_ORGANIZATION_20261126.md) |
 
-## 当前发布状态
+## 历史发布状态
 
 最新已记录构建为 **125 MS/s 幅相 / 会话接口 2 / SPI x4**，源码提交 `523d4a55e02a121b204a8dfc6e5a4a32efb590f9`，发布标识 `polar_125m_spi4_20261203`。BIT 头实际生成时间为 `2026/12/03 04:15:01`。
 
@@ -45,7 +51,7 @@ python -X utf8 verification/window_capture_model.py
 python -X utf8 verification/run_window_checks.py --vivado E:/2026.1/Vivado --fifo-netlist <真实fifo_256x512_sim_netlist.v的路径>
 ```
 
-整理时该脚本的默认 FIFO 网表路径不存在，因此不能省略此前提直接宣称可运行。历史记录曾使用 `D:/vbuild/H7_20261122/` 的网表；使用前应检查其存在性和配置一致性。不要改用行为 FIFO 代替这项回归。
+先按 [双偏振工程说明](docs/POLARIZATION_XY_ENGINEERING.md) 生成当前 FIFO 的综合仿真网表；历史无计数端口的网表不适用于本分支。不要改用行为 FIFO 代替这项回归。
 
 ## 目录管理原则
 
@@ -53,4 +59,4 @@ python -X utf8 verification/run_window_checks.py --vivado E:/2026.1/Vivado --fif
 - `project_1.gen` 中的 `system_wrapper.v` 是已跟踪的直接依赖，不能整体删除该目录。
 - `_report` 保留历史证据和构建依赖，不能按“日志目录”整体清空。
 - `ddr4_test` 是旧测试工程，仍通过 `../uisrc` 引用共享源码，不能只移动该文件夹。
-- 构建产物清理应先确认发布文件有独立备份、相关工具已关闭、必要 IP 可重新生成；本轮未执行缓存删除或重新构建。
+- 构建产物清理应先确认发布文件有独立备份、相关工具已关闭、必要 IP 可重新生成；本分支保留原工程的缓存与历史产物。

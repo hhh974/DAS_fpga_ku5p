@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x4D0B13DE872A924D",
+      "boundary_crc": "0xA0F1E5DAEEA5955F",
       "device": "xcku5p-ffvb676-2-i",
       "gen_directory": "../../../../project_1.gen/sources_1/bd/system",
       "name": "system",
@@ -544,8 +544,16 @@
       },
       "session_response_0": {
         "direction": "I",
-        "left": "639",
+        "left": "895",
         "right": "0"
+      },
+      "capture_data_mode_0": {
+        "direction": "O",
+        "left": "31",
+        "right": "0"
+      },
+      "O_fdma_werror_0": {
+        "direction": "O"
       }
     },
     "components": {
@@ -602,7 +610,7 @@
       },
       "ui_FDMA_0": {
         "vlnv": "xilinx.com:user:ui_FDMA:5.1",
-        "ip_revision": "2",
+        "ip_revision": "3",
         "xci_name": "system_ui_FDMA_0_0",
         "xci_path": "ip\\system_ui_FDMA_0_0\\system_ui_FDMA_0_0.xci",
         "inst_hier_path": "ui_FDMA_0",
@@ -854,7 +862,7 @@
       },
       "axi_lite_reg_0": {
         "vlnv": "xilinx.com:user:axi_lite_reg:1.0",
-        "ip_revision": "8",
+        "ip_revision": "9",
         "xci_name": "system_axi_lite_reg_0_0",
         "xci_path": "ip\\system_axi_lite_reg_0_0\\system_axi_lite_reg_0_0.xci",
         "inst_hier_path": "axi_lite_reg_0",
@@ -962,6 +970,12 @@
           "axi_lite_reg_0/capture_busy"
         ]
       },
+      "axi_lite_reg_0_capture_data_mode": {
+        "ports": [
+          "axi_lite_reg_0/capture_data_mode",
+          "capture_data_mode_0"
+        ]
+      },
       "axi_lite_reg_0_capture_empty": {
         "ports": [
           "capture_empty_0",
@@ -1027,8 +1041,8 @@
           "ddr4_0/c0_ddr4_ui_clk",
           "axi_smc/aclk",
           "rst_ddr4_0_333M/slowest_sync_clk",
-          "ui_FDMA_0/M_AXI_ACLK",
-          "ui_clk"
+          "ui_clk",
+          "ui_FDMA_0/M_AXI_ACLK"
         ]
       },
       "ddr4_0_c0_ddr4_ui_clk_sync_rst": {
@@ -1071,8 +1085,8 @@
         "ports": [
           "rst_ddr4_0_333M/peripheral_aresetn",
           "ddr4_0/c0_ddr4_aresetn",
-          "ui_FDMA_0/M_AXI_ARESETN",
-          "axi_smc/aresetn"
+          "axi_smc/aresetn",
+          "ui_FDMA_0/M_AXI_ARESETN"
         ]
       },
       "session_busy_0_1": {
@@ -1091,6 +1105,12 @@
         "ports": [
           "sysclk",
           "ddr4_0/c0_sys_clk_i"
+        ]
+      },
+      "ui_FDMA_0_O_fdma_werror": {
+        "ports": [
+          "ui_FDMA_0/O_fdma_werror",
+          "O_fdma_werror_0"
         ]
       },
       "usr_irq_req_0_1": {

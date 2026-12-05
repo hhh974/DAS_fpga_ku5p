@@ -27,6 +27,10 @@ def main():
         'tb_session_window':[cap/(name+'.v') for name in ['capture_adc_reset','capture_session_control','capture_window_config','window_capture_writer','fdma_frame_wr','capture_ring_manager','fdma_write_arbiter']]+[root/'ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v',args.fifo_netlist.resolve()]
     }
     for top,sources in cases.items():
+        fifo=args.fifo_netlist.resolve()
+        if fifo in sources and fifo.parent.name=='sim':
+            sources += [fifo.parent.parent/'hdl/fifo_generator_v13_2_vl_sim_rfs.v',
+                        fifo.parent.parent/'simulation/fifo_generator_vlog_beh.v']
         cwd=args.output.resolve()/top;cwd.mkdir(parents=True,exist_ok=True)
         run([str(vivado/'bin/xvlog.bat'),'--sv',str(xpm),str(glbl),*[str(p) for p in sources],str(root/'verification'/(top+'.v'))],cwd,'compile')
         run([str(vivado/'bin/xelab.bat'),top,'glbl','-s',top+'_sim','--standalone','--mt','off','-L','unisims_ver','-L','unimacro_ver'],cwd,'elaborate')

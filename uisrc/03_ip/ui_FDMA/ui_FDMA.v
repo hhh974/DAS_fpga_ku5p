@@ -119,7 +119,8 @@ module	ui_FDMA
 	input	wire	[1 : 0]						M_AXI_RRESP,	 
 	input	wire								M_AXI_RLAST,	 
 	input	wire								M_AXI_RVALID,    
-	output	wire								M_AXI_RREADY				
+	output	wire								M_AXI_RREADY,
+    output wire                             O_fdma_werror // 本事务非OKAY应答，保持至下一请求接单
 );
 
 //计算数据位宽
@@ -198,6 +199,17 @@ assign	O_fdma_wbusy		=	fdma_wstart_locked;	//FDMA写忙标志
 assign	w_next			=	M_AXI_WVALID & M_AXI_WREADY;
 assign	aw_next			=	M_AXI_AWVALID & M_AXI_AWREADY;
 assign	b_next			=	M_AXI_BVALID & M_AXI_BREADY;
+// 错误立即反馈并锁存，最后一个B应答也不能与busy下降之间形成盲区。
+reg write_error_locked;
+assign O_fdma_werror = write_error_locked || (b_next && M_AXI_BRESP != 2'b00);
+always @(posedge M_AXI_ACLK) begin
+    if (!M_AXI_ARESETN)
+        write_error_locked <= 1'b0;
+    else if (b_next && M_AXI_BRESP != 2'b00)
+        write_error_locked <= 1'b1;
+    else if (fdma_wstart)
+        write_error_locked <= 1'b0;
+end
 assign	axi_wlast		=	M_AXI_WVALID && (w_burst_cnt == w_mem[w_rptr] - 1);	//根据队列缓存的burst长度产生LAST
 assign	axi_wburst_size	=	w_burst_len * AXI_BYTES;
 assign	fdma_wend		=	w_next && (fdma_wleft_cnt == 1);	//当最后一个数据的时候，产生fdma_wend信号代表本次fdma传输结束

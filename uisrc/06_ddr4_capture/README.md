@@ -1,8 +1,13 @@
 # CHA 可选原始 ADC / 幅相窗口采集与 PCIe Gen3 ×8
 
-活动工程为 `D:/vivado_project/H7_KU5P/project_1.xpr`，功能分支 `feature/raw-adc-upload`，基于 `3ccc273`。ADC/JESD、正交解调和 CORDIC 始终运行；J8 的外部同步上升沿决定保存的窗口。默认保存 CHA 幅相，也可由主机选择绕过算法、直接保存 JESD 解包后的 CHA 原始样点，两者共用 FIFO、DDR4 环和 PCIe C2H 通道。
+本工作树已增加双偏振 RAW 模式 2、会话接口 3 和故障恢复保护。
+新增/变更合同以 [双偏振工程说明](../../docs/POLARIZATION_XY_ENGINEERING.md) 为准：
+`N/mode/D` 均要求停止排空并消费旧帧；896 位快照覆盖 0x80..0xEC；
+原始双路为 `X0 Y0 X1 Y1 ...`。下文保留单路模式的原有详细时序合同。
 
-本次会话扩展以 [2026-12-02 会话协议](../../docs/SESSION_PROTOCOL_20261202.md) 为准：AXI-Lite 提供完整 P64/C64 和冻结快照、独立 INIT、带会话 ID 的 ACK。START/STOP 保持累计；旧 DDR ACK 不再消费。新增 0x18～0xCC 管理寄存器，状态协议为幅相 6、原始 5，会话快照接口 2；旧 BIT 与新上位机不兼容。
+当前分支为 `codex/polarization-diversity-raw-xy`，独立工程为 `D:/vivado_project/H7_KU5P_XY/project_1.xpr`。以下单路详细合同源于 `feature/raw-adc-upload` 及其后续会话扩展；ADC/JESD、正交解调和 CORDIC 始终运行，J8 的外部同步上升沿决定保存的窗口。双路新增合同见上方链接。
+
+历史 [2026-12-02 会话协议](../../docs/SESSION_PROTOCOL_20261202.md) 增加完整 P64/C64、冻结快照、独立 INIT、带会话 ID 的 ACK。START/STOP 保持累计，旧 DDR ACK 不再消费。本分支将其快照扩至接口 3、0x80～0xEC，单路 CAP1 协议 6/5 保留，双路为 7。
 
 ## 同步输入与窗口
 

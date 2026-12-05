@@ -24,7 +24,7 @@ module tb_session_window;
     wire session_request,session_busy,session_valid,session_pause,clear_ui,clear_host,clear_adc;
     wire stopped,cursor_idle,mailbox_idle;
     wire [231:0] payload;
-    wire [639:0] reply;
+    wire [895:0] reply;
     wire [63:0] ptotal,ctotal;
     wire [31:0] session_delay;
     wire cr_ui=ui_rstn&&!clear_ui;

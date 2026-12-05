@@ -1,43 +1,97 @@
 # capture_session_control 模块规格
 
-本模块管理会话和累计位置，不处理采样值。详细寄存器见 [会话协议](../../../docs/SESSION_PROTOCOL_20261202.md)。
+双偏振工程合同，2026-12-05。RTL：`uisrc/06_ddr4_capture/capture_session_control.v`。
 
-## 接口与时钟
+文本和 WaveJSON 合同稿；SVG 渲染门禁未完成，不作为原生技能规格发布通过证据。
 
-host_clk/host_rstn 为 PCIe AXI-Lite 时钟及同步复位。request 为提交脉冲，request_payload[231:200] 请求序号、[199:192] 操作、[191:128] ACK64、[127:0] 会话ID。busy 覆盖完整往返；response[639:0] 在完整响应到达前保持冻结。
+## 行为与时序
 
-ui_clk/ui_rstn 为 DDR UI 时钟及同步复位，adc_clk 为 ADC 处理时钟。stopped、capture_idle、cursor_idle、mailbox_idle、ring_ready、produced[63:0]、flags[31:0]、samples[31:0]、delay_cycles[31:0]、stride[31:0]、slots[31:0] 均为 UI 域输入。consumed[63:0] 为 UI 域权威消费计数。valid_host 为同步到主机的有效位；pause_ui 停止新增管理事务，clear_ui/clear_host/clear_adc 分别属于对应时钟域。
+- 冻结28字896位响应，版本3；word17完整模式，word20..27编码/布局。
+- INIT检查停止排空与P=C，暂停消费/统计握手和邮箱，在clear前复核故障并连续确认四UI拍。
+- clear前失败保留旧ID/P/C，clear后失败保持无效且不发布新ID。源故障停止排空后允许ACK可信前缀；写错误/超时/邮箱故障返回7。
 
-## 状态机
+## 时钟与复位
 
-主机状态 IDLE、SEND、RELEASE、REPLY 管理请求完整握手和响应回传。reply_seen 保留提前到达的响应；UI空闲标志寄存后同步，避免上一轮握手尚未撤销就提交新命令。
+ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。 保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。
 
-UI状态 IDLE接收、CHECK检查、QUIET等待排空、CLEAR等待两域清理确认、RELEASE等待确认撤销、READY等待重新就绪、SNAPSHOT同拍锁存、SEND/ACK完成响应握手。快照和ACK经CHECK直接进入SNAPSHOT，INIT必须走完整清理路径。
+## 参数
 
-ACK需会话有效、ID相等且C≤ACK≤P。INIT需STOP已完成、采集链空闲、P=C、无硬故障、新ID非零且不同于旧ID。TIMEOUT_CYCLES为等待阶段UI周期预算；清理前超时保留旧会话，清理后超时保留无效状态。清理确认缺失时持续clear，禁止START。
+| 名称 | 默认值 | 含义 |
+| --- | --- | --- |
+| TIMEOUT_CYCLES | `1000000` |  |
+| EXTENDED_CONFIG | `0` | 新工程从完整已提交模式生成快照 |
 
-UI复位清除ID、C和有效位，主机复位被UI观察后使会话无效。新ID只在清理撤销和FIFO/邮箱重新就绪后提交。
+## 接口
 
-## 时序
+| 名称 | 方向 | 位宽 | 含义 |
+| --- | --- | --- | --- |
+| host_clk | input | `1` | PCIe AXI-Lite时钟 |
+| host_rstn | input | `1` | PCIe域同步复位 |
+| request | input | `1` | 寄存器提交单拍 |
+| request_payload | input | `[231:0]` | seq/op/ACK64/token128 |
+| busy | output | `1` | 请求完整往返尚未结束 |
+| response | output | `[895:0]` | 同拍冻结的28字返回寄存器 |
+| ui_clk | input | `1` | DDR UI时钟 |
+| ui_rstn | input | `1` | DDR UI同步复位 |
+| adc_clk | input | `1` | ADC处理时钟 |
+| stopped | input | `1` | 配置状态机已完成STOP |
+| capture_idle | input | `1` | 采样、FIFO和数据写入全部排空 |
+| cursor_idle | input | `1` | 消费位置CDC完整握手已结束 |
+| mailbox_idle | input | `1` | 元数据在途事务已结束 |
+| ring_ready | input | `1` | 邮箱初始化已完成 |
+| produced | input | `[63:0]` | 完整权威产生计数 |
+| flags | input | `[31:0]` | 与DDR状态邮箱一致 |
+| samples | input | `[31:0]` | 已提交的窗口点数 |
+| delay_cycles | input | `[31:0]` | 已提交的延迟 |
+| stride | input | `[31:0]` | DDR帧跨度 |
+| slots | input | `[31:0]` | 当前完整槽数 |
+| consumed | output | `[63:0]` | 完整权威消费计数 |
+| valid_host | output | `1` | 主机域会话有效标志 |
+| pause_ui | output | `1` | 禁止新增管理事务以等待排空 |
+| clear_ui | output | `1` | 仅采集管理域清理保持电平 |
+| clear_host | output | `1` | 主机域采集配置清理 |
+| clear_adc | output | `1` | ADC域采集管理清理 |
+| data_mode | input | `[31:0]` | 唯一提交边沿生效的模式 |
 
-```text
-request    ___|一拍|____________________________________
-UI执行     接收 检查 等空闲 清理 等确认 重新就绪 锁存快照
-clear_ui   ________________|高保持|_____________________
-valid      旧有效___________|低|_____________|新有效|____
-response   上次冻结值_______________________本次冻结值
-busy       ___|保持至完整握手和响应完成|________________
+## 事件顺序图
+
+事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。
+
+```wavedrom
+{
+  "signal": [
+    {
+      "name": "ui_clk",
+      "wave": "p......."
+    },
+    {
+      "name": "pause",
+      "wave": "01......"
+    },
+    {
+      "name": "mailbox_idle",
+      "wave": "0...1..."
+    },
+    {
+      "name": "late_write_error",
+      "wave": "0...1..."
+    },
+    {
+      "name": "clear",
+      "wave": "0......."
+    },
+    {
+      "name": "old_session_id",
+      "wave": "=.......",
+      "data": [
+        "保持"
+      ]
+    }
+  ]
+}
 ```
 
-## 验证
+## 边界与验证
 
-tb_capture_session覆盖64位快照冻结、会话校验、非法ACK、INIT拒绝、排空超时和ADC缺时钟。tb_session_window使用真实XPM和FIFO网表，检查AXI-Lite请求、幅相和原始帧、DDR应答后发布、跨域计数清理及首槽地址。
-
-## 输出速率快照
-
-响应word1为接口2，word19/0xCC为输出采样率：flags.bit14为0时125000000，为1时500000000。采样率与word17模式、word12源点数、stride及计数在同一个UI沿冻结，跨域宽度仍640位。INIT/ACK64条件、握手和时序不变。
-
-```text
-U_SNAPSHOT沿：同时锁存模式/采样率/N/stride/P64/C64
-U_SEND/ACK：保持640位载荷 → 主机整体接收 → 响应保持至下次命令
-```
+- N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。
+- 对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。

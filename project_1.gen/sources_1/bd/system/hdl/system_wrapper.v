@@ -2,7 +2,7 @@
 //Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-//Date        : Wed Dec  2 10:56:46 2026
+//Date        : Sat Dec  5 15:54:32 2026
 //Host        : happy running 64-bit major release  (build 9200)
 //Command     : generate_target system_wrapper.bd
 //Design      : system_wrapper
@@ -11,7 +11,8 @@
 `timescale 1 ps / 1 ps
 
 module system_wrapper
-   (S_FDMA_0_i_fdma_raddr,
+   (O_fdma_werror_0,
+    S_FDMA_0_i_fdma_raddr,
     S_FDMA_0_i_fdma_rareq,
     S_FDMA_0_i_fdma_rready,
     S_FDMA_0_i_fdma_rsize,
@@ -26,6 +27,7 @@ module system_wrapper
     S_FDMA_0_o_fdma_wbusy,
     S_FDMA_0_o_fdma_wready,
     capture_busy_0,
+    capture_data_mode_0,
     capture_empty_0,
     capture_raw_adc_0,
     capture_ready_0,
@@ -70,6 +72,7 @@ module system_wrapper
     usr_irq_ack_0,
     usr_irq_req_0,
     window_samples_0);
+  output O_fdma_werror_0;
   input [31:0]S_FDMA_0_i_fdma_raddr;
   input S_FDMA_0_i_fdma_rareq;
   input S_FDMA_0_i_fdma_rready;
@@ -85,6 +88,7 @@ module system_wrapper
   output S_FDMA_0_o_fdma_wbusy;
   output S_FDMA_0_o_fdma_wready;
   input capture_busy_0;
+  output [31:0]capture_data_mode_0;
   input capture_empty_0;
   output capture_raw_adc_0;
   input capture_ready_0;
@@ -120,7 +124,7 @@ module system_wrapper
   input session_busy_0;
   output [231:0]session_payload_0;
   output session_request_0;
-  input [639:0]session_response_0;
+  input [895:0]session_response_0;
   input sysclk;
   input sysrst_n;
   output [31:0]trigger_delay_0;
@@ -130,6 +134,7 @@ module system_wrapper
   input [0:0]usr_irq_req_0;
   output [31:0]window_samples_0;
 
+  wire O_fdma_werror_0;
   wire [31:0]S_FDMA_0_i_fdma_raddr;
   wire S_FDMA_0_i_fdma_rareq;
   wire S_FDMA_0_i_fdma_rready;
@@ -145,6 +150,7 @@ module system_wrapper
   wire S_FDMA_0_o_fdma_wbusy;
   wire S_FDMA_0_o_fdma_wready;
   wire capture_busy_0;
+  wire [31:0]capture_data_mode_0;
   wire capture_empty_0;
   wire capture_raw_adc_0;
   wire capture_ready_0;
@@ -180,7 +186,7 @@ module system_wrapper
   wire session_busy_0;
   wire [231:0]session_payload_0;
   wire session_request_0;
-  wire [639:0]session_response_0;
+  wire [895:0]session_response_0;
   wire sysclk;
   wire sysrst_n;
   wire [31:0]trigger_delay_0;
@@ -191,7 +197,8 @@ module system_wrapper
   wire [31:0]window_samples_0;
 
   system system_i
-       (.S_FDMA_0_i_fdma_raddr(S_FDMA_0_i_fdma_raddr),
+       (.O_fdma_werror_0(O_fdma_werror_0),
+        .S_FDMA_0_i_fdma_raddr(S_FDMA_0_i_fdma_raddr),
         .S_FDMA_0_i_fdma_rareq(S_FDMA_0_i_fdma_rareq),
         .S_FDMA_0_i_fdma_rready(S_FDMA_0_i_fdma_rready),
         .S_FDMA_0_i_fdma_rsize(S_FDMA_0_i_fdma_rsize),
@@ -206,6 +213,7 @@ module system_wrapper
         .S_FDMA_0_o_fdma_wbusy(S_FDMA_0_o_fdma_wbusy),
         .S_FDMA_0_o_fdma_wready(S_FDMA_0_o_fdma_wready),
         .capture_busy_0(capture_busy_0),
+        .capture_data_mode_0(capture_data_mode_0),
         .capture_empty_0(capture_empty_0),
         .capture_raw_adc_0(capture_raw_adc_0),
         .capture_ready_0(capture_ready_0),

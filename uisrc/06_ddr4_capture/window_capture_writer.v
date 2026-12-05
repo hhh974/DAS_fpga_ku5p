@@ -90,7 +90,14 @@ module window_capture_writer #(
     input        [ 13:0]                         raw_adc_sample1             , // CHA紧随其后的14位补码样点
     input                                        session_pause               , // 停止消费游标的新跨域发送
     output                                       cursor_idle                 , // 上一次消费握手已完整结束
-    output       [63:0]                           produced_total                // 完整提交计数
+    output       [63:0]                           produced_total              , // 完整提交计数
+    input                                        cfg_raw_xy_adc              , // 双偏振交织模式，覆盖单路选择
+    input        [13:0]                          raw_adc_y_sample0           , // CHB较早样点
+    input        [13:0]                          raw_adc_y_sample1           , // CHB紧随样点
+    input        [ 7:0]                          raw_adc_error               , // 与CHA/CHB解包对齐的字节错误
+    input                                        fdma_werror                 , // 当前数据事务写应答错误
+    output                                       st_write_error              , // 写应答错误锁存
+    output       [ 9:0]                          st_fifo_highwater             // UI域最近一次握手冻结的高水位
 );
 
     //-------------配置参数区域-------------//
@@ -113,6 +120,44 @@ module window_capture_writer #(
     wire      [255:0]                   fifo_read_data            ; // FIFO 当前队首数据
     wire                                fifo_read_en              ; // 写入器实际接收真实数据时弹出
     wire                                fifo_write_en             ; // 待入队数据被 FIFO 接收的使能
+    wire      [ 8:0]                    fifo_write_count          ; // IP仅允许9位；满容量由full单独补足
+    wire      [ 8:0]                    fifo_read_count           ; // FIFO读域可见数量
+    wire      [ 9:0]                    fifo_observed_count       ; // 512拍满容量不会因9位计数而回卷
+    assign fifo_observed_count = fifo_full ? 10'd512 : {1'b0, fifo_write_count};
+    reg       [ 9:0]                    fifo_highwater_adc        ; // INIT或基础复位清零
+    reg                                fifo_written_adc          ; // 排除FIFO复位时full安全电平
+    reg       [ 9:0]                    highwater_payload_adc     ; // 握手期间保持
+    reg                                highwater_send_adc        ; // 发送和撤销完整握手
+    wire                               highwater_received_adc    ; // UI确认
+    wire                               highwater_valid_ui        ; // UI观测值更新
+    wire      [ 9:0]                    highwater_value_ui        ; // 冻结的写域高水位
+    wire                               telemetry_pause_adc       ; // INIT先阻止新的统计快照
+    wire                               telemetry_idle_ui         ; // 确认统计握手已完整结束
+    (* mark_debug = "true" *) reg [9:0] fifo_highwater_ui; // UI ILA观测口
+    assign st_fifo_highwater = fifo_highwater_ui;
+
+    always @(posedge clk_adc) begin
+        if (!rstn_adc) begin
+            fifo_highwater_adc    <= 0;
+            fifo_written_adc      <= 0;
+            highwater_payload_adc <= 0;
+            highwater_send_adc    <= 0;
+        end else begin
+            if (fifo_write_en) fifo_written_adc <= 1;
+            if (fifo_written_adc && !fifo_wr_rst_busy && fifo_observed_count > fifo_highwater_adc)
+                fifo_highwater_adc <= fifo_observed_count;
+            if (!highwater_send_adc && !highwater_received_adc && !telemetry_pause_adc) begin
+                highwater_payload_adc <= fifo_highwater_adc;
+                highwater_send_adc    <= 1;
+            end else if (highwater_received_adc) begin
+                highwater_send_adc <= 0;
+            end
+        end
+    end
+    always @(posedge ui_clk) begin
+        if (!ui_rstn) fifo_highwater_ui <= 0;
+        else if (highwater_valid_ui) fifo_highwater_ui <= highwater_value_ui;
+    end
 
     // 消费游标跨域握手的两侧反馈。
     wire                                cursor_received_ui        ; // 源端收到目的域确认
@@ -144,6 +189,9 @@ module window_capture_writer #(
     reg       [223:0]                   raw_shift_adc             ; // 原始模式保存前七对16位样点
     wire      [ 31:0]                   raw_pair_adc              ; // 两个14位补码符号扩展到16位，较早样点在低位
     wire                                selected_valid_adc        ; // 只检查所选数据源的有效性
+    wire                                raw_xy_adc                ; // 明确选择双路RAW
+    wire      [63:0]                    raw_xy_pair_adc           ; // 低位先X0/Y0，再X1/Y1
+    reg       [191:0]                   raw_xy_shift_adc          ; // 当前拍之前三组双样点
     reg       [255:0]                   packed_beat_adc           ; // 已合成的完整 256 bit 数据拍
     reg                                 packed_beat_pending_adc   ; // 上一拍完成组包，等待本拍写 FIFO
 
@@ -208,7 +256,13 @@ module window_capture_writer #(
                                       capture_allowed_adc && !ring_full_adc && !trigger_overrun_adc;
     assign capture_fault_adc        = fifo_overflow_adc || sample_gap_adc || write_timeout_adc_sync[1]; // 三类锁存故障共同禁止新样点进入数据链
     assign capture_allowed_adc      = fifo_read_ready_adc_sync[1] && !fifo_wr_rst_busy && !capture_fault_adc; // FIFO 两侧已可用且不存在采集故障
-    assign selected_valid_adc       = cfg_raw_adc_adc ? raw_adc_valid : valid;
+    assign raw_xy_adc               = cfg_raw_xy_adc === 1'b1;
+    assign selected_valid_adc       = raw_xy_adc ? (raw_adc_valid && !(|raw_adc_error)) :
+                                                  (cfg_raw_adc_adc ? raw_adc_valid : valid);
+    assign raw_xy_pair_adc          = {{2{raw_adc_y_sample1[13]}}, raw_adc_y_sample1,
+                                      {2{raw_adc_sample1[13]}}, raw_adc_sample1,
+                                      {2{raw_adc_y_sample0[13]}}, raw_adc_y_sample0,
+                                      {2{raw_adc_sample0[13]}}, raw_adc_sample0};
     assign raw_pair_adc             = {{2{raw_adc_sample1[13]}}, raw_adc_sample1,
                                       {2{raw_adc_sample0[13]}}, raw_adc_sample0};
     assign sample_gap_now_adc       = capture_running_adc && !selected_valid_adc; // 只将所选数据源的窗口内缺拍锁存为故障
@@ -228,7 +282,8 @@ module window_capture_writer #(
     assign take_polar_sample_adc    = take_sample_pair_adc && !cfg_raw_adc_adc && !pair_index_adc[0];
     assign take_polar_pair_adc      = take_polar_sample_adc && pair_index_adc[1];
     assign pack_beat_now_adc        = take_sample_pair_adc &&
-                                     (cfg_raw_adc_adc ? ((pair_index_adc[2:0] == 3'd7) || block_end_adc) :
+                                     (raw_xy_adc ? (pair_index_adc[1:0] == 2'd3) :
+                                      cfg_raw_adc_adc ? ((pair_index_adc[2:0] == 3'd7) || block_end_adc) :
                                                         ((pair_index_adc[3:0] == 4'd15) || block_end_adc));
     assign fifo_write_en            = packed_beat_pending_adc && !fifo_full && capture_allowed_adc; // 环满不屏蔽最后一个完整拍
 
@@ -243,7 +298,8 @@ module window_capture_writer #(
     assign st_sample_gap            = sample_gap_ui_sync[1];     // 块内源缺拍故障
     assign st_ring_full             = ring_full_ui_sync[1];      // 等待显式停启恢复的环满状态
     assign st_capture_active        = capture_running_ui_sync[1]; // 块内正在接收样点
-    assign cursor_idle              = (cursor_state_ui == CURSOR_SEND) && !cursor_send_ui && !cursor_received_ui;
+    assign cursor_idle              = (cursor_state_ui == CURSOR_SEND) && !cursor_send_ui &&
+                                      !cursor_received_ui && telemetry_idle_ui;
     assign st_idle                  = (&idle_confirm_ui) && idle_now_ui; // 当前仍空闲且历史四拍均已确认
 
     //--------------状态机区域--------------//
@@ -334,7 +390,7 @@ module window_capture_writer #(
             source_busy_adc          <= 1'b1; // 复位恢复期间不能提前报告空闲
         end else begin
             fifo_read_ready_adc_sync <= {fifo_read_ready_adc_sync[0], fifo_read_ready_ui};
-            write_timeout_adc_sync   <= {write_timeout_adc_sync[0], st_write_timeout};
+            write_timeout_adc_sync   <= {write_timeout_adc_sync[0], st_write_timeout || st_write_error};
             source_busy_adc          <= enable || (capture_state_adc == ST_DELAY) || capture_running_adc ||
                                         packed_beat_pending_adc || fifo_wr_rst_busy;
         end
@@ -535,10 +591,14 @@ module window_capture_writer #(
             polar_first_adc          <= 0;
             polar_pair_adc           <= 0;
             raw_shift_adc            <= 0;
+            raw_xy_shift_adc         <= 0;
             packed_beat_adc          <= 0;
             packed_beat_pending_adc  <= 0;
         end else begin
             packed_beat_pending_adc  <= pack_beat_now_adc && !fifo_overflow_now_adc;
+            if (take_sample_pair_adc && raw_xy_adc) begin
+                raw_xy_shift_adc <= {raw_xy_pair_adc, raw_xy_shift_adc[191:64]};
+            end
             if (take_sample_pair_adc && cfg_raw_adc_adc) begin
                 raw_shift_adc        <= {raw_pair_adc, raw_shift_adc[223:32]};
             end
@@ -550,7 +610,9 @@ module window_capture_writer #(
                 pack_shift_adc       <= {polar_pair_adc, pack_shift_adc[191:64]};
             end
             if (pack_beat_now_adc) begin
-                if (!cfg_raw_adc_adc) begin
+                if (raw_xy_adc) begin
+                    packed_beat_adc <= {raw_xy_pair_adc, raw_xy_shift_adc};
+                end else if (!cfg_raw_adc_adc) begin
                     // N保持8源点对齐，幅相末拍可能含2、4、6或8个有效点。
                     case (pair_index_adc[3:2])
                         2'd0: packed_beat_adc <= {192'd0, polar_pair_adc};
@@ -589,7 +651,22 @@ module window_capture_writer #(
     );
 
     // ADC 写、UI 读的 FWFT FIFO；正常 STOP 只排空，不复位 FIFO。
+    xpm_cdc_single #(.SRC_INPUT_REG(1), .DEST_SYNC_FF(2), .INIT_SYNC_FF(1)) u_telemetry_pause_cdc (
+        .src_clk(ui_clk), .src_in(session_pause === 1'b1),
+        .dest_clk(clk_adc), .dest_out(telemetry_pause_adc)
+    );
+    xpm_cdc_single #(.SRC_INPUT_REG(1), .DEST_SYNC_FF(2), .INIT_SYNC_FF(1)) u_telemetry_idle_cdc (
+        .src_clk(clk_adc), .src_in(telemetry_pause_adc && !highwater_send_adc && !highwater_received_adc),
+        .dest_clk(ui_clk), .dest_out(telemetry_idle_ui)
+    );
+    xpm_cdc_handshake #(.WIDTH(10), .DEST_EXT_HSK(0), .DEST_SYNC_FF(2), .SRC_SYNC_FF(2)) u_highwater_cdc (
+        .src_clk(clk_adc), .src_in(highwater_payload_adc), .src_send(highwater_send_adc),
+        .src_rcv(highwater_received_adc), .dest_clk(ui_clk), .dest_out(highwater_value_ui),
+        .dest_req(highwater_valid_ui), .dest_ack(1'b0)
+    );
     fifo_256x512 u_fifo ( // FWFT 跨域缓冲，正常停止后继续排空
+        .wr_data_count            (fifo_write_count                  ),
+        .rd_data_count            (fifo_read_count                   ),
         .rst                      (!rstn_adc                         ), // 保留原 FIFO 复位来源和极性
         .wr_clk                   (clk_adc                           ), // 打包数据写入时钟
         .wr_en                    (fifo_write_en                     ), // 完整数据拍入队
@@ -623,6 +700,8 @@ module window_capture_writer #(
         .cfg_last_addr            (cfg_last_addr_ui                  ),
         .cfg_start_addr           (cfg_first_addr_ui                 ),
         .produced_total          (produced_total                    ),
+        .fdma_werror              (fdma_werror                       ),
+        .write_error              (st_write_error                    ),
         .source_fault             (st_fifo_overflow || st_sample_gap ), // 源故障阻止正常块发布
         .fifo_dout                (fifo_read_data                    ), // FWFT 当前拍
         .fifo_empty               (fifo_empty || fifo_rd_rst_busy    ), // 复位未完成时也视为空

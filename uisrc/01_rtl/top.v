@@ -355,7 +355,10 @@ module top
 	wire               [  13: 0]        chd_sample1                 ;
 	wire                                adc_data_valid              ;
 
+    wire [15:0] adc_sample_error;
 	jesd_rx_unpack jesd_rx_unpack_inst(
+        .I_frame_error  (rx_frame_error),
+        .O_sample_error (adc_sample_error),
 		.I_clk                              (glblclk                   ),
 		.I_rx_tdata                         (rx_tdata                  ),
 		.I_rx_tvalid                        (rx_tvalid                 ),
@@ -437,6 +440,12 @@ module top
     wire [255:0] fdma_wdata;
     wire         fdma_wvalid;
     wire         fdma_wready;
+    wire         fdma_werror;
+    wire         data_werror, meta_werror;
+    wire         st_write_error;
+    wire [9:0]   fifo_highwater_ui;
+    reg          write_error_latched = 1'b0;
+    wire         write_error_ui = write_error_latched || fdma_werror;
 
     wire ui_clk;
     wire ddr4_calib;
@@ -446,6 +455,11 @@ module top
         if (!ddr4_calib) ui_rst_sync <= 3'b000;
         else             ui_rst_sync <= {ui_rst_sync[1:0], 1'b1};
     wire ui_rstn = ui_rst_sync[2];
+    // 独立于会话clear保留B错误；只有基础UI复位才能恢复。
+    always @(posedge ui_clk) begin
+        if (!ui_rstn) write_error_latched <= 1'b0;
+        else if (fdma_werror) write_error_latched <= 1'b1;
+    end
 
     (* ASYNC_REG = "TRUE" *) reg [2:0] cap_rst_sync = 3'b000;
     always @(posedge glblclk or negedge pll_locked)
@@ -475,7 +489,7 @@ module top
     );
     wire          session_request;
     wire [231:0]  session_payload;
-    wire [639:0]  session_response;
+    wire [895:0]  session_response;
     wire          session_busy;
     wire          session_valid;
     wire          session_pause_ui;
@@ -509,6 +523,8 @@ module top
     wire [15:0] clk_ratio;
     wire [31:0] window_samples_pcie, trigger_delay_pcie, capture_status_pcie;
     wire capture_raw_adc_pcie;
+    wire [31:0] capture_data_mode_pcie, window_mode_ui;
+    wire [1:0] window_mode_adc;
     wire window_raw_adc_ui, window_raw_adc_adc;
     wire capture_busy_pcie, capture_ready_pcie, capture_empty_pcie;
     wire window_enable_adc, window_apply_ui, window_armed_ui, window_overrun_ui;
@@ -518,7 +534,10 @@ module top
     wire [31:0] window_samples_adc, window_delay_adc, window_slot_count_adc;
 
     // START先锁定窗口参数，完整跨域并配置DDR几何之后才接受J8上升沿。
-    capture_window_config u_capture_config (
+    capture_window_config #(.EXTENDED_CONFIG(1)) u_capture_config (
+        .cfg_mode_host(capture_data_mode_pcie),
+        .produced_total_ui(session_produced), .consumed_total_ui(session_consumed),
+        .mode_ui(window_mode_ui), .mode_adc(window_mode_adc),
         .host_clk(pcie_axi_clk), .host_rstn(capture_host_rstn),
         .start_command(capture_start_pcie), .stop_command(capture_stop_pcie),
         .cfg_samples_host(window_samples_pcie), .cfg_delay_host(trigger_delay_pcie),
@@ -528,7 +547,7 @@ module top
         .empty_host(capture_empty_pcie), .status_host(capture_status_pcie),
         .ui_clk(ui_clk), .ui_rstn(capture_ui_rstn), .ready_ui(ring_ready_ui), .idle_ui(capture_idle_ui),
         .produced_ui(st_frame_wr_cnt), .consumed_ui(consumed_blocks_ui),
-        .fault_status_ui({1'b0, mailbox_write_timeout, mailbox_read_timeout, ack_error,
+        .fault_status_ui({write_error_ui, mailbox_write_timeout, mailbox_read_timeout, ack_error,
                           st_ring_full, st_write_timeout, st_sample_gap, st_fifo_overflow}),
         .armed_ui(window_armed_ui), .overrun_ui(window_overrun_ui),
         .cfg_apply_ui(window_apply_ui), .samples_ui(window_samples_ui),
@@ -561,6 +580,11 @@ module top
         .mag1(cha_magnitude1), .ph1(cha_phase1),
         .cfg_raw_adc_adc(window_raw_adc_adc), .raw_adc_valid(adc_data_valid),
         .raw_adc_sample0(cha_sample0), .raw_adc_sample1(cha_sample1),
+        .cfg_raw_xy_adc(window_mode_adc == 2),
+        .raw_adc_y_sample0(chb_sample0), .raw_adc_y_sample1(chb_sample1),
+        .raw_adc_error(adc_sample_error[7:0]),
+        .fdma_werror(data_werror || write_error_ui), .st_write_error(st_write_error),
+        .st_fifo_highwater(fifo_highwater_ui),
         .ui_clk(ui_clk), .ui_rstn(capture_ui_rstn),
         .session_pause(session_pause_ui), .cursor_idle(session_cursor_idle),
         .produced_total(session_produced),
@@ -585,6 +609,7 @@ module top
     capture_ring_manager #(
         .SESSION_MODE(1), .WINDOW_MODE(1), .BLOCK_BYTES(5024), .BLOCK_COUNT(427236)
     ) u_ring_manager (
+        .raw_xy_mode(window_mode_ui == 2), .write_error(write_error_ui),
         .clk(ui_clk), .rstn(capture_ui_rstn),
         .session_consumed(session_consumed[31:0]), .session_pause(session_pause_ui),
         .mailbox_idle(session_mailbox_idle), .produced_blocks(st_frame_wr_cnt),
@@ -603,12 +628,13 @@ module top
         .fdma_rdata(fdma_rdata), .fdma_rvalid(fdma_rvalid)
     );
 
-    assign session_flags = {command_sequence_ui, 1'b0, window_raw_adc_ui,
+    assign session_flags = {command_sequence_ui, write_error_ui, window_raw_adc_ui,
                             window_config_busy_ui, window_config_error_ui, window_overrun_ui,
                             window_armed_ui, mailbox_write_timeout, mailbox_read_timeout,
                             ack_error, st_ring_full, st_write_timeout, st_sample_gap,
                             st_fifo_overflow, !capture_idle_ui, st_capture_active, ring_ready_ui};
-    capture_session_control u_capture_session (
+    capture_session_control #(.EXTENDED_CONFIG(1)) u_capture_session (
+        .data_mode(window_mode_ui),
         .host_clk(pcie_axi_clk), .host_rstn(pcie_axi_rstn),
         .request(session_request), .request_payload(session_payload),
         .busy(session_busy), .response(session_response),
@@ -624,6 +650,7 @@ module top
     );
 
     fdma_write_arbiter u_fdma_write_arbiter (
+        .fdma_werror(fdma_werror), .data_werror(data_werror), .meta_werror(meta_werror),
         .clk(ui_clk), .rstn(ui_rstn),
         .data_waddr(data_waddr), .data_wsize(data_wsize), .data_wareq(data_wareq),
         .data_wdata(data_wdata), .data_wvalid(data_wvalid),
@@ -648,7 +675,8 @@ module top
                   st_sample_gap, st_write_timeout, fdma_wareq, fdma_wvalid,
                   fdma_wready, fdma_wbusy, st_writer_state}),
         .probe1 ({fdma_wdata[31:0], fdma_waddr, fdma_wsize}),
-        .probe2 ({clk_ratio, st_frame_wr_cnt})
+        .probe2 ({clk_ratio, st_frame_wr_cnt}),
+        .probe3 ({20'd0, write_error_ui, st_write_error, fifo_highwater_ui})
     );
 
     //---------------- PCIe 参考时钟和主机状态寄存器 ----------------
@@ -719,6 +747,8 @@ module top
         .capture_empty_0      (capture_empty_pcie),
         .capture_status_0     (capture_status_pcie),
         .capture_raw_adc_0    (capture_raw_adc_pcie),
+        .capture_data_mode_0  (capture_data_mode_pcie),
+        .O_fdma_werror_0      (fdma_werror),
         .usr_irq_req_0         (1'b0),     // 暂不产生用户中断
 
         .sysclk                 (clk_100m_buf),

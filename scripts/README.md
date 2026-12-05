@@ -2,6 +2,10 @@
 
 ## 当前验证入口
 
+- [双偏振工程接口刷新](prepare_polarization_xy.tcl)：升级两项自定义 IP、校验 BD、生成 FIFO 计数和调试探针。
+- [双偏振工程展开检查](check_polarization_synthesis.tcl)：FIFO 综合网表和顶层 RTL 展开，不生成 bitstream。
+- [双偏振模块综合检查](check_polarization_modules.tcl)：最小依赖的独立内存工程，避免套用板级引脚约束。
+- [双偏振 xsim 回归](../verification/run_polarization_checks.py)：先生成匹配本分支配置的 FIFO 综合网表；结果见[验证记录](../verification/POLARIZATION_XY_VALIDATION.md)。
 - [独立配置/IP/BD 静态检查](../verification/verify_axi_lite_reg.py)
 - [窗口及 DDR 几何数学模型](../verification/window_capture_model.py)
 - [Vivado/xsim 窗口及历史回归](../verification/run_window_checks.py)：先准备匹配的真实 FIFO 网表。

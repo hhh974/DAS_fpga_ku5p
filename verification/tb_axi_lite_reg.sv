@@ -32,7 +32,8 @@ module tb_axi_lite_reg;
     wire session_request;
     wire [231:0] session_payload;
     reg session_busy=0;
-    reg [639:0] session_response=0;
+    reg [895:0] session_response=0;
+    wire [31:0] capture_data_mode;
     wire [31:0] window_samples, trigger_delay;
     reg capture_busy=0, capture_ready=1, capture_empty=1;
     reg [31:0] capture_status=0;
@@ -266,16 +267,27 @@ module tb_axi_lite_reg;
             end else if (address==32) begin
                 write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
                 read_reg(address,32'h31534553);
+            end else if (address==40 || address==44 || address==48) begin
+                write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
+                read_reg(address,address==40 ? 3 : address==44 ? 28 : 7);
             end else begin
                 write_reg(address,32'hffffffff,4'hf,address%3,2'b10);
                 read_reg(address,0,2'b10);
             end
         end
         write_reg(12'h18,32'h0,4'h0,0,2'b10);
-        check_unmapped_stalled(12'h0d0);
+        check_unmapped_stalled(12'h0f0);
         check_unmapped_stalled(12'h100);
         check_unmapped_stalled(12'hffc);
         expect_commands(2,2);
+
+        for(address=0;address<28;address=address+1)
+            session_response[address*32+:32]=32'hab000000+address;
+        for(address=0;address<28;address=address+1)
+            read_reg('h80+address*4,32'hab000000+address);
+        send_ar('hec);expect_r(32'hab00001b);
+        session_response[895:864]=32'h12345678;
+        consume_r(32'hab00001b);read_reg('hec,32'h12345678);
 
         // 模式寄存器：默认幅相、读快照、字节使能、非法枚举及安全切换。
         if(capture_raw_adc!==0) $fatal(1,"Raw mode must reset to polar");
@@ -284,8 +296,12 @@ module tb_axi_lite_reg;
         if(capture_raw_adc!==1) $fatal(1,"Raw mode output missing");
         consume_r(0); read_reg(12'h14,1);
         write_reg(12'h14,32'h00000100,4'h2,2,2'b10); // 高字节保留位不能置位
-        write_reg(12'h14,2,4'h1,0,2'b10);
+        write_reg(12'h14,3,4'h1,0,2'b10);
         read_reg(12'h14,1);
+        write_reg(12'h14,2,4'h1,0);read_reg(12'h14,2);
+        if(capture_raw_adc!==1) $fatal(1,"XY must retain RAW category flag");
+        read_reg(12'h28,3);read_reg(12'h2c,28);read_reg(12'h30,7);
+        write_reg(12'h14,1,4'h1,0);
         capture_busy=1;
         write_reg(12'h14,0,4'h1,0,2'b10);
         write_reg(12'h14,1,4'h1,1,2'b10);

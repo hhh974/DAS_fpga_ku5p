@@ -80,7 +80,9 @@ module capture_ring_manager #(
     input       [4:0]         window_flags      , // flags[14:10]：armed/overrun/config_error/config_busy/raw_adc
     input       [31:0]        session_consumed  , // 会话控制器验证后的消费低位
     input                    session_pause     , // 初始化期间停止发布新邮箱事务
-    output                   mailbox_idle        // 已承诺的邮箱事务全部结束
+    output                   mailbox_idle      , // 已承诺的邮箱事务全部结束
+    input                    raw_xy_mode       , // 双路RAW发布协议号7
+    input                    write_error         // 任意DDR写应答错误，禁止新邮箱事务
 );
 
     //-------------配置参数区域-------------//
@@ -147,13 +149,14 @@ module capture_ring_manager #(
     //-------------其他信号连线-------------//
     // 状态包从低到高依次为：魔数、版本、数据基址、块字节数、槽数、生产游标、消费游标、标志。
     assign initializing_ack    = flag_ack_initializing; // 保留调试所用的原别名
-    assign flags               = {command_sequence, 1'b0, (WINDOW_MODE ? window_flags : 5'd0), write_timeout_o, read_timeout_o, ack_error_o, // 命令序号与邮箱、采集状态按原有位域组合
+    assign flags               = {command_sequence, (write_error === 1'b1), (WINDOW_MODE ? window_flags : 5'd0), write_timeout_o, read_timeout_o, ack_error_o, // 命令序号与邮箱、采集状态按原有位域组合
                                capture_faults, !capture_idle, capture_active, ready};
     assign current_status      = { // 完整状态载荷，准备发布时由快照寄存器锁定
         flags, consumed_blocks_o, produced_blocks,
         (WINDOW_MODE ? window_slot_count : BLOCK_COUNT[31:0]),
         (WINDOW_MODE ? window_slot_bytes : BLOCK_BYTES[31:0]),
-        32'h00100000, (WINDOW_MODE ? (window_flags[4] ? (SESSION_MODE ? 32'd5 : 32'd3) : 32'd6) : 32'd1), STATUS_MAGIC
+        32'h00100000, (WINDOW_MODE ? ((raw_xy_mode === 1'b1) ? 32'd7 :
+                     (window_flags[4] ? (SESSION_MODE ? 32'd5 : 32'd3) : 32'd6)) : 32'd1), STATUS_MAGIC
     };
 
     // 进展会清除相应看门狗，单纯等待 busy/ready/data 不算进展。
@@ -176,7 +179,8 @@ module capture_ring_manager #(
     assign ack_error           = ack_error_o;        // 协议错误持续可见
     assign read_timeout        = read_timeout_o;     // 读事务超时持续可见
     assign write_timeout       = write_timeout_o;    // 写事务超时持续可见
-    assign ready               = ack_initialized && !ack_error_o && !read_timeout_o && !write_timeout_o; // 初始化屏障已解除且不存在锁存邮箱故障
+    assign ready               = ack_initialized && !ack_error_o && !read_timeout_o && !write_timeout_o &&
+                                 (write_error !== 1'b1); // 写错误不允许重建或重新武装
 
     // 首个写事务清空 ACK 游标，此后只发布采集状态快照。
     assign meta_waddr          = flag_ack_initializing ? 32'h00000000 : 32'h00000020; // 初始化写 ACK 邮箱，正常发布写状态邮箱
@@ -228,7 +232,7 @@ module capture_ring_manager #(
 
             // 空闲：本拍变化先锁定快照，下一拍从请求阶段发送。
             W_IDLE: begin
-                if (current_status != published_status && session_pause !== 1'b1) begin
+                if (current_status != published_status && session_pause !== 1'b1 && write_error !== 1'b1) begin
                     write_state_next = W_REQUEST;
                 end
             end
@@ -300,7 +304,7 @@ module capture_ring_manager #(
             case (write_state)
                 // 第一个完成事务释放初始化屏障，之后的事务提交状态快照。
                 W_RESPONSE: begin
-                    if (!meta_wbusy) begin
+                    if (!meta_wbusy && write_error !== 1'b1) begin
                         if (flag_ack_initializing) begin
                             flag_ack_initializing <= 1'b0;
                             ack_initialized       <= 1'b1;

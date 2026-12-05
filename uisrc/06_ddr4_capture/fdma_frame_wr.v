@@ -72,7 +72,9 @@ module fdma_frame_wr #(
     input       [31:0]        cfg_slot_bytes  , // 新槽跨度，等于有效帧字节数
     input       [31:0]        cfg_last_addr   , // 新环最后一槽起始地址
     input       [31:0]        cfg_start_addr   , // 按累计帧序号计算的下一槽地址
-    output      [63:0]        produced_total     // 完整累计已提交帧数
+    output      [63:0]        produced_total  ,  // 完整累计已提交帧数
+    input                    fdma_werror     ,  // 当前事务出现非OKAY写应答
+    output                   write_error        // 错误锁存到采集复位
 );
 
     //-------------配置参数区域-------------//
@@ -103,6 +105,14 @@ module fdma_frame_wr #(
     reg       [31:0]                     active_last_addr    ; // 当前环最后一槽地址
     reg       [15:0]                     active_frame_beats  ; // 当前有效的块长度
     reg                                  zero_fill_active    ; // 故障且 FIFO 耗尽后的补零模式
+    reg                                  write_error_o       ; // 写应答错误不允许正常发布
+    wire                                 response_error      ; // 旧实例未连接时保持旧合同
+    assign response_error = fdma_werror === 1'b1;
+    assign write_error    = write_error_o;
+    always @(posedge clk) begin
+        if (!rstn) write_error_o <= 1'b0;
+        else if (response_error) write_error_o <= 1'b1;
+    end
 
     //---------------标志信号---------------//
     // 配置、准入与事务进展条件。
@@ -132,7 +142,7 @@ module fdma_frame_wr #(
                               (cfg_frame_beats != 0) &&
                               (RUNTIME_GEOMETRY ? (cfg_slot_bytes == {11'd0, cfg_frame_beats, 5'd0}) :
                                                   (cfg_frame_beats <= SLOT_BYTES / 32));
-    assign frame_invalid    = source_fault || write_timeout_o;           // 源故障或写超时均禁止发布
+    assign frame_invalid    = source_fault || write_timeout_o || write_error_o || response_error;
     assign can_start_frame  = !frame_invalid && !fifo_empty && !fdma_wbusy; // 新请求的准入条件
     assign request_accepted = fdma_wareq && fdma_wbusy;                  // busy 确认已接单
     assign data_accepted    = fdma_wvalid && fdma_wready;                // 发送拍实际被接受

@@ -1,0 +1,4138 @@
+{
+  "name": "polarization_xy",
+  "modules": [
+    {
+      "name": "top",
+      "rtl_path": "uisrc/01_rtl/top.v",
+      "feature": "polarization_xy",
+      "description": "双偏振顶层集成",
+      "parameters": [],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "sys_clk_p",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "来自板卡时钟，（差分100mhz）"
+          },
+          {
+            "name": "sys_clk_n",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "sys_clk_n"
+          },
+          {
+            "name": "jesd_clk_p",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "glbclk 用于core_clk,来自lmk 250mhz"
+          },
+          {
+            "name": "jesd_clk_n",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "jesd_clk_n"
+          },
+          {
+            "name": "jesd_sysref_p",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "子类1同步 脉冲模式 来自lmk 7.8125mhz"
+          },
+          {
+            "name": "jesd_sysref_n",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "jesd_sysref_n"
+          },
+          {
+            "name": "GTH_REFCLK_P",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "refclk 用于物理层的GT 来自lmk 250mhz"
+          },
+          {
+            "name": "GTH_REFCLK_N",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "GTH_REFCLK_N"
+          },
+          {
+            "name": "GTH_RXP",
+            "direction": "input",
+            "width": "[   3: 0]",
+            "role": "interface",
+            "description": "4lane  serdes速率10ghz"
+          },
+          {
+            "name": "GTH_RXN",
+            "direction": "input",
+            "width": "[   3: 0]",
+            "role": "interface",
+            "description": "GTH_RXN"
+          },
+          {
+            "name": "LMK04828_SPI_CS",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "lmk配置"
+          },
+          {
+            "name": "LMK04828_SPI_RESET",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "LMK04828_SPI_RESET"
+          },
+          {
+            "name": "LMK04828_SPI_CLK",
+            "direction": "output",
+            "width": 1,
+            "role": "clock",
+            "description": "LMK04828_SPI_CLK"
+          },
+          {
+            "name": "LMK04828_SPI_SDIO",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "LMK04828_SPI_SDIO"
+          },
+          {
+            "name": "LMK04828_SYNC",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "LMK04828_SYNC"
+          },
+          {
+            "name": "LMK04828_LD1",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "lmk pll 锁定指示"
+          },
+          {
+            "name": "LMK04828_LD2",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "lmk pll 锁定指示"
+          },
+          {
+            "name": "AD9694_SYNC1_P",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "yxw9694两个链路的sync"
+          },
+          {
+            "name": "AD9694_SYNC2_P",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "output                              AD9694_SYNC1_N             ,"
+          },
+          {
+            "name": "AD9694_SPI_SCLK",
+            "direction": "output",
+            "width": 1,
+            "role": "clock",
+            "description": "yxw9694配置"
+          },
+          {
+            "name": "AD9694_SPI_CS",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "output                              AD9694_SYNC2_N             ,"
+          },
+          {
+            "name": "AD9694_SPI_SDIO",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "output                              AD9694_SYNC2_N             ,"
+          },
+          {
+            "name": "AD9694_SPI_PDWN",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "output                              AD9694_SYNC2_N             ,"
+          },
+          {
+            "name": "sync_fpga",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "J8外部同步脉冲输入，AC13/Bank84"
+          },
+          {
+            "name": "pcie_rxp",
+            "direction": "input",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "pcie_rxn",
+            "direction": "input",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "pcie_txp",
+            "direction": "output",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "pcie_txn",
+            "direction": "output",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "pcie_refclk_p",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "pcie_refclk_n",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "pcie_perst_n",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "PCIe Gen3 x8，lane 下标与板卡连接器编号一致。"
+          },
+          {
+            "name": "ddr4_rtl_0_adr",
+            "direction": "output",
+            "width": "[16:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_adr"
+          },
+          {
+            "name": "ddr4_rtl_0_ba",
+            "direction": "output",
+            "width": "[1:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_ba"
+          },
+          {
+            "name": "ddr4_rtl_0_bg",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_bg"
+          },
+          {
+            "name": "ddr4_rtl_0_ck_c",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_ck_c"
+          },
+          {
+            "name": "ddr4_rtl_0_ck_t",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_ck_t"
+          },
+          {
+            "name": "ddr4_rtl_0_cke",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_cke"
+          },
+          {
+            "name": "ddr4_rtl_0_cs_n",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_cs_n"
+          },
+          {
+            "name": "ddr4_rtl_0_dm_n",
+            "direction": "inout",
+            "width": "[3:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dm_n"
+          },
+          {
+            "name": "ddr4_rtl_0_dq",
+            "direction": "inout",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dq"
+          },
+          {
+            "name": "ddr4_rtl_0_dqs_c",
+            "direction": "inout",
+            "width": "[3:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dqs_c"
+          },
+          {
+            "name": "ddr4_rtl_0_dqs_t",
+            "direction": "inout",
+            "width": "[3:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dqs_t"
+          },
+          {
+            "name": "ddr4_rtl_0_odt",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_odt"
+          },
+          {
+            "name": "ddr4_rtl_0_reset_n",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ddr4_rtl_0_reset_n"
+          },
+          {
+            "name": "ddr4_rtl_0_act_n",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ddr4_rtl_0_act_n"
+          },
+          {
+            "name": "led_pcie_link",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "LED1 / D3 / AC16：链路建立"
+          },
+          {
+            "name": "led_pcie_reset_released",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "LED2 / D5 / AE18：PERST# 已释放"
+          }
+        ]
+      },
+      "behavior": [
+        "保留ADC250MHz/PCIe250MHz/UI300MHz与原复位拓扑、CHA DSP时延。",
+        "连接CHB、JESD低8字节错误、完整模式、896位快照、FDMA写错误。全局B错误只由基础UI复位清除。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "双偏振顶层集成",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "jesd_rx_unpack",
+      "rtl_path": "uisrc/01_rtl/jesd_rx_unpack.v",
+      "feature": "polarization_xy",
+      "description": "JESD数据和错误对齐",
+      "parameters": [],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "I_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "glblclk，250 MHz"
+          },
+          {
+            "name": "I_rx_tdata",
+            "direction": "input",
+            "width": "[ 127: 0]",
+            "role": "interface",
+            "description": "2 x 64bit link"
+          },
+          {
+            "name": "I_rx_tvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "只用于产生 O_data_valid，不参与数据通路"
+          },
+          {
+            "name": "O_data_valid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "与样点同延迟（2 拍）"
+          },
+          {
+            "name": "O_cha_s0",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_cha_s0"
+          },
+          {
+            "name": "O_cha_s1",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_cha_s1"
+          },
+          {
+            "name": "O_chb_s0",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_chb_s0"
+          },
+          {
+            "name": "O_chb_s1",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_chb_s1"
+          },
+          {
+            "name": "O_chc_s0",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_chc_s0"
+          },
+          {
+            "name": "O_chc_s1",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_chc_s1"
+          },
+          {
+            "name": "O_chd_s0",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_chd_s0"
+          },
+          {
+            "name": "O_chd_s1",
+            "direction": "output",
+            "width": "[ 13: 0]",
+            "role": "interface",
+            "description": "O_chd_s1"
+          },
+          {
+            "name": "I_frame_error",
+            "direction": "input",
+            "width": "[ 15: 0]",
+            "role": "interface",
+            "description": "PG242字节错误比对应rx_tdata早一拍"
+          },
+          {
+            "name": "O_sample_error",
+            "direction": "output",
+            "width": "[ 15: 0]",
+            "role": "interface",
+            "description": "与两级解包输出样点同拍"
+          }
+        ]
+      },
+      "behavior": [
+        "字节交换和取高14位共两级；数据与valid流水不变。",
+        "错误提前rx_tdata一拍，另用三级寄存与最终样点对齐；每个时钟推进，包括valid=0。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "JESD数据和错误对齐",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "I_clk",
+                "wave": "p......."
+              },
+              {
+                "name": "I_frame_error",
+                "wave": "010....."
+              },
+              {
+                "name": "rx_data_error_tag",
+                "wave": "0.10...."
+              },
+              {
+                "name": "O_sample_error",
+                "wave": "0...10.."
+              },
+              {
+                "name": "output_sample_tag",
+                "wave": "0...10.."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ui_FDMA",
+      "rtl_path": "uisrc/03_ip/ui_FDMA/ui_FDMA.v",
+      "feature": "polarization_xy",
+      "description": "FDMA写应答错误反馈",
+      "parameters": [
+        {
+          "name": "M_AXI_ID_WIDTH",
+          "default": "1",
+          "description": "ID位宽，demo中没用到"
+        },
+        {
+          "name": "M_AXI_ID",
+          "default": "0",
+          "description": "ID，demo中没用到"
+        },
+        {
+          "name": "M_AXI_ADDR_WIDTH",
+          "default": "32",
+          "description": "内存地址位宽"
+        },
+        {
+          "name": "M_AXI_DATA_WIDTH",
+          "default": "256",
+          "description": "AXI总线的数据位宽"
+        },
+        {
+          "name": "M_AXI_BUSRT_LEN",
+          "default": "128",
+          "description": "AXI总线的burst大小，本设计最大支持256"
+        },
+        {
+          "name": "M_AXI_OUTSTANDING",
+          "default": "4",
+          "description": "读写通道outstanding在途事务深度"
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "I_fdma_waddr",
+            "direction": "input",
+            "width": "[M_AXI_ADDR_WIDTH-1:0]",
+            "role": "interface",
+            "description": "FDMA写通道地址"
+          },
+          {
+            "name": "I_fdma_wareq",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA写通道请求"
+          },
+          {
+            "name": "I_fdma_wsize",
+            "direction": "input",
+            "width": "[15:0]",
+            "role": "interface",
+            "description": "FDMA写通道一次FDMA的传输大小"
+          },
+          {
+            "name": "O_fdma_wbusy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA处于BUSY状态，AXI总线正在写操作"
+          },
+          {
+            "name": "I_fdma_wdata",
+            "direction": "input",
+            "width": "[M_AXI_DATA_WIDTH-1:0]",
+            "role": "interface",
+            "description": "FDMA写数据"
+          },
+          {
+            "name": "I_fdma_wvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA写数据有效(用户->FDMA)"
+          },
+          {
+            "name": "O_fdma_wready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA写准备好，用户可以写数据(FDMA->用户)"
+          },
+          {
+            "name": "I_fdma_raddr",
+            "direction": "input",
+            "width": "[M_AXI_ADDR_WIDTH-1:0]",
+            "role": "interface",
+            "description": "FDMA读通道地址"
+          },
+          {
+            "name": "I_fdma_rareq",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA读通道请求"
+          },
+          {
+            "name": "I_fdma_rsize",
+            "direction": "input",
+            "width": "[15:0]",
+            "role": "interface",
+            "description": "FDMA读通道一次FDMA的传输大小"
+          },
+          {
+            "name": "O_fdma_rbusy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA处于BUSY状态，AXI总线正在读操作"
+          },
+          {
+            "name": "O_fdma_rdata",
+            "direction": "output",
+            "width": "[M_AXI_DATA_WIDTH-1:0]",
+            "role": "interface",
+            "description": "FDMA读数据"
+          },
+          {
+            "name": "O_fdma_rvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA读有效(FDMA->用户)"
+          },
+          {
+            "name": "I_fdma_rready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA读准备好，用户可以读数据(用户->FDMA)"
+          },
+          {
+            "name": "M_AXI_ACLK",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "M_AXI_ACLK"
+          },
+          {
+            "name": "M_AXI_ARESETN",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_ARESETN"
+          },
+          {
+            "name": "M_AXI_AWID",
+            "direction": "output",
+            "width": "[M_AXI_ID_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_AWID"
+          },
+          {
+            "name": "M_AXI_AWADDR",
+            "direction": "output",
+            "width": "[M_AXI_ADDR_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_AWADDR"
+          },
+          {
+            "name": "M_AXI_AWLEN",
+            "direction": "output",
+            "width": "[7 : 0]",
+            "role": "interface",
+            "description": "M_AXI_AWLEN"
+          },
+          {
+            "name": "M_AXI_AWSIZE",
+            "direction": "output",
+            "width": "[2 : 0]",
+            "role": "interface",
+            "description": "M_AXI_AWSIZE"
+          },
+          {
+            "name": "M_AXI_AWBURST",
+            "direction": "output",
+            "width": "[1 : 0]",
+            "role": "reset",
+            "description": "M_AXI_AWBURST"
+          },
+          {
+            "name": "M_AXI_AWLOCK",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_AWLOCK"
+          },
+          {
+            "name": "M_AXI_AWCACHE",
+            "direction": "output",
+            "width": "[3 : 0]",
+            "role": "interface",
+            "description": "M_AXI_AWCACHE"
+          },
+          {
+            "name": "M_AXI_AWPROT",
+            "direction": "output",
+            "width": "[2 : 0]",
+            "role": "interface",
+            "description": "M_AXI_AWPROT"
+          },
+          {
+            "name": "M_AXI_AWQOS",
+            "direction": "output",
+            "width": "[3 : 0]",
+            "role": "interface",
+            "description": "M_AXI_AWQOS"
+          },
+          {
+            "name": "M_AXI_AWVALID",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_AWVALID"
+          },
+          {
+            "name": "M_AXI_AWREADY",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_AWREADY"
+          },
+          {
+            "name": "M_AXI_WDATA",
+            "direction": "output",
+            "width": "[M_AXI_DATA_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_WDATA"
+          },
+          {
+            "name": "M_AXI_WSTRB",
+            "direction": "output",
+            "width": "[M_AXI_DATA_WIDTH/8-1:0]",
+            "role": "interface",
+            "description": "M_AXI_WSTRB"
+          },
+          {
+            "name": "M_AXI_WLAST",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_WLAST"
+          },
+          {
+            "name": "M_AXI_WVALID",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_WVALID"
+          },
+          {
+            "name": "M_AXI_WREADY",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_WREADY"
+          },
+          {
+            "name": "M_AXI_BID",
+            "direction": "input",
+            "width": "[M_AXI_ID_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_BID"
+          },
+          {
+            "name": "M_AXI_BRESP",
+            "direction": "input",
+            "width": "[1 : 0]",
+            "role": "interface",
+            "description": "M_AXI_BRESP"
+          },
+          {
+            "name": "M_AXI_BVALID",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_BVALID"
+          },
+          {
+            "name": "M_AXI_BREADY",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_BREADY"
+          },
+          {
+            "name": "M_AXI_ARID",
+            "direction": "output",
+            "width": "[M_AXI_ID_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_ARID"
+          },
+          {
+            "name": "M_AXI_ARADDR",
+            "direction": "output",
+            "width": "[M_AXI_ADDR_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_ARADDR"
+          },
+          {
+            "name": "M_AXI_ARLEN",
+            "direction": "output",
+            "width": "[7 : 0]",
+            "role": "interface",
+            "description": "M_AXI_ARLEN"
+          },
+          {
+            "name": "M_AXI_ARSIZE",
+            "direction": "output",
+            "width": "[2 : 0]",
+            "role": "interface",
+            "description": "M_AXI_ARSIZE"
+          },
+          {
+            "name": "M_AXI_ARBURST",
+            "direction": "output",
+            "width": "[1 : 0]",
+            "role": "reset",
+            "description": "M_AXI_ARBURST"
+          },
+          {
+            "name": "M_AXI_ARLOCK",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_ARLOCK"
+          },
+          {
+            "name": "M_AXI_ARCACHE",
+            "direction": "output",
+            "width": "[3 : 0]",
+            "role": "interface",
+            "description": "M_AXI_ARCACHE"
+          },
+          {
+            "name": "M_AXI_ARPROT",
+            "direction": "output",
+            "width": "[2 : 0]",
+            "role": "interface",
+            "description": "M_AXI_ARPROT"
+          },
+          {
+            "name": "M_AXI_ARQOS",
+            "direction": "output",
+            "width": "[3 : 0]",
+            "role": "interface",
+            "description": "M_AXI_ARQOS"
+          },
+          {
+            "name": "M_AXI_ARVALID",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_ARVALID"
+          },
+          {
+            "name": "M_AXI_ARREADY",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_ARREADY"
+          },
+          {
+            "name": "M_AXI_RID",
+            "direction": "input",
+            "width": "[M_AXI_ID_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_RID"
+          },
+          {
+            "name": "M_AXI_RDATA",
+            "direction": "input",
+            "width": "[M_AXI_DATA_WIDTH-1:0]",
+            "role": "interface",
+            "description": "M_AXI_RDATA"
+          },
+          {
+            "name": "M_AXI_RRESP",
+            "direction": "input",
+            "width": "[1 : 0]",
+            "role": "interface",
+            "description": "M_AXI_RRESP"
+          },
+          {
+            "name": "M_AXI_RLAST",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_RLAST"
+          },
+          {
+            "name": "M_AXI_RVALID",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_RVALID"
+          },
+          {
+            "name": "M_AXI_RREADY",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "M_AXI_RREADY"
+          },
+          {
+            "name": "O_fdma_werror",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "本事务非OKAY应答，保持至下一请求接单"
+          }
+        ]
+      },
+      "behavior": [
+        "保持原4KiB突发边界、outstanding及请求/数据握手。",
+        "非OKAY的B握手当拍反馈并锁存，直到下个请求接单。已发事务继续送足W并收齐B。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "FDMA写应答错误反馈",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "window_capture_writer",
+      "rtl_path": "uisrc/06_ddr4_capture/window_capture_writer.v",
+      "feature": "polarization_xy",
+      "description": "双偏振RAW窗口采集",
+      "parameters": [
+        {
+          "name": "FRAME_BEATS",
+          "default": "157",
+          "description": "默认10us幅相窗口的256 bit拍数"
+        },
+        {
+          "name": "SLOT_BYTES",
+          "default": "5024",
+          "description": "默认1250点幅相，末拍补齐32字节"
+        },
+        {
+          "name": "N_FRAMES",
+          "default": "427236",
+          "description": "默认幅相布局的环形数据槽数量"
+        },
+        {
+          "name": "FRAME_BASE",
+          "default": "32'h0010_0000",
+          "description": "第一个数据槽的字节地址"
+        },
+        {
+          "name": "STALL_CYCLES",
+          "default": "333250",
+          "description": "写事务连续无进展周期上限"
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "clk_adc",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "相邻两个幅相样点的处理时钟"
+          },
+          {
+            "name": "rstn_adc",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "ADC 域低有效同步复位"
+          },
+          {
+            "name": "enable",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "武装电平；撤销后完成已开始的窗口"
+          },
+          {
+            "name": "sync_fpga",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "J8 异步同步脉冲，识别上升沿"
+          },
+          {
+            "name": "cfg_samples_adc",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前运行固定的窗口样点数"
+          },
+          {
+            "name": "cfg_delay_adc",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "同步沿之后增加的4ns延迟周期数"
+          },
+          {
+            "name": "cfg_slot_count_adc",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前紧密环容量"
+          },
+          {
+            "name": "valid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "本拍相邻两个幅相样点同时有效"
+          },
+          {
+            "name": "mag0",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "第一路幅度"
+          },
+          {
+            "name": "ph0",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "第一路相位"
+          },
+          {
+            "name": "mag1",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "第二路幅度"
+          },
+          {
+            "name": "ph1",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "第二路相位"
+          },
+          {
+            "name": "ui_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "FIFO 读端及 FDMA 写入时钟"
+          },
+          {
+            "name": "ui_rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "UI 域低有效同步复位"
+          },
+          {
+            "name": "cfg_apply_ui",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "排空后提交写端运行时几何"
+          },
+          {
+            "name": "cfg_samples_ui",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "窗口样点数，按8点对齐"
+          },
+          {
+            "name": "cfg_slot_bytes_ui",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "一个窗口的字节数"
+          },
+          {
+            "name": "cfg_first_addr_ui",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "reset",
+            "description": "累计帧游标所对应的下一个写地址"
+          },
+          {
+            "name": "cfg_last_addr_ui",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前环最后一槽的起始地址"
+          },
+          {
+            "name": "consumed_blocks_ui",
+            "direction": "input",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "主机已消费块数，允许一次前进多个块"
+          },
+          {
+            "name": "fdma_waddr",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "当前环形槽起始字节地址"
+          },
+          {
+            "name": "fdma_wareq",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "持续请求，等待 busy 接单"
+          },
+          {
+            "name": "fdma_wsize",
+            "direction": "output",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "本块长度，单位为 256 bit 拍"
+          },
+          {
+            "name": "fdma_wbusy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "写事务在途，拉低表示应答结束"
+          },
+          {
+            "name": "fdma_wdata",
+            "direction": "output",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "当前发送数据拍"
+          },
+          {
+            "name": "fdma_wvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前拍有效，与 ready 同高才传输"
+          },
+          {
+            "name": "fdma_wready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA 本拍接受数据"
+          },
+          {
+            "name": "st_frame_wr_cnt",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "已写完并允许发布的累计块数"
+          },
+          {
+            "name": "st_fifo_overflow",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "FIFO 溢出故障，锁存后同步到 UI 域"
+          },
+          {
+            "name": "st_sample_gap",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "块内源样点缺拍故障，锁存到复位"
+          },
+          {
+            "name": "st_capture_active",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ADC 块采集进行中，同步到 UI 域"
+          },
+          {
+            "name": "st_write_timeout",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "底层写事务无进展超时"
+          },
+          {
+            "name": "st_ring_full",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "环满锁存，需显式停启并已有空槽才能恢复"
+          },
+          {
+            "name": "st_idle",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "整链连续四个 UI 周期确认空闲"
+          },
+          {
+            "name": "st_armed",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前可以接受新的外部同步沿"
+          },
+          {
+            "name": "st_trigger_overrun",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "窗口/延迟阶段出现额外同步沿"
+          },
+          {
+            "name": "st_writer_state",
+            "direction": "output",
+            "width": "[  1:0]",
+            "role": "interface",
+            "description": "底层写入状态，保留原有调试编码"
+          },
+          {
+            "name": "cfg_raw_adc_adc",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "START握手提交的模式，整个采集段保持"
+          },
+          {
+            "name": "raw_adc_valid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "JESD解包后的有效标志，与原始样点同拍"
+          },
+          {
+            "name": "raw_adc_sample0",
+            "direction": "input",
+            "width": "[ 13:0]",
+            "role": "interface",
+            "description": "CHA较早的14位补码样点"
+          },
+          {
+            "name": "raw_adc_sample1",
+            "direction": "input",
+            "width": "[ 13:0]",
+            "role": "interface",
+            "description": "CHA紧随其后的14位补码样点"
+          },
+          {
+            "name": "session_pause",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "停止消费游标的新跨域发送"
+          },
+          {
+            "name": "cursor_idle",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "上一次消费握手已完整结束"
+          },
+          {
+            "name": "produced_total",
+            "direction": "output",
+            "width": "[63:0]",
+            "role": "interface",
+            "description": "完整提交计数"
+          },
+          {
+            "name": "cfg_raw_xy_adc",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "双偏振交织模式，覆盖单路选择"
+          },
+          {
+            "name": "raw_adc_y_sample0",
+            "direction": "input",
+            "width": "[13:0]",
+            "role": "interface",
+            "description": "CHB较早样点"
+          },
+          {
+            "name": "raw_adc_y_sample1",
+            "direction": "input",
+            "width": "[13:0]",
+            "role": "interface",
+            "description": "CHB紧随样点"
+          },
+          {
+            "name": "raw_adc_error",
+            "direction": "input",
+            "width": "[ 7:0]",
+            "role": "interface",
+            "description": "与CHA/CHB解包对齐的字节错误"
+          },
+          {
+            "name": "fdma_werror",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "当前数据事务写应答错误"
+          },
+          {
+            "name": "st_write_error",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "写应答错误锁存"
+          },
+          {
+            "name": "st_fifo_highwater",
+            "direction": "output",
+            "width": "[ 9:0]",
+            "role": "interface",
+            "description": "UI域最近一次握手冻结的高水位"
+          }
+        ]
+      },
+      "behavior": [
+        "模式2每拍输入X0/Y0/X1/Y1，四个ADC时钟打一拍；低位早样点，14位补码符号扩展16位。",
+        "窗口源N每路500MS/s，帧4N字节、N/8拍；源valid及JESD错误逐周期检查，首末周期也阻止坏帧发布。",
+        "环满在J8检测沿判断；通过后延迟到期才预留。STOP取消延迟，已经开始则完成或故障排空。",
+        "实际9位FIFO计数加full得到0..512观测，排除复位full；高水位完整握手跨UI，INIT先暂停并等待握手结束。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "双偏振RAW窗口采集",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clk_adc",
+                "wave": "p......."
+              },
+              {
+                "name": "capture",
+                "wave": "01...0.."
+              },
+              {
+                "name": "pair",
+                "wave": "x====xxx",
+                "data": [
+                  "X0 Y0 X1 Y1",
+                  "X2 Y2 X3 Y3",
+                  "X4 Y4 X5 Y5",
+                  "X6 Y6 X7 Y7"
+                ]
+              },
+              {
+                "name": "packed_pending",
+                "wave": "0....10."
+              },
+              {
+                "name": "fifo_accept",
+                "wave": "0.....10"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "capture_window_config",
+      "rtl_path": "uisrc/06_ddr4_capture/capture_window_config.v",
+      "feature": "polarization_xy",
+      "description": "配置原子提交",
+      "parameters": [
+        {
+          "name": "DATA_BASE",
+          "default": "32'h0010_0000",
+          "description": "数据区起点"
+        },
+        {
+          "name": "DATA_BYTES",
+          "default": "32'h7ff0_0000",
+          "description": "首1MiB之外的完整DDR容量"
+        },
+        {
+          "name": "DEFAULT_SAMPLES",
+          "default": "32'd5000",
+          "description": "默认10us"
+        },
+        {
+          "name": "EXTENDED_CONFIG",
+          "default": "0",
+          "description": "新工程使用完整模式与64位游标"
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "host_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "PCIe AXI-Lite 时钟，主机命令及配置来源"
+          },
+          {
+            "name": "host_rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "主机域低有效同步复位"
+          },
+          {
+            "name": "start_command",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "START 单拍，锁定本次窗口参数"
+          },
+          {
+            "name": "stop_command",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "STOP 单拍，优先撤销运行请求"
+          },
+          {
+            "name": "cfg_samples_host",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "主机样点数，busy 期间由 AXI-Lite 拒绝修改"
+          },
+          {
+            "name": "cfg_delay_host",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "主机触发延迟，单位为 ADC 处理周期"
+          },
+          {
+            "name": "busy_host",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "配置开始至停止排空完成期间保持高"
+          },
+          {
+            "name": "ready_host",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "DDR 邮箱就绪的主机域同步状态"
+          },
+          {
+            "name": "empty_host",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "链路空闲且已发布数据全部被消费"
+          },
+          {
+            "name": "status_host",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "各域状态位同步快照，位定义见 README"
+          },
+          {
+            "name": "ui_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "DDR FDMA 时钟，几何计算及写游标所属域"
+          },
+          {
+            "name": "ui_rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "DDR 域低有效同步复位"
+          },
+          {
+            "name": "ready_ui",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "DDR 邮箱初始化完成且无邮箱通道故障"
+          },
+          {
+            "name": "idle_ui",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "ADC、FIFO 和 FDMA 全链路已经排空"
+          },
+          {
+            "name": "produced_ui",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "已完成写应答的累计正常帧数，低32位"
+          },
+          {
+            "name": "consumed_ui",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "主机已确认接收的累计帧数，低32位"
+          },
+          {
+            "name": "fault_status_ui",
+            "direction": "input",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "溢出、缺拍、超时、环满及邮箱故障位"
+          },
+          {
+            "name": "armed_ui",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "采集端可接受外部同步沿"
+          },
+          {
+            "name": "overrun_ui",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "延迟或窗口内出现额外同步沿"
+          },
+          {
+            "name": "cfg_apply_ui",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "几何稳定后单拍提交给 DDR 写入器"
+          },
+          {
+            "name": "samples_ui",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "已提交的每窗口样点数"
+          },
+          {
+            "name": "slot_bytes_ui",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "已提交的槽跨度；幅相每点4B，原始每点2B并对齐32B"
+          },
+          {
+            "name": "slot_count_ui",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "数据区可容纳的完整窗口数"
+          },
+          {
+            "name": "first_addr_ui",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "reset",
+            "description": "本次 START 的下一帧写地址，保持累计位置"
+          },
+          {
+            "name": "last_addr_ui",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前几何最后一个环槽的起始地址"
+          },
+          {
+            "name": "config_error_ui",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "拒绝不安全或非法配置，保持到下一次 START"
+          },
+          {
+            "name": "config_busy_ui",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "配置计算、握手或退出确认尚未完成"
+          },
+          {
+            "name": "clk_adc",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "250 MHz 样点处理时钟，每拍两个样点"
+          },
+          {
+            "name": "enable_adc",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ADC 配置载荷已确认后才拉高的武装请求"
+          },
+          {
+            "name": "samples_adc",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "握手送达 ADC 域的稳定窗口点数"
+          },
+          {
+            "name": "delay_adc",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "握手送达 ADC 域的稳定延迟周期数"
+          },
+          {
+            "name": "slot_count_adc",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "握手送达 ADC 域的稳定环容量"
+          },
+          {
+            "name": "cfg_raw_adc_host",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "主机选择：0幅相，1原始CHA"
+          },
+          {
+            "name": "raw_adc_ui",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "已提交模式，与DDR槽几何一起生效"
+          },
+          {
+            "name": "raw_adc_adc",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ADC握手载荷中的模式，武装前稳定"
+          },
+          {
+            "name": "session_stopped",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "主机STOP已完成UI状态机退出"
+          },
+          {
+            "name": "session_delay",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "UI域已提交触发延迟"
+          },
+          {
+            "name": "cfg_mode_host",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "完整模式值，0幅相/1单路RAW/2双路RAW"
+          },
+          {
+            "name": "produced_total_ui",
+            "direction": "input",
+            "width": "[63:0]",
+            "role": "interface",
+            "description": "会话权威产生游标"
+          },
+          {
+            "name": "consumed_total_ui",
+            "direction": "input",
+            "width": "[63:0]",
+            "role": "interface",
+            "description": "会话权威消费游标"
+          },
+          {
+            "name": "mode_ui",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "与N/D/几何同边沿提交"
+          },
+          {
+            "name": "mode_adc",
+            "direction": "output",
+            "width": "[ 1:0]",
+            "role": "interface",
+            "description": "ADC握手载荷中的模式"
+          }
+        ]
+      },
+      "behavior": [
+        "EXTENDED_CONFIG=1使用完整32位模式和权威P64/C64；模式/N/D由START原子锁定。",
+        "U_ADDR唯一边沿提交mode/N/D/stride/S/first/last和ADC载荷；同拍快照读完整旧组，下一拍读完整新组。",
+        "改N、模式或D都要求停止排空且P64=C64，提交前复核故障；ADC握手完成后才武装。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "配置原子提交",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "ui_clk",
+                "wave": "p......."
+              },
+              {
+                "name": "commit",
+                "wave": "0..10..."
+              },
+              {
+                "name": "mode_N_D_geometry",
+                "wave": "=...=...",
+                "data": [
+                  "完整旧组",
+                  "完整新组"
+                ]
+              },
+              {
+                "name": "cfg_apply",
+                "wave": "0...10.."
+              },
+              {
+                "name": "enable_adc",
+                "wave": "0......1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "capture_session_control",
+      "rtl_path": "uisrc/06_ddr4_capture/capture_session_control.v",
+      "feature": "polarization_xy",
+      "description": "会话快照和恢复边界",
+      "parameters": [
+        {
+          "name": "TIMEOUT_CYCLES",
+          "default": "1000000",
+          "description": ""
+        },
+        {
+          "name": "EXTENDED_CONFIG",
+          "default": "0",
+          "description": "新工程从完整已提交模式生成快照"
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "host_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "PCIe AXI-Lite时钟"
+          },
+          {
+            "name": "host_rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "PCIe域同步复位"
+          },
+          {
+            "name": "request",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "寄存器提交单拍"
+          },
+          {
+            "name": "request_payload",
+            "direction": "input",
+            "width": "[231:0]",
+            "role": "interface",
+            "description": "seq/op/ACK64/token128"
+          },
+          {
+            "name": "busy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "请求完整往返尚未结束"
+          },
+          {
+            "name": "response",
+            "direction": "output",
+            "width": "[895:0]",
+            "role": "interface",
+            "description": "同拍冻结的28字返回寄存器"
+          },
+          {
+            "name": "ui_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "DDR UI时钟"
+          },
+          {
+            "name": "ui_rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "DDR UI同步复位"
+          },
+          {
+            "name": "adc_clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "ADC处理时钟"
+          },
+          {
+            "name": "stopped",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "配置状态机已完成STOP"
+          },
+          {
+            "name": "capture_idle",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "采样、FIFO和数据写入全部排空"
+          },
+          {
+            "name": "cursor_idle",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "消费位置CDC完整握手已结束"
+          },
+          {
+            "name": "mailbox_idle",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "元数据在途事务已结束"
+          },
+          {
+            "name": "ring_ready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "邮箱初始化已完成"
+          },
+          {
+            "name": "produced",
+            "direction": "input",
+            "width": "[63:0]",
+            "role": "interface",
+            "description": "完整权威产生计数"
+          },
+          {
+            "name": "flags",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "与DDR状态邮箱一致"
+          },
+          {
+            "name": "samples",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "已提交的窗口点数"
+          },
+          {
+            "name": "delay_cycles",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "已提交的延迟"
+          },
+          {
+            "name": "stride",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "DDR帧跨度"
+          },
+          {
+            "name": "slots",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前完整槽数"
+          },
+          {
+            "name": "consumed",
+            "direction": "output",
+            "width": "[63:0]",
+            "role": "interface",
+            "description": "完整权威消费计数"
+          },
+          {
+            "name": "valid_host",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "主机域会话有效标志"
+          },
+          {
+            "name": "pause_ui",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "禁止新增管理事务以等待排空"
+          },
+          {
+            "name": "clear_ui",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "仅采集管理域清理保持电平"
+          },
+          {
+            "name": "clear_host",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "主机域采集配置清理"
+          },
+          {
+            "name": "clear_adc",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ADC域采集管理清理"
+          },
+          {
+            "name": "data_mode",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "唯一提交边沿生效的模式"
+          }
+        ]
+      },
+      "behavior": [
+        "冻结28字896位响应，版本3；word17完整模式，word20..27编码/布局。",
+        "INIT检查停止排空与P=C，暂停消费/统计握手和邮箱，在clear前复核故障并连续确认四UI拍。",
+        "clear前失败保留旧ID/P/C，clear后失败保持无效且不发布新ID。源故障停止排空后允许ACK可信前缀；写错误/超时/邮箱故障返回7。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "会话快照和恢复边界",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "ui_clk",
+                "wave": "p......."
+              },
+              {
+                "name": "pause",
+                "wave": "01......"
+              },
+              {
+                "name": "mailbox_idle",
+                "wave": "0...1..."
+              },
+              {
+                "name": "late_write_error",
+                "wave": "0...1..."
+              },
+              {
+                "name": "clear",
+                "wave": "0......."
+              },
+              {
+                "name": "old_session_id",
+                "wave": "=.......",
+                "data": [
+                  "保持"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fdma_frame_wr",
+      "rtl_path": "uisrc/06_ddr4_capture/fdma_frame_wr.v",
+      "feature": "polarization_xy",
+      "description": "坏帧排空和发布保护",
+      "parameters": [
+        {
+          "name": "N_FRAMES",
+          "default": "1024",
+          "description": "环形数据槽数量"
+        },
+        {
+          "name": "FRAME_BASE",
+          "default": "32'h0100_0000",
+          "description": "首个数据槽的字节地址"
+        },
+        {
+          "name": "FRAME_BEATS",
+          "default": "6400",
+          "description": "复位后的每块 256 bit 拍数"
+        },
+        {
+          "name": "STALL_CYCLES",
+          "default": "333250",
+          "description": "在途连续无进展周期上限"
+        },
+        {
+          "name": "RUNTIME_CONFIG",
+          "default": "0",
+          "description": "非零时允许空闲提交块长度"
+        },
+        {
+          "name": "SLOT_BYTES",
+          "default": "FRAME_BEATS * 32",
+          "description": "相邻数据槽的固定字节跨度"
+        },
+        {
+          "name": "RUNTIME_GEOMETRY",
+          "default": "0",
+          "description": "非零时配置紧密槽地址和跨度"
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "FDMA UI 域时钟"
+          },
+          {
+            "name": "rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "低有效同步复位"
+          },
+          {
+            "name": "source_fault",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "源缺拍或溢出；故障块不得发布"
+          },
+          {
+            "name": "cfg_apply",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FIFO 排空且写端空闲时提交配置"
+          },
+          {
+            "name": "cfg_frame_beats",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "新块长度，单位为 256 bit 拍"
+          },
+          {
+            "name": "fifo_dout",
+            "direction": "input",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "当前队首数据"
+          },
+          {
+            "name": "fifo_empty",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FIFO 为空或尚未退出复位"
+          },
+          {
+            "name": "fifo_rd_en",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前实际数据拍已被 FDMA 接收"
+          },
+          {
+            "name": "frame_wr_cnt",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "已完成且允许主机消费的累计块数"
+          },
+          {
+            "name": "write_timeout",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "无进展超时，锁存到复位"
+          },
+          {
+            "name": "state_debug",
+            "direction": "output",
+            "width": "[  1:0]",
+            "role": "interface",
+            "description": "0 等块、1 等接单、2 送数、3 等应答"
+          },
+          {
+            "name": "fdma_waddr",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "当前槽起始字节地址，事务期间保持"
+          },
+          {
+            "name": "fdma_wareq",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "等待 FDMA 接单的持续请求"
+          },
+          {
+            "name": "fdma_wsize",
+            "direction": "output",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "本块总拍数"
+          },
+          {
+            "name": "fdma_wbusy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "在途标志，拉低表示写应答收齐"
+          },
+          {
+            "name": "fdma_wdata",
+            "direction": "output",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "当前真实数据或故障补零数据"
+          },
+          {
+            "name": "fdma_wvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前发送拍有效"
+          },
+          {
+            "name": "fdma_wready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA 本拍接受数据"
+          },
+          {
+            "name": "cfg_slot_bytes",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "新槽跨度，等于有效帧字节数"
+          },
+          {
+            "name": "cfg_last_addr",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "新环最后一槽起始地址"
+          },
+          {
+            "name": "cfg_start_addr",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "按累计帧序号计算的下一槽地址"
+          },
+          {
+            "name": "produced_total",
+            "direction": "output",
+            "width": "[63:0]",
+            "role": "interface",
+            "description": "完整累计已提交帧数"
+          },
+          {
+            "name": "fdma_werror",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "当前事务出现非OKAY写应答"
+          },
+          {
+            "name": "write_error",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "错误锁存到采集复位"
+          }
+        ]
+      },
+      "behavior": [
+        "未发事务故障主动丢弃FIFO；已发请求保持至busy；已接单先真实残拍，再锁定补零送足承诺长度。",
+        "仅valid且ready推进拍数；全部B收齐且无源故障、超时、锁存或当拍B错误才推进P和槽地址。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "坏帧排空和发布保护",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fdma_write_arbiter",
+      "rtl_path": "uisrc/06_ddr4_capture/fdma_write_arbiter.v",
+      "feature": "polarization_xy",
+      "description": "写端口拥有者和错误归属",
+      "parameters": [],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "FDMA UI 域时钟"
+          },
+          {
+            "name": "rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "低有效同步复位"
+          },
+          {
+            "name": "data_waddr",
+            "direction": "input",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "数据块起始字节地址"
+          },
+          {
+            "name": "data_wsize",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "数据块长度，单位为 256 bit 拍"
+          },
+          {
+            "name": "data_wareq",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "数据块写请求，等待授权和 FDMA 接单"
+          },
+          {
+            "name": "data_wdata",
+            "direction": "input",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "数据块当前发送拍"
+          },
+          {
+            "name": "data_wvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "数据块当前拍有效"
+          },
+          {
+            "name": "data_wbusy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "仅数据通道拥有端口时回传 busy"
+          },
+          {
+            "name": "data_wready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA 接受当前数据块拍的许可，未授权时拉低"
+          },
+          {
+            "name": "meta_waddr",
+            "direction": "input",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "ACK 初始化或状态邮箱字节地址"
+          },
+          {
+            "name": "meta_wareq",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "元数据请求；无主时优先于数据块"
+          },
+          {
+            "name": "meta_wdata",
+            "direction": "input",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "元数据邮箱的一拍内容"
+          },
+          {
+            "name": "meta_wvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "元数据当前拍有效"
+          },
+          {
+            "name": "meta_wbusy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "仅元数据拥有端口时回传 busy"
+          },
+          {
+            "name": "meta_wready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "元数据一拍载荷被接收的许可，等待授权时无效"
+          },
+          {
+            "name": "fdma_waddr",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "当前拥有者提供的写地址"
+          },
+          {
+            "name": "fdma_wsize",
+            "direction": "output",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "数据块长度或元数据固定一拍"
+          },
+          {
+            "name": "fdma_wareq",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前获授权通道的写请求"
+          },
+          {
+            "name": "fdma_wdata",
+            "direction": "output",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "当前获授权通道的数据总线"
+          },
+          {
+            "name": "fdma_wvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前获授权通道的数据有效"
+          },
+          {
+            "name": "fdma_wbusy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "共享写事务进行中"
+          },
+          {
+            "name": "fdma_wready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "共享写数据接收许可"
+          },
+          {
+            "name": "fdma_werror",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "共享事务写应答错误"
+          },
+          {
+            "name": "data_werror",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "数据拥有者的错误反馈"
+          },
+          {
+            "name": "meta_werror",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "元数据拥有者的错误反馈"
+          }
+        ]
+      },
+      "behavior": [
+        "保留NONE/DATA/META及元数据优先、事务不抢占。",
+        "busy/ready/error只回当前拥有者；接单前屏蔽上一笔错误，接单后覆盖到busy下降释放边沿。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "写端口拥有者和错误归属",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "capture_ring_manager",
+      "rtl_path": "uisrc/06_ddr4_capture/capture_ring_manager.v",
+      "feature": "polarization_xy",
+      "description": "诊断邮箱发布",
+      "parameters": [
+        {
+          "name": "BLOCK_BYTES",
+          "default": "1048576",
+          "description": "一个数据块的字节数"
+        },
+        {
+          "name": "BLOCK_COUNT",
+          "default": "2047",
+          "description": "环形数据槽数量"
+        },
+        {
+          "name": "POLL_CYCLES",
+          "default": "30000",
+          "description": "两次 ACK 读取之间的空闲计数周期"
+        },
+        {
+          "name": "TIMEOUT_CYCLES",
+          "default": "300000",
+          "description": "读写各自连续无进展的周期上限"
+        },
+        {
+          "name": "SESSION_MODE",
+          "default": "0",
+          "description": "完整消费位置由会话控制器提供"
+        },
+        {
+          "name": "WINDOW_MODE",
+          "default": "0",
+          "description": "窗口模式使用动态几何和协议号2"
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "clk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "FDMA UI 域时钟"
+          },
+          {
+            "name": "rstn",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "低有效同步复位"
+          },
+          {
+            "name": "produced_blocks",
+            "direction": "input",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "DDR 已提交的累计正常块数"
+          },
+          {
+            "name": "capture_active",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "采集端正在接收一个数据块"
+          },
+          {
+            "name": "capture_idle",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "采集写入链已经排空"
+          },
+          {
+            "name": "capture_faults",
+            "direction": "input",
+            "width": "[  3:0]",
+            "role": "interface",
+            "description": "采集故障位，保留现有状态包布局"
+          },
+          {
+            "name": "command_sequence",
+            "direction": "input",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "主机命令累计序号，写入状态高位"
+          },
+          {
+            "name": "consumed_blocks",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "合法 ACK 确认的累计消费游标"
+          },
+          {
+            "name": "ready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ACK 初始化完成且无邮箱故障"
+          },
+          {
+            "name": "ack_error",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ACK 魔数、版本或消费范围错误"
+          },
+          {
+            "name": "read_timeout",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ACK 读事务无进展超时"
+          },
+          {
+            "name": "write_timeout",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "邮箱写事务无进展超时"
+          },
+          {
+            "name": "meta_waddr",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "ACK 地址 0x00 或状态地址 0x20"
+          },
+          {
+            "name": "meta_wareq",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "持续写请求，等待 busy 接单"
+          },
+          {
+            "name": "meta_wdata",
+            "direction": "output",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "一个完整邮箱数据拍"
+          },
+          {
+            "name": "meta_wvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "本拍元数据有效"
+          },
+          {
+            "name": "meta_wbusy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "元数据写事务进行中"
+          },
+          {
+            "name": "meta_wready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "本拍元数据被接收"
+          },
+          {
+            "name": "fdma_raddr",
+            "direction": "output",
+            "width": "[ 31:0]",
+            "role": "interface",
+            "description": "ACK 邮箱字节地址"
+          },
+          {
+            "name": "fdma_rareq",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "等待接单时保持读请求"
+          },
+          {
+            "name": "fdma_rsize",
+            "direction": "output",
+            "width": "[ 15:0]",
+            "role": "interface",
+            "description": "固定读取一拍"
+          },
+          {
+            "name": "fdma_rready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "当前状态允许接收 ACK 数据"
+          },
+          {
+            "name": "fdma_rbusy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "FDMA 读事务进行中"
+          },
+          {
+            "name": "fdma_rdata",
+            "direction": "input",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "当前读出的 ACK 数据"
+          },
+          {
+            "name": "fdma_rvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "当前读数据有效"
+          },
+          {
+            "name": "window_slot_bytes",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前窗口字节数"
+          },
+          {
+            "name": "window_slot_count",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前环可容纳的完整窗口数"
+          },
+          {
+            "name": "window_flags",
+            "direction": "input",
+            "width": "[4:0]",
+            "role": "interface",
+            "description": "flags[14:10]：armed/overrun/config_error/config_busy/raw_adc"
+          },
+          {
+            "name": "session_consumed",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "会话控制器验证后的消费低位"
+          },
+          {
+            "name": "session_pause",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "初始化期间停止发布新邮箱事务"
+          },
+          {
+            "name": "mailbox_idle",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "已承诺的邮箱事务全部结束"
+          },
+          {
+            "name": "raw_xy_mode",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "双路RAW发布协议号7"
+          },
+          {
+            "name": "write_error",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "任意DDR写应答错误，禁止新邮箱事务"
+          }
+        ]
+      },
+      "behavior": [
+        "双路CAP1协议7，单路RAW5、幅相6；flags.bit15为写错误。",
+        "写错误阻止新邮箱事务及失败初始化ready；已发事务仍完成。SESSION_MODE消费仍由会话提供，禁止DDR ACK轮询。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "诊断邮箱发布",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "axi_lite_reg",
+      "rtl_path": "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg.v",
+      "feature": "polarization_xy",
+      "description": "AXI-Lite接口包装",
+      "parameters": [
+        {
+          "name": "C_S00_AXI_DATA_WIDTH",
+          "default": "32",
+          "description": ""
+        },
+        {
+          "name": "C_S00_AXI_ADDR_WIDTH",
+          "default": "12",
+          "description": ""
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "capture_start",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_start"
+          },
+          {
+            "name": "capture_stop",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_stop"
+          },
+          {
+            "name": "s00_axi_aclk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_aresetn",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_awaddr",
+            "direction": "input",
+            "width": "[C_S00_AXI_ADDR_WIDTH-1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_awprot",
+            "direction": "input",
+            "width": "[2 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_awvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_awready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_wdata",
+            "direction": "input",
+            "width": "[C_S00_AXI_DATA_WIDTH-1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_wstrb",
+            "direction": "input",
+            "width": "[(C_S00_AXI_DATA_WIDTH/8)-1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_wvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_wready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_bresp",
+            "direction": "output",
+            "width": "[1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_bvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_bready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_araddr",
+            "direction": "input",
+            "width": "[C_S00_AXI_ADDR_WIDTH-1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_arprot",
+            "direction": "input",
+            "width": "[2 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_arvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_arready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_rdata",
+            "direction": "output",
+            "width": "[C_S00_AXI_DATA_WIDTH-1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_rresp",
+            "direction": "output",
+            "width": "[1 : 0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_rvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "s00_axi_rready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "window_samples",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "trigger_delay",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "capture_busy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "capture_ready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "capture_empty",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "capture_status",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "Ports of Axi Slave Bus Interface S00_AXI"
+          },
+          {
+            "name": "capture_raw_adc",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "模式输出"
+          },
+          {
+            "name": "session_request",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "命令提交脉冲"
+          },
+          {
+            "name": "session_payload",
+            "direction": "output",
+            "width": "[231:0]",
+            "role": "interface",
+            "description": "操作和会话载荷"
+          },
+          {
+            "name": "session_busy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "完整跨域往返尚未完成"
+          },
+          {
+            "name": "session_response",
+            "direction": "input",
+            "width": "[895:0]",
+            "role": "interface",
+            "description": "完整返回快照"
+          },
+          {
+            "name": "capture_data_mode",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "完整模式选择"
+          }
+        ]
+      },
+      "behavior": [
+        "32位完整模式和896位响应直通到寄存器子模块，无新增时延。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "AXI-Lite接口包装",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "axi_lite_reg_slave_lite_v1_0_S00_AXI",
+      "rtl_path": "ip_repo/axi_lite_reg_1_0/hdl/axi_lite_reg_slave_lite_v1_0_S00_AXI.v",
+      "feature": "polarization_xy",
+      "description": "三模式寄存器和快照读取",
+      "parameters": [
+        {
+          "name": "C_S_AXI_DATA_WIDTH",
+          "default": "32",
+          "description": ""
+        },
+        {
+          "name": "C_S_AXI_ADDR_WIDTH",
+          "default": "12",
+          "description": ""
+        }
+      ],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "capture_start",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "有效 START 写事务产生的单拍命令"
+          },
+          {
+            "name": "capture_stop",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "有效 STOP 写事务产生的单拍命令"
+          },
+          {
+            "name": "S_AXI_ACLK",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "AXI-Lite 所属时钟"
+          },
+          {
+            "name": "S_AXI_ARESETN",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "AXI-Lite 低有效同步复位"
+          },
+          {
+            "name": "S_AXI_AWADDR",
+            "direction": "input",
+            "width": "[C_S_AXI_ADDR_WIDTH-1:0]",
+            "role": "interface",
+            "description": "写寄存器字节偏移，完整译码避免地址别名"
+          },
+          {
+            "name": "S_AXI_AWPROT",
+            "direction": "input",
+            "width": "[2:0]",
+            "role": "interface",
+            "description": "AXI 保护属性，当前寄存器不区分权限"
+          },
+          {
+            "name": "S_AXI_AWVALID",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "写地址有效；与 READY 同周期完成握手"
+          },
+          {
+            "name": "S_AXI_AWREADY",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "写地址可接收；反压期间发送方保持载荷"
+          },
+          {
+            "name": "S_AXI_WDATA",
+            "direction": "input",
+            "width": "[C_S_AXI_DATA_WIDTH-1:0]",
+            "role": "interface",
+            "description": "写入寄存器或命令的32位数据"
+          },
+          {
+            "name": "S_AXI_WSTRB",
+            "direction": "input",
+            "width": "[C_S_AXI_DATA_WIDTH/8-1:0]",
+            "role": "interface",
+            "description": "写数据字节使能，零掩码不改变可写寄存器"
+          },
+          {
+            "name": "S_AXI_WVALID",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "写数据有效；与 READY 同周期完成握手"
+          },
+          {
+            "name": "S_AXI_WREADY",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "写数据可接收；反压期间发送方保持载荷"
+          },
+          {
+            "name": "S_AXI_BRESP",
+            "direction": "output",
+            "width": "[1:0]",
+            "role": "interface",
+            "description": "写响应：合法操作 OKAY，否则 SLVERR"
+          },
+          {
+            "name": "S_AXI_BVALID",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "写响应有效；与 READY 同周期完成握手"
+          },
+          {
+            "name": "S_AXI_BREADY",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "写响应可接收；反压期间发送方保持载荷"
+          },
+          {
+            "name": "S_AXI_ARADDR",
+            "direction": "input",
+            "width": "[C_S_AXI_ADDR_WIDTH-1:0]",
+            "role": "interface",
+            "description": "读寄存器字节偏移，完整译码避免地址别名"
+          },
+          {
+            "name": "S_AXI_ARPROT",
+            "direction": "input",
+            "width": "[2:0]",
+            "role": "interface",
+            "description": "AXI 保护属性，当前寄存器不区分权限"
+          },
+          {
+            "name": "S_AXI_ARVALID",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "读地址有效；与 READY 同周期完成握手"
+          },
+          {
+            "name": "S_AXI_ARREADY",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "读地址可接收；反压期间发送方保持载荷"
+          },
+          {
+            "name": "S_AXI_RDATA",
+            "direction": "output",
+            "width": "[C_S_AXI_DATA_WIDTH-1:0]",
+            "role": "interface",
+            "description": "寄存器读取快照，反压期间保持"
+          },
+          {
+            "name": "S_AXI_RRESP",
+            "direction": "output",
+            "width": "[1:0]",
+            "role": "interface",
+            "description": "读响应：合法映射 OKAY，否则 SLVERR"
+          },
+          {
+            "name": "S_AXI_RVALID",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "读数据有效；与 READY 同周期完成握手"
+          },
+          {
+            "name": "S_AXI_RREADY",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "读数据可接收；反压期间发送方保持载荷"
+          },
+          {
+            "name": "window_samples",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前窗口样点数，复位5000点"
+          },
+          {
+            "name": "trigger_delay",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "当前触发延迟，单位4ns，复位0"
+          },
+          {
+            "name": "capture_busy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "配置、武装、采样或排空未结束"
+          },
+          {
+            "name": "capture_ready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "DDR 邮箱已就绪"
+          },
+          {
+            "name": "capture_empty",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "已发布帧全部消费且采集链空闲"
+          },
+          {
+            "name": "capture_status",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "主机时钟域状态快照，供0x10读取"
+          },
+          {
+            "name": "capture_raw_adc",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "模式输出"
+          },
+          {
+            "name": "session_request",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "命令提交脉冲"
+          },
+          {
+            "name": "session_payload",
+            "direction": "output",
+            "width": "[231:0]",
+            "role": "interface",
+            "description": "序号32 操作8 会话128 ACK64"
+          },
+          {
+            "name": "session_busy",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "跨域请求正在执行"
+          },
+          {
+            "name": "session_response",
+            "direction": "input",
+            "width": "[895:0]",
+            "role": "interface",
+            "description": "二十八个只读返回字"
+          },
+          {
+            "name": "capture_data_mode",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "完整模式寄存器"
+          }
+        ]
+      },
+      "behavior": [
+        "WSTRB合并后完整校验mode=0/1/2；高位非法值不得截断。",
+        "mode/N/D改变要求非busy且empty，拒绝保留旧值。0x28/2C/30能力为3/28/7；0x80..EC覆盖28字，R反压期间保持数据和响应。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "三模式寄存器和快照读取",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "system_wrapper",
+      "rtl_path": "project_1.gen/sources_1/bd/system/hdl/system_wrapper.v",
+      "feature": "polarization_xy",
+      "description": "BD外部接口包装",
+      "parameters": [],
+      "interfaces": {
+        "ports": [
+          {
+            "name": "O_fdma_werror_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "O_fdma_werror_0"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_raddr",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_raddr"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_rareq",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_rareq"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_rready",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_rready"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_rsize",
+            "direction": "input",
+            "width": "[15:0]",
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_rsize"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_waddr",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_waddr"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_wareq",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_wareq"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_wdata",
+            "direction": "input",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_wdata"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_wsize",
+            "direction": "input",
+            "width": "[15:0]",
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_wsize"
+          },
+          {
+            "name": "S_FDMA_0_i_fdma_wvalid",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_i_fdma_wvalid"
+          },
+          {
+            "name": "S_FDMA_0_o_fdma_rbusy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_o_fdma_rbusy"
+          },
+          {
+            "name": "S_FDMA_0_o_fdma_rdata",
+            "direction": "output",
+            "width": "[255:0]",
+            "role": "interface",
+            "description": "S_FDMA_0_o_fdma_rdata"
+          },
+          {
+            "name": "S_FDMA_0_o_fdma_rvalid",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_o_fdma_rvalid"
+          },
+          {
+            "name": "S_FDMA_0_o_fdma_wbusy",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_o_fdma_wbusy"
+          },
+          {
+            "name": "S_FDMA_0_o_fdma_wready",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "S_FDMA_0_o_fdma_wready"
+          },
+          {
+            "name": "capture_busy_0",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_busy_0"
+          },
+          {
+            "name": "capture_data_mode_0",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "capture_data_mode_0"
+          },
+          {
+            "name": "capture_empty_0",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_empty_0"
+          },
+          {
+            "name": "capture_raw_adc_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_raw_adc_0"
+          },
+          {
+            "name": "capture_ready_0",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_ready_0"
+          },
+          {
+            "name": "capture_start_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_start_0"
+          },
+          {
+            "name": "capture_status_0",
+            "direction": "input",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "capture_status_0"
+          },
+          {
+            "name": "capture_stop_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "capture_stop_0"
+          },
+          {
+            "name": "ddr4_rtl_0_act_n",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ddr4_rtl_0_act_n"
+          },
+          {
+            "name": "ddr4_rtl_0_adr",
+            "direction": "output",
+            "width": "[16:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_adr"
+          },
+          {
+            "name": "ddr4_rtl_0_ba",
+            "direction": "output",
+            "width": "[1:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_ba"
+          },
+          {
+            "name": "ddr4_rtl_0_bg",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_bg"
+          },
+          {
+            "name": "ddr4_rtl_0_ck_c",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_ck_c"
+          },
+          {
+            "name": "ddr4_rtl_0_ck_t",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_ck_t"
+          },
+          {
+            "name": "ddr4_rtl_0_cke",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_cke"
+          },
+          {
+            "name": "ddr4_rtl_0_cs_n",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_cs_n"
+          },
+          {
+            "name": "ddr4_rtl_0_dm_n",
+            "direction": "inout",
+            "width": "[3:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dm_n"
+          },
+          {
+            "name": "ddr4_rtl_0_dq",
+            "direction": "inout",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dq"
+          },
+          {
+            "name": "ddr4_rtl_0_dqs_c",
+            "direction": "inout",
+            "width": "[3:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dqs_c"
+          },
+          {
+            "name": "ddr4_rtl_0_dqs_t",
+            "direction": "inout",
+            "width": "[3:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_dqs_t"
+          },
+          {
+            "name": "ddr4_rtl_0_odt",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "ddr4_rtl_0_odt"
+          },
+          {
+            "name": "ddr4_rtl_0_reset_n",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "ddr4_rtl_0_reset_n"
+          },
+          {
+            "name": "fdma_rstn",
+            "direction": "output",
+            "width": 1,
+            "role": "reset",
+            "description": "fdma_rstn"
+          },
+          {
+            "name": "msi_enable_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "msi_enable_0"
+          },
+          {
+            "name": "msi_vector_width_0",
+            "direction": "output",
+            "width": "[2:0]",
+            "role": "interface",
+            "description": "msi_vector_width_0"
+          },
+          {
+            "name": "pcie_7x_mgt_rtl_0_rxn",
+            "direction": "input",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "pcie_7x_mgt_rtl_0_rxn"
+          },
+          {
+            "name": "pcie_7x_mgt_rtl_0_rxp",
+            "direction": "input",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "pcie_7x_mgt_rtl_0_rxp"
+          },
+          {
+            "name": "pcie_7x_mgt_rtl_0_txn",
+            "direction": "output",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "pcie_7x_mgt_rtl_0_txn"
+          },
+          {
+            "name": "pcie_7x_mgt_rtl_0_txp",
+            "direction": "output",
+            "width": "[7:0]",
+            "role": "interface",
+            "description": "pcie_7x_mgt_rtl_0_txp"
+          },
+          {
+            "name": "pcie_axi_clk",
+            "direction": "output",
+            "width": 1,
+            "role": "clock",
+            "description": "pcie_axi_clk"
+          },
+          {
+            "name": "pcie_axi_rstn",
+            "direction": "output",
+            "width": 1,
+            "role": "reset",
+            "description": "pcie_axi_rstn"
+          },
+          {
+            "name": "pcie_refclk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "pcie_refclk"
+          },
+          {
+            "name": "pcie_refclk_gt",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "pcie_refclk_gt"
+          },
+          {
+            "name": "reset_rtl_0",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "reset_rtl_0"
+          },
+          {
+            "name": "session_busy_0",
+            "direction": "input",
+            "width": 1,
+            "role": "interface",
+            "description": "session_busy_0"
+          },
+          {
+            "name": "session_payload_0",
+            "direction": "output",
+            "width": "[231:0]",
+            "role": "interface",
+            "description": "session_payload_0"
+          },
+          {
+            "name": "session_request_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "session_request_0"
+          },
+          {
+            "name": "session_response_0",
+            "direction": "input",
+            "width": "[895:0]",
+            "role": "interface",
+            "description": "session_response_0"
+          },
+          {
+            "name": "sysclk",
+            "direction": "input",
+            "width": 1,
+            "role": "clock",
+            "description": "sysclk"
+          },
+          {
+            "name": "sysrst_n",
+            "direction": "input",
+            "width": 1,
+            "role": "reset",
+            "description": "sysrst_n"
+          },
+          {
+            "name": "trigger_delay_0",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "trigger_delay_0"
+          },
+          {
+            "name": "ui_clk",
+            "direction": "output",
+            "width": 1,
+            "role": "clock",
+            "description": "ui_clk"
+          },
+          {
+            "name": "user_lnk_up_0",
+            "direction": "output",
+            "width": 1,
+            "role": "interface",
+            "description": "user_lnk_up_0"
+          },
+          {
+            "name": "usr_irq_ack_0",
+            "direction": "output",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "usr_irq_ack_0"
+          },
+          {
+            "name": "usr_irq_req_0",
+            "direction": "input",
+            "width": "[0:0]",
+            "role": "interface",
+            "description": "usr_irq_req_0"
+          },
+          {
+            "name": "window_samples_0",
+            "direction": "output",
+            "width": "[31:0]",
+            "role": "interface",
+            "description": "window_samples_0"
+          }
+        ]
+      },
+      "behavior": [
+        "由Vivado生成。新增完整模式/写错误外部端口，响应扩为896位；数据路径不添加寄存周期。"
+      ],
+      "clock": {
+        "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
+      },
+      "reset": {
+        "description": "保持既有同步复位、顶层复位同步器及JESD无复位流水；不因排版改变极性或时延。"
+      },
+      "constraints": [
+        "Verilog-2001；保留u_fifo/u_writer层次、原有状态编码和数据流水。"
+      ],
+      "corner_cases": [
+        "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
+      ],
+      "verification_cases": [
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+      ],
+      "timing_diagrams": [
+        {
+          "id": "contract",
+          "title": "BD外部接口包装",
+          "scenario": "contract",
+          "description": "事件顺序示意；跨域确认等待周期可变，精确边沿由模块行为文字及对应自检断言约束。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clock",
+                "wave": "p......."
+              },
+              {
+                "name": "request",
+                "wave": "01.0...."
+              },
+              {
+                "name": "busy",
+                "wave": "0.1...0."
+              },
+              {
+                "name": "transfer",
+                "wave": "0..1.0.."
+              },
+              {
+                "name": "response_error",
+                "wave": "0....1.."
+              },
+              {
+                "name": "published_P",
+                "wave": "=.......",
+                "data": [
+                  "故障事务不发布"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

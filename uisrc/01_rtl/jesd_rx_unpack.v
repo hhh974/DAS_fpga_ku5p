@@ -41,7 +41,9 @@ module jesd_rx_unpack
     output wire [ 13: 0]   O_chc_s0       ,
     output wire [ 13: 0]   O_chc_s1       ,
     output wire [ 13: 0]   O_chd_s0       ,
-    output wire [ 13: 0]   O_chd_s1
+    output wire [ 13: 0]   O_chd_s1        ,
+    input  wire [ 15: 0]   I_frame_error  , // PG242字节错误比对应rx_tdata早一拍
+    output wire [ 15: 0]   O_sample_error   // 与两级解包输出样点同拍
 );
 
     wire [63:0] link0_rx_tdata;
@@ -94,13 +96,21 @@ module jesd_rx_unpack
     // data_valid：与样点同样的 2 拍延迟
     reg vld_d1;
     reg vld_d2;
+    reg [15:0] frame_error_data;   // 一拍后对应接收总线
+    reg [15:0] frame_error_unpack; // 与字节交换寄存器对齐
+    reg [15:0] frame_error_sample; // 与14位输出寄存器对齐
 
     always @(posedge I_clk) begin
         vld_d1 <= I_rx_tvalid;
         vld_d2 <= vld_d1;
+        // 错误按时钟推进，不能用提前一拍的valid作使能。
+        frame_error_data   <= I_frame_error;
+        frame_error_unpack <= frame_error_data;
+        frame_error_sample <= frame_error_unpack;
     end
 
     assign O_data_valid = vld_d2;
+    assign O_sample_error = frame_error_sample;
 
     assign O_cha_s0 = cha_sample0;
     assign O_cha_s1 = cha_sample1;
