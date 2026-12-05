@@ -53,7 +53,9 @@ START 后等待 armed，然后接收 J8 触发。STOP 不清累计游标。
 
 仓库中的历史 Qt 主机与历史 bitstream 保留作旧版本记录；其会话版本 2 客户端
 不能直接控制此版本。使用此 FPGA 必须采用支持上述版本 3、模式 2 和交织格式的主机。
-本次交付范围为 FPGA 源码、接口规格和验证脚本，不包含新版 Qt 可执行文件。
+交付范围为 FPGA 工程、接口规格、验证脚本和完整构建产生的配套 BIT/LTX，
+实际构建结果见[整片构建记录](../verification/POLARIZATION_XY_FULL_BUILD_20261205.md)。
+不包含新版 Qt 可执行文件。
 V3 主机应在 ACK64 前持久化对应 RAW 数据及会话配置快照；ACK 表示这部分数据已经安全保存。
 
 ## 故障与恢复
@@ -94,6 +96,15 @@ FIFO 满会停止采集并禁止坏帧发布。上板需测真实水位、C2H �
 通过准入后到实际采样才预留槽。延迟中 STOP 不预留；窗口已经开始则完成或故障排空。
 
 ## 重建与验证
+
+完整综合、实现和配套位流导出的入口如下。脚本也支持 `synth`、`impl`、`export`
+分阶段续跑；本次实际使用过程及失败重试均保存在整片构建记录中。
+
+```powershell
+E:/2026.1/Vivado/bin/vivado.bat -mode batch -log _report/xy_full.log -journal _report/xy_full.jou -source scripts/build_polarization_bitstream.tcl -tclargs all _report/polarization_xy_full/rebuild
+```
+
+以下为模块展开、数学模型与仿真入口，不能把展开检查视为完整综合或物理实现：
 
 ```powershell
 E:/2026.1/Vivado/bin/vivado.bat -mode batch -source scripts/prepare_polarization_xy.tcl

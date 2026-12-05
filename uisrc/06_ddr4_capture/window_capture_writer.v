@@ -207,6 +207,7 @@ module window_capture_writer #(
     // 保留所有 ASYNC_REG 属性、同步级数以及复位初值。
     (* ASYNC_REG = "TRUE" *) reg       [1:0]     fifo_read_ready_adc_sync  ; // UI 读端可用电平同步至 ADC 域
     (* ASYNC_REG = "TRUE" *) reg       [1:0]     write_timeout_adc_sync    ; // 写超时同步至 ADC 域，停止采样准入
+    (* ASYNC_REG = "TRUE" *) reg       [1:0]     write_error_adc_sync      ; // 写应答错误独立同步，避免首级前出现组合门
     (* ASYNC_REG = "TRUE" *) reg       [1:0]     fifo_overflow_ui_sync     ; // FIFO 溢出同步至 UI 域
     (* ASYNC_REG = "TRUE" *) reg       [1:0]     sample_gap_ui_sync        ; // 源缺拍同步至 UI 域
     (* ASYNC_REG = "TRUE" *) reg       [1:0]     ring_full_ui_sync         ; // 环满状态同步至 UI 域
@@ -254,7 +255,8 @@ module window_capture_writer #(
     // 环容量按开始预留，避免已经采集的块覆盖尚未消费的 DDR 槽。
     assign armed_now_adc            = (capture_state_adc == ST_ARMED) && enable &&
                                       capture_allowed_adc && !ring_full_adc && !trigger_overrun_adc;
-    assign capture_fault_adc        = fifo_overflow_adc || sample_gap_adc || write_timeout_adc_sync[1]; // 三类锁存故障共同禁止新样点进入数据链
+    assign capture_fault_adc        = fifo_overflow_adc || sample_gap_adc ||
+                                      write_timeout_adc_sync[1] || write_error_adc_sync[1]; // 四类故障在 ADC 域合并后禁止新样点
     assign capture_allowed_adc      = fifo_read_ready_adc_sync[1] && !fifo_wr_rst_busy && !capture_fault_adc; // FIFO 两侧已可用且不存在采集故障
     assign raw_xy_adc               = cfg_raw_xy_adc === 1'b1;
     assign selected_valid_adc       = raw_xy_adc ? (raw_adc_valid && !(|raw_adc_error)) :
@@ -387,10 +389,12 @@ module window_capture_writer #(
         if (!rstn_adc) begin
             fifo_read_ready_adc_sync <= 0;
             write_timeout_adc_sync   <= 0;
+            write_error_adc_sync     <= 0;
             source_busy_adc          <= 1'b1; // 复位恢复期间不能提前报告空闲
         end else begin
             fifo_read_ready_adc_sync <= {fifo_read_ready_adc_sync[0], fifo_read_ready_ui};
-            write_timeout_adc_sync   <= {write_timeout_adc_sync[0], st_write_timeout || st_write_error};
+            write_timeout_adc_sync   <= {write_timeout_adc_sync[0], st_write_timeout};
+            write_error_adc_sync     <= {write_error_adc_sync[0], st_write_error};
             source_busy_adc          <= enable || (capture_state_adc == ST_DELAY) || capture_running_adc ||
                                         packed_beat_pending_adc || fifo_wr_rst_busy;
         end

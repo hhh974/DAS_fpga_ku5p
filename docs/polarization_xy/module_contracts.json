@@ -1434,7 +1434,8 @@
         "模式2每拍输入X0/Y0/X1/Y1，四个ADC时钟打一拍；低位早样点，14位补码符号扩展16位。",
         "窗口源N每路500MS/s，帧4N字节、N/8拍；源valid及JESD错误逐周期检查，首末周期也阻止坏帧发布。",
         "环满在J8检测沿判断；通过后延迟到期才预留。STOP取消延迟，已经开始则完成或故障排空。",
-        "实际9位FIFO计数加full得到0..512观测，排除复位full；高水位完整握手跨UI，INIT先暂停并等待握手结束。"
+        "实际9位FIFO计数加full得到0..512观测，排除复位full；高水位完整握手跨UI，INIT先暂停并等待握手结束。",
+        "UI域写超时与写应答错误分别经过两级ADC同步器，再在ADC域合并；首级D输入由源域寄存器直接驱动，两级同步延迟及正常数据通路不变。"
       ],
       "clock": {
         "description": "ADC250MHz、UI300MHz、主机250MHz；按各端口归属使用，跨域等待周期可变。"
@@ -1449,7 +1450,8 @@
         "N=8、5000、251200；64位游标回卷；首末源周期错误；首末B错误；INIT迟到错误。"
       ],
       "verification_cases": [
-        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。"
+        "对应verification自检testbench、旧窗口及会话回归；工程BD校验和相关综合。",
+        "写错误场景在接收至少140拍后注入一拍错误：8个ADC周期内停止采集，625拍完整排空且补零，P不变。"
       ],
       "timing_diagrams": [
         {
@@ -1484,6 +1486,44 @@
               {
                 "name": "fifo_accept",
                 "wave": "0.....10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "write_fault_cdc",
+          "title": "写故障分别同步后在ADC域合并",
+          "scenario": "write_fault_cdc",
+          "description": "源域寄存故障独立经过两级ADC同步器；异步事件采入的首个边沿随相位变化，不额外增加UI寄存延迟。",
+          "wavejson": {
+            "signal": [
+              {
+                "name": "clk_adc",
+                "wave": "p......."
+              },
+              {
+                "name": "st_write_error",
+                "wave": "0.1....."
+              },
+              {
+                "name": "error_sync_first",
+                "wave": "0..1...."
+              },
+              {
+                "name": "error_sync_second",
+                "wave": "0...1..."
+              },
+              {
+                "name": "timeout_sync_second",
+                "wave": "0......."
+              },
+              {
+                "name": "capture_fault_adc",
+                "wave": "0...1..."
+              },
+              {
+                "name": "take_sample_pair_adc",
+                "wave": "1...0..."
               }
             ]
           }

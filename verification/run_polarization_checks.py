@@ -59,7 +59,7 @@ def main():
         execute([str(vendor / "bin/xelab.bat"), top, "glbl", "-s", top + "_sim",
                  "--standalone", "--mt", "off", "-L", "unisims_ver", "-L", "unimacro_ver"],
                 directory, "elaborate")
-        for mode in range(6) if top == "tb_raw_xy_capture" else [None]:
+        for mode in range(7) if top == "tb_raw_xy_capture" else [None]:
             if mode is not None:
                 (directory / "raw_xy_test_mode.mem").write_text(f"{mode:08x}\n", encoding="ascii")
             execute([str(directory / "axsim.bat")], directory,

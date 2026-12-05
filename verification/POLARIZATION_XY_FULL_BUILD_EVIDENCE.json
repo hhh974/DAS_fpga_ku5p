@@ -1,0 +1,1143 @@
+{
+  "build": {
+    "status": "PASS routed timing, coverage, CDC, DRC, skew, BIT and LTX checks",
+    "report_directory": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\attempt_1",
+    "part": "xcku5p-ffvb676-2-i",
+    "bit_header": {
+      "a": "top;COMPRESS=TRUE;UserID=0XFFFFFFFF;Version=2026.1;SW_CRC=74313084;SW_HDR_SHA256=cb759075cbc468a36725195c37577c12f6b6d347905425182ed401a3d7d36b3e",
+      "b": "xcku5p-ffvb676-2-i",
+      "c": "2026/12/06",
+      "d": "05:08:42"
+    },
+    "bit_payload_bytes": 12436520,
+    "files": [
+      {
+        "name": "H7_DAS_RAW_XY_20261205.bit",
+        "bytes": 12436735,
+        "sha256": "1a1c75d78156afb97b8dff36dd299ea7005b4cdf840a072adc96619cfe9eb41c"
+      },
+      {
+        "name": "H7_DAS_RAW_XY_20261205.ltx",
+        "bytes": 115052,
+        "sha256": "7b9dda988a1ffa2be80122334da7b1e564a38e51f14c938fda27ab86bc600bf0"
+      }
+    ],
+    "artifact_completion": {
+      "mode": "vendor_validated_after_bitgen_nonreturn",
+      "native_export_normal_exit": false,
+      "export_process_exit_code": -1,
+      "independent_vendor_exit_code": 0,
+      "payload_bytes_compared": 12436520,
+      "evidence": [
+        {
+          "name": "bitgen_nonreturn_observation.json",
+          "sha256": "c79c5eeaedfc837dc009ed6f4a56e03da4a1d29f10642b662f78307a10021c21"
+        },
+        {
+          "name": "build_export_retry1.log",
+          "sha256": "af9a484aed9516d4d78a5a1144bb3b362cd9f3981cb6b8064779732c60111221"
+        },
+        {
+          "name": "build_validate_bit.log",
+          "sha256": "7c6ae9aaa50494bbbb86e1478058fd4c57cdaaedfe6e6e94acff29f443bf1973"
+        },
+        {
+          "name": "output/H7_DAS_RAW_XY_20261205_recheck.bin",
+          "sha256": "c9b622ec0ecabb58033a15061c577d4c9d4fb2c3d7bcdfb9ccc09efee674dcea"
+        },
+        {
+          "name": "resume_export_inputs.json",
+          "sha256": "de81f638cc8774876f8b68c0baecdd2c76f7264e696b0e1b895ed385fa2c0985"
+        }
+      ]
+    },
+    "timing": {
+      "wns_ns": 0.208,
+      "tns_ns": 0.0,
+      "setup_failing": 0.0,
+      "setup_total": 443320.0,
+      "whs_ns": 0.01,
+      "ths_ns": 0.0,
+      "hold_failing": 0.0,
+      "hold_total": 441608.0,
+      "wpws_ns": 0.0,
+      "tpws_ns": 0.0,
+      "pulse_failing": 0.0,
+      "pulse_total": 150067.0
+    },
+    "timing_coverage": {
+      "no_clock": 0,
+      "constant_clock": 0,
+      "pulse_width_clock": 0,
+      "unconstrained_internal_endpoints": 0,
+      "no_input_delay": 3,
+      "no_output_delay": 8,
+      "multiple_clock": 0,
+      "generated_clocks": 0,
+      "loops": 0,
+      "partial_input_delay": 0,
+      "partial_output_delay": 0,
+      "latch_loops": 0
+    },
+    "cdc": [
+      {
+        "rule": "CDC-3",
+        "severity": "Info",
+        "count": 342
+      },
+      {
+        "rule": "CDC-6",
+        "severity": "Warning",
+        "count": 6
+      },
+      {
+        "rule": "CDC-9",
+        "severity": "Info",
+        "count": 21
+      },
+      {
+        "rule": "CDC-15",
+        "severity": "Warning",
+        "count": 1062
+      }
+    ],
+    "minimum_bus_skew_slack_ns": 2.383,
+    "global_clock_nets_checked": 30,
+    "pcie_watchdog_endpoints_checked": 19,
+    "pcie_watchdog_minimum_setup_slack_ns": 0.881,
+    "pcie_watchdog_minimum_hold_slack_ns": 0.823,
+    "source_base_commit": "56dbe43be4349a12ba944325fc689f2446eddf65",
+    "hardware_source_files_checked": 87,
+    "board_timing_limitations": {
+      "no_input_delay": [
+        "jesd_sysref_p",
+        "pcie_perst_n",
+        "sync_fpga"
+      ],
+      "no_output_delay": [
+        "AD9694_SPI_SCLK",
+        "AD9694_SYNC1_P",
+        "AD9694_SYNC2_P",
+        "LMK04828_SPI_CLK",
+        "LMK04828_SPI_RESET",
+        "ddr4_rtl_0_reset_n",
+        "led_pcie_link",
+        "led_pcie_reset_released"
+      ]
+    },
+    "hardware_verified": false,
+    "native_style_gates_all_passed": false
+  },
+  "repair": {
+    "source_base_commit": "56dbe43be4349a12ba944325fc689f2446eddf65",
+    "timestamp": "2026-12-05T22:04:03.860471+08:00",
+    "repair": "Separate write_error and write_timeout synchronizers; combine only in ADC domain",
+    "independent_cdc": {
+      "before": {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\writer_cdc_before.rpt",
+        "bytes": 6749,
+        "sha256": "e0e889288a70bb391d1d2584178e7e9ac24c2b658735bb5825ff731a31c25b87",
+        "summary": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 18
+          },
+          {
+            "rule": "CDC-10",
+            "severity": "Critical",
+            "count": 1
+          }
+        ]
+      },
+      "after": {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\writer_cdc_after.rpt",
+        "bytes": 6769,
+        "sha256": "37308b25888f992ec2321bbadd99381b73f49f678caeca6cca8d89feb7d1a153",
+        "summary": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 20
+          }
+        ]
+      }
+    },
+    "simulations": [
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_0.log",
+        "bytes": 233,
+        "sha256": "563a04b2b7d662ca36f3699d4cd558b2ac0f5f0e67de7f430e46ea325658ffb5",
+        "result": [
+          "PASS raw XY all lengths, signed interleave, DDR wrap, delay guard, full-at-edge, highwater=4"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_1.log",
+        "bytes": 186,
+        "sha256": "ce33a5e48b36f32e51ed238188fcac4d1e579c47e08731b183c88494bbef7056",
+        "result": [
+          "PASS raw XY fault=1 drain, P unchanged, highwater=0"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_2.log",
+        "bytes": 186,
+        "sha256": "71a75c88813ca39dd2842ce3ab9fe790787e23d82660b83f371d39e902ffee62",
+        "result": [
+          "PASS raw XY fault=2 drain, P unchanged, highwater=0"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_3.log",
+        "bytes": 186,
+        "sha256": "ea06acdda2153c90d65b4759abb614551711146aaa7751b6c4dca08c7df9c649",
+        "result": [
+          "PASS raw XY fault=3 drain, P unchanged, highwater=1"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_4.log",
+        "bytes": 190,
+        "sha256": "352cd62c1a0bcfdcecce0a3adf98bd301530bbb3254036a95566be3e169aae0b",
+        "result": [
+          "PASS raw XY fault=4 drain, P unchanged, highwater=512"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_5.log",
+        "bytes": 186,
+        "sha256": "f1508fac53d17d22faea37690adaca2e06b220c2e1fd220c43249b680d3aff76",
+        "result": [
+          "PASS raw XY fault=5 drain, P unchanged, highwater=0"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_verified\\tb_raw_xy_capture\\simulate_6.log",
+        "bytes": 186,
+        "sha256": "e9074fff52c9e81f04e88ecc45c506f4c84a7b7709460b32778ae1949fcf36c5",
+        "result": [
+          "PASS raw XY fault=6 drain, P unchanged, highwater=4"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_0.log",
+        "bytes": 324,
+        "sha256": "08aebfb7c73010fd3a2943749395ba0463546ace59b4ceda8f4d4fd3715684de",
+        "result": [
+          "PASS: polar/raw/polar, sign extension, tail zero padding, selected-valid, START mode CDC, mode guards, 8/16/24/5000/251200 samples, STOP, ring/ACK/wrap; frames=20 beats=63598"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_1.log",
+        "bytes": 224,
+        "sha256": "20d47744894d375109194e4b74d0c4ac1a5a1b3ebceee1ab1cfafa6dcd43bd78",
+        "result": [
+          "PASS: source valid gap aborts and drains without publishing a malformed trace"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_2.log",
+        "bytes": 238,
+        "sha256": "a092d0b728c266fbd4530798f02393b05da51f017ad1f8efe102aec23e2e4855",
+        "result": [
+          "PASS: real FIFO overflow halts capture, drains the FDMA request and suppresses publication"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_3.log",
+        "bytes": 241,
+        "sha256": "a334e6c84e52bf5baba7ec7e08d612b0646f885f38bf9f74767262cf04800331",
+        "result": [
+          "PASS: FDMA timeout retains the request, drains after recovery and does not publish the trace"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_4.log",
+        "bytes": 237,
+        "sha256": "32fb7edf760abdf3f3fee9965f2aeb4f54e7f6ca3704151622e58b3c6d508e81",
+        "result": [
+          "PASS: in-flight source gap completes the promised FDMA length without publishing the trace"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_5.log",
+        "bytes": 224,
+        "sha256": "f735d02b1f0a510dcf302e6f0db1c395eac3ceaa9fc09a8c8183ef761ee08261",
+        "result": [
+          "PASS: source valid gap aborts and drains without publishing a malformed trace"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_6.log",
+        "bytes": 238,
+        "sha256": "29e8748a14e300dc684ad66d4131efe50be2a260301be3efc09b9a192fac6955",
+        "result": [
+          "PASS: real FIFO overflow halts capture, drains the FDMA request and suppresses publication"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_7.log",
+        "bytes": 241,
+        "sha256": "a83795e5338771d1d550854d5380ea42f8be157247aa2ea748fd0f42d3cc129a",
+        "result": [
+          "PASS: FDMA timeout retains the request, drains after recovery and does not publish the trace"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_8.log",
+        "bytes": 237,
+        "sha256": "4e97baa12321e0a92875676628812390e23fa021157faad9e425190888d1bc5e",
+        "result": [
+          "PASS: in-flight source gap completes the promised FDMA length without publishing the trace"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_legacy_verified\\tb_window_capture\\simulate_mode_9.log",
+        "bytes": 231,
+        "sha256": "23e894c6603648498d89c22590a29c66cc87660f82431456a1b450ba6ac8504a",
+        "result": [
+          "PASS: final discarded source cycle remains mandatory and bad frame is not published"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_session_verified\\tb_capture_adc_reset\\simulate.log",
+        "bytes": 210,
+        "sha256": "67036c839d77c618f2150551a58fe9379aa1a286a1f416fae4d06f57c8fc1767",
+        "result": [
+          "PASS capture ADC reset: 27 checks, INIT edge isolation, stopped-clock assertion and overlap"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_session_verified\\tb_capture_session\\simulate.log",
+        "bytes": 199,
+        "sha256": "261d4357d67e7934f21ce915cfffe39e6e6f0953245f07c8f2abf72102e3fb93",
+        "result": [
+          "PASS tb_capture_session coherent counters, nonce, drain rejection, ACK and timeout"
+        ]
+      },
+      {
+        "path": "D:\\vbuild\\xy_cdc_session_verified\\tb_session_window\\simulate.log",
+        "bytes": 221,
+        "sha256": "41fca41ad4ea5afb364a5a80ccc2e3d92620aeedacd77ddcd0d2988d1ba3fc94",
+        "result": [
+          "PASS tb_session_window real XPM FIFO, INIT, unread protection, raw/polar, DDR addresses and stale ACK"
+        ]
+      }
+    ],
+    "simulation_count": 20,
+    "native_gates": [
+      {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\cdc_fix\\native\\window_capture_writer.json",
+        "bytes": 20175618,
+        "sha256": "bee4a60b1d22e7d0c2ed2c183e777c110fe4b4e86933b9ed645eab5ff9428e02",
+        "source": "D:\\vivado_project\\H7_KU5P_XY\\uisrc\\06_ddr4_capture\\window_capture_writer.v",
+        "delivery_ready": false,
+        "errors": 1349,
+        "strict_warnings": 17,
+        "checks": {
+          "compile": "passed",
+          "ast": "failed",
+          "readability": "failed",
+          "comment": "failed",
+          "naming": "failed",
+          "profile": "passed",
+          "testbench": "not_requested",
+          "toolchain": "not_requested"
+        }
+      },
+      {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\cdc_fix\\native\\tb_raw_xy_capture.json",
+        "bytes": 156981,
+        "sha256": "07e1aea73271dafacb31c387ded82b95ab630b5928823df4d5a43a21029043f1",
+        "source": "D:\\vivado_project\\H7_KU5P_XY\\verification\\tb_raw_xy_capture.v",
+        "delivery_ready": false,
+        "errors": 77,
+        "strict_warnings": 0,
+        "checks": {
+          "compile": "passed",
+          "ast": "passed",
+          "readability": "passed",
+          "comment": "failed",
+          "naming": "passed",
+          "profile": "passed",
+          "testbench": "not_requested",
+          "toolchain": "not_requested"
+        }
+      }
+    ],
+    "fifo_netlist": {
+      "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\cdc_fix\\fifo_256x512_sim_netlist.v",
+      "bytes": 379382,
+      "sha256": "ad473b485c3a08f70ad5ad046ca1879595adf9f10f48383605a2978c90f7f215"
+    },
+    "fifo_checkpoint": {
+      "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\cdc_fix\\fifo_256x512.dcp",
+      "bytes": 229232,
+      "sha256": "23e2f4da7a5d67b03ccbf05ef5e67bde6ebcdbbe7cb12d827eb643a0e62baf63"
+    },
+    "fifo_export_script": {
+      "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\export_cached_fifo.tcl",
+      "bytes": 477,
+      "sha256": "3d5d517a6124983f1cdf744ddf5a2fa7ecfa5ab71994ad362383fa4720cd48bd"
+    },
+    "fifo_export_log": {
+      "path": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\export_cached_fifo_prefixed.log",
+      "bytes": 3427,
+      "sha256": "6a7731e0300f353b6d7982eb854b5cc293adfe0e16731626c2c2d6e01837e345"
+    },
+    "fifo_configuration_match": {
+      "parameters_compared": 168,
+      "active": {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\project_1.srcs\\sources_1\\ip\\fifo_256x512_1\\fifo_256x512.xci",
+        "bytes": 51038,
+        "sha256": "1dfda5c9faf051d5b3b599d85a210849323d1ad7d351497f1fa1435a6923a212"
+      },
+      "cache": {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\project_1.cache\\ip\\2026.1\\1\\f\\1f82dec81eb1a095\\1f82dec81eb1a095.xci",
+        "bytes": 26787,
+        "sha256": "a07c18abc44290bf3dbaddb31ae12fbdeb2a011a4fd1a77ab9fb55ca93f76754"
+      },
+      "equal": true
+    },
+    "hardware_verified": false
+  },
+  "runs": [
+    {
+      "name": "clk_wiz_0_synth_1",
+      "log": {
+        "path": "project_1.runs/clk_wiz_0_synth_1/runme.log",
+        "bytes": 19197,
+        "sha256": "963e771dab6d116a2fe88bc039693dd4031a934bf1453a5a1b4270a42fbfed69"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "cmpy_0_synth_1",
+      "log": {
+        "path": "project_1.runs/cmpy_0_synth_1/runme.log",
+        "bytes": 27005,
+        "sha256": "ff841ac090940dd70eaca67991fe2cb892467bc01eb6daf8345f642aa154a3f5"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "cordic_phase_mag_synth_1",
+      "log": {
+        "path": "project_1.runs/cordic_phase_mag_synth_1/runme.log",
+        "bytes": 31237,
+        "sha256": "ad25e995162011297e0333097a861b9ba61afb912465c4370b7d93da592a6e23"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "dds_compiler_0_synth_1",
+      "log": {
+        "path": "project_1.runs/dds_compiler_0_synth_1/runme.log",
+        "bytes": 32448,
+        "sha256": "73eba7646dc087613ca9ae344beefad16f335eb371a933b976e681f6b64ff201"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-5640",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "dds_compiler_1_synth_1",
+      "log": {
+        "path": "project_1.runs/dds_compiler_1_synth_1/runme.log",
+        "bytes": 32388,
+        "sha256": "6250d3e64793a3b64326c0e426779b598734f31da8c44e0282a45072185b3ab4"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-5640",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "fifo_256x512_synth_1",
+      "log": {
+        "path": "project_1.runs/fifo_256x512_synth_1/runme.log",
+        "bytes": 44273,
+        "sha256": "2a53856f156c8fd52051f20c6404d6b09d8e74dadd60542f9dad9761a96b59d6"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "ila_data_synth_1",
+      "log": {
+        "path": "project_1.runs/ila_data_synth_1/runme.log",
+        "bytes": 76633,
+        "sha256": "cb558f032d769ecddfbdfe57df65a526e4fd4ce9262696ef069c6e0d4deecbf6"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "ila_fdma_synth_1",
+      "log": {
+        "path": "project_1.runs/ila_fdma_synth_1/runme.log",
+        "bytes": 61814,
+        "sha256": "80f1b883e07a13a78bf32754e8e340175b7437ca4235b3e942a5a654b073d0aa"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "impl_1",
+      "log": {
+        "path": "project_1.runs/impl_1/runme.log",
+        "bytes": 116548,
+        "sha256": "102dced977e09af1fa93df23d4c5b1b96dc6575977cda244ce00c098755adc13"
+      },
+      "synthesis_summary": [],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Netlist 29-47",
+          "count": 15
+        },
+        {
+          "severity": "WARNING",
+          "id": "Power 33-332",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Timing 38-436",
+          "count": 2
+        },
+        {
+          "severity": "WARNING",
+          "id": "Vivado_Tcl 4-2057",
+          "count": 36
+        },
+        {
+          "severity": "WARNING",
+          "id": "Vivado_Tcl 4-919",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Vivado_Tcl 4-921",
+          "count": 5
+        },
+        {
+          "severity": "WARNING",
+          "id": "Vivado_Tcl 4-939",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "iq_fir_i_synth_1",
+      "log": {
+        "path": "project_1.runs/iq_fir_i_synth_1/runme.log",
+        "bytes": 155218,
+        "sha256": "8f57d21dc1bf729e28bc484710f8df4dc862d077f6b56cb35110652c7625e470"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "7260"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-5591",
+          "count": 100
+        }
+      ]
+    },
+    {
+      "name": "iq_fir_q_synth_1",
+      "log": {
+        "path": "project_1.runs/iq_fir_q_synth_1/runme.log",
+        "bytes": 155217,
+        "sha256": "d7d0c6de76e1b2e95c2d1f9475b31b4056c335b326552b1c3eca253a8ced888a"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "7260"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-5591",
+          "count": 100
+        }
+      ]
+    },
+    {
+      "name": "jesd204b_phy_rx_synth_1",
+      "log": {
+        "path": "project_1.runs/jesd204b_phy_rx_synth_1/runme.log",
+        "bytes": 56018,
+        "sha256": "fbfd92ba69c541a521f5062a85e114810fa24bac214486f12ced1810df951b80"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "jesd204c_0_synth_1",
+      "log": {
+        "path": "project_1.runs/jesd204c_0_synth_1/runme.log",
+        "bytes": 47380,
+        "sha256": "6f904c73676100424bf3ff90dac6275ca23c32404f0b31a90f06d6069616c30d"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Project 1-498",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-10929",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Vivado 12-584",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "synth_1",
+      "log": {
+        "path": "project_1.runs/synth_1/runme.log",
+        "bytes": 102631,
+        "sha256": "26ef9836da46877c019351e73dda80d255fe3f430a807c1a9ddaecc52e4f8a6a"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "150"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3332",
+          "count": 2
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3848",
+          "count": 3
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3917",
+          "count": 4
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-4446",
+          "count": 2
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-589",
+          "count": 13
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-6014",
+          "count": 3
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-689",
+          "count": 8
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7023",
+          "count": 4
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7071",
+          "count": 13
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7129",
+          "count": 100
+        },
+        {
+          "severity": "WARNING",
+          "id": "Timing 38-316",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "name": "system_axi_lite_reg_0_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_axi_lite_reg_0_0_synth_1/runme.log",
+        "bytes": 20631,
+        "sha256": "fba83f4443f8620b7f19ae502b8738a61f5cfe84a90fff0848499cd4f168bae6"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Netlist 29-101",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-589",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "system_axi_smc_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_axi_smc_0_synth_1/runme.log",
+        "bytes": 95995,
+        "sha256": "0b0c9ca724c31afac168effadd2a02095f0291f2b44e17f68b4f4b42cebd2dbb"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "18"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-13161",
+          "count": 9
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3848",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-6014",
+          "count": 10
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7023",
+          "count": 4
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7071",
+          "count": 14
+        }
+      ]
+    },
+    {
+      "name": "system_axi_smc_1_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_axi_smc_1_0_synth_1/runme.log",
+        "bytes": 33403,
+        "sha256": "3e706d106be8a6cc9fce2f75fc7efbfa9bdb32c342264fff8496d29e47194b63"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7023",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7071",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "system_ddr4_0_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_ddr4_0_0_synth_1/runme.log",
+        "bytes": 304147,
+        "sha256": "c5c49a9a5073037e9ea77fff18568bed5ea9435d91532c1527ba01247c58975e"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "1488"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3321",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3332",
+          "count": 94
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3848",
+          "count": 3
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3917",
+          "count": 69
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3936",
+          "count": 16
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-6014",
+          "count": 100
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7023",
+          "count": 7
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7071",
+          "count": 38
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7129",
+          "count": 100
+        }
+      ]
+    },
+    {
+      "name": "system_rst_ddr4_0_333M_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_rst_ddr4_0_333M_0_synth_1/runme.log",
+        "bytes": 24532,
+        "sha256": "5a9198785fc2744e494ee6f8fc1b71ffecf634a1c0e2272954e555240e6836c7"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": []
+    },
+    {
+      "name": "system_ui_FDMA_0_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_ui_FDMA_0_0_synth_1/runme.log",
+        "bytes": 29816,
+        "sha256": "f3abeb8f06bc357d25131ca42578a4cab3bf7f3b2d78d047a10e60cff31ce295"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-6014",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "system_xdma_0_0_synth_1",
+      "log": {
+        "path": "project_1.runs/system_xdma_0_0_synth_1/runme.log",
+        "bytes": 231990,
+        "sha256": "06d44419b16157f76e7912711de5e7d53cf0fa82bb76e31b6c5b66e59b50da51"
+      },
+      "synthesis_summary": [
+        [
+          "0",
+          "0",
+          "276"
+        ]
+      ],
+      "critical_message_ids": [],
+      "printed_warning_ids": [
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-10940",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-13373",
+          "count": 45
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-13374",
+          "count": 24
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3332",
+          "count": 4
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-3936",
+          "count": 2
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-4767",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-6014",
+          "count": 20
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-6026",
+          "count": 1
+        },
+        {
+          "severity": "WARNING",
+          "id": "Synth 8-7137",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "ddr_warning_comparison": {
+    "baseline_log": {
+      "path": "D:\\vbuild\\H7_20261203_cdc\\project_1.runs\\system_ddr4_0_0_synth_1\\runme.log",
+      "bytes": 302015,
+      "sha256": "12879cee23e369facff8f50c2249511200aa90db45c049567f98dadc3ba9a9de"
+    },
+    "current_log": {
+      "path": "project_1.runs/system_ddr4_0_0_synth_1/runme.log",
+      "bytes": 304147,
+      "sha256": "c5c49a9a5073037e9ea77fff18568bed5ea9435d91532c1527ba01247c58975e"
+    },
+    "printed_warning_id_counts_equal": true,
+    "baseline_printed_ids": {
+      "Synth 8-7071": 38,
+      "Synth 8-7023": 7,
+      "Synth 8-3848": 3,
+      "Synth 8-6014": 100,
+      "Synth 8-3936": 16,
+      "Synth 8-7129": 100,
+      "Synth 8-3917": 69,
+      "Synth 8-3332": 94,
+      "Synth 8-3321": 1
+    },
+    "current_printed_ids": {
+      "Synth 8-7071": 38,
+      "Synth 8-7023": 7,
+      "Synth 8-3848": 3,
+      "Synth 8-6014": 100,
+      "Synth 8-3936": 16,
+      "Synth 8-7129": 100,
+      "Synth 8-3917": 69,
+      "Synth 8-3332": 94,
+      "Synth 8-3321": 1
+    },
+    "note": "Vivado suppresses repeated message text; printed counts are not total warning counts."
+  },
+  "jesd_width_audit": {
+    "status": "PASS static configured generated-netlist width audit",
+    "lanes": [
+      {
+        "lane": 0,
+        "phy_upper_32_constant_zero": true,
+        "constant_assignments_seen": 64,
+        "core_consumes_lower_32": true
+      },
+      {
+        "lane": 1,
+        "phy_upper_32_constant_zero": true,
+        "constant_assignments_seen": 64,
+        "core_consumes_lower_32": true
+      },
+      {
+        "lane": 2,
+        "phy_upper_32_constant_zero": true,
+        "constant_assignments_seen": 64,
+        "core_consumes_lower_32": true
+      },
+      {
+        "lane": 3,
+        "phy_upper_32_constant_zero": true,
+        "constant_assignments_seen": 64,
+        "core_consumes_lower_32": true
+      }
+    ],
+    "hardware_jesd_link_tested": false,
+    "sources": [
+      {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\project_1.gen\\sources_1\\ip\\jesd204b_phy_rx\\jesd204b_phy_rx_sim_netlist.v",
+        "sha256": "71183082e9b65b8598194c6fb5d6311f28f27b5ea482179ea8a418079f97513a"
+      },
+      {
+        "path": "D:\\vivado_project\\H7_KU5P_XY\\project_1.gen\\sources_1\\ip\\jesd204c_0\\jesd204c_0_sim_netlist.v",
+        "sha256": "53c0f3c1db8f885e2c8df43cc4c82b5f1b2471cabdc4e1e855b7a30ffd855513"
+      }
+    ]
+  },
+  "source_manifest": {
+    "path": "_report/polarization_xy_full/attempt_1/source_after_cdc_fix.json",
+    "bytes": 14755,
+    "sha256": "c9cc7b90ce3ff481e6f966934e3cb8658d3b11a3286245abd5329e7ab712d58f"
+  },
+  "project_file": {
+    "path": "project_1.xpr",
+    "bytes": 76133,
+    "sha256": "41325ccab74507bdece98ed61916582625f69d23ba1c09b188c023087137d0f4",
+    "sha256_lf": "2c4a6781e56f9c68699a7bdbef47b4cf334b7de62a1f44eab845771c73c981c9"
+  },
+  "report_archive": {
+    "path": "releases/raw_xy_20261205/verification_reports.zip",
+    "bytes": 5206099,
+    "sha256": "d1635ff543867e55b2f07e35a1f6040a56098a2b1788983f20b9e9959e0927bc"
+  },
+  "files": [
+    {
+      "path": "releases/raw_xy_20261205/board_files/H7_DAS_RAW_XY_20261205.bit",
+      "bytes": 12436735,
+      "sha256": "1a1c75d78156afb97b8dff36dd299ea7005b4cdf840a072adc96619cfe9eb41c"
+    },
+    {
+      "path": "releases/raw_xy_20261205/board_files/H7_DAS_RAW_XY_20261205.ltx",
+      "bytes": 115052,
+      "sha256": "7b9dda988a1ffa2be80122334da7b1e564a38e51f14c938fda27ab86bc600bf0"
+    }
+  ],
+  "published_hardware_source_files": 87,
+  "hardware_verified": false,
+  "native_style_gates_all_passed": false
+}

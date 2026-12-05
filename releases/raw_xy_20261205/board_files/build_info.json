@@ -1,0 +1,129 @@
+{
+  "status": "PASS routed timing, coverage, CDC, DRC, skew, BIT and LTX checks",
+  "report_directory": "D:\\vivado_project\\H7_KU5P_XY\\_report\\polarization_xy_full\\attempt_1",
+  "part": "xcku5p-ffvb676-2-i",
+  "bit_header": {
+    "a": "top;COMPRESS=TRUE;UserID=0XFFFFFFFF;Version=2026.1;SW_CRC=74313084;SW_HDR_SHA256=cb759075cbc468a36725195c37577c12f6b6d347905425182ed401a3d7d36b3e",
+    "b": "xcku5p-ffvb676-2-i",
+    "c": "2026/12/06",
+    "d": "05:08:42"
+  },
+  "bit_payload_bytes": 12436520,
+  "files": [
+    {
+      "name": "H7_DAS_RAW_XY_20261205.bit",
+      "bytes": 12436735,
+      "sha256": "1a1c75d78156afb97b8dff36dd299ea7005b4cdf840a072adc96619cfe9eb41c"
+    },
+    {
+      "name": "H7_DAS_RAW_XY_20261205.ltx",
+      "bytes": 115052,
+      "sha256": "7b9dda988a1ffa2be80122334da7b1e564a38e51f14c938fda27ab86bc600bf0"
+    }
+  ],
+  "artifact_completion": {
+    "mode": "vendor_validated_after_bitgen_nonreturn",
+    "native_export_normal_exit": false,
+    "export_process_exit_code": -1,
+    "independent_vendor_exit_code": 0,
+    "payload_bytes_compared": 12436520,
+    "evidence": [
+      {
+        "name": "bitgen_nonreturn_observation.json",
+        "sha256": "c79c5eeaedfc837dc009ed6f4a56e03da4a1d29f10642b662f78307a10021c21"
+      },
+      {
+        "name": "build_export_retry1.log",
+        "sha256": "af9a484aed9516d4d78a5a1144bb3b362cd9f3981cb6b8064779732c60111221"
+      },
+      {
+        "name": "build_validate_bit.log",
+        "sha256": "7c6ae9aaa50494bbbb86e1478058fd4c57cdaaedfe6e6e94acff29f443bf1973"
+      },
+      {
+        "name": "output/H7_DAS_RAW_XY_20261205_recheck.bin",
+        "sha256": "c9b622ec0ecabb58033a15061c577d4c9d4fb2c3d7bcdfb9ccc09efee674dcea"
+      },
+      {
+        "name": "resume_export_inputs.json",
+        "sha256": "de81f638cc8774876f8b68c0baecdd2c76f7264e696b0e1b895ed385fa2c0985"
+      }
+    ]
+  },
+  "timing": {
+    "wns_ns": 0.208,
+    "tns_ns": 0.0,
+    "setup_failing": 0.0,
+    "setup_total": 443320.0,
+    "whs_ns": 0.01,
+    "ths_ns": 0.0,
+    "hold_failing": 0.0,
+    "hold_total": 441608.0,
+    "wpws_ns": 0.0,
+    "tpws_ns": 0.0,
+    "pulse_failing": 0.0,
+    "pulse_total": 150067.0
+  },
+  "timing_coverage": {
+    "no_clock": 0,
+    "constant_clock": 0,
+    "pulse_width_clock": 0,
+    "unconstrained_internal_endpoints": 0,
+    "no_input_delay": 3,
+    "no_output_delay": 8,
+    "multiple_clock": 0,
+    "generated_clocks": 0,
+    "loops": 0,
+    "partial_input_delay": 0,
+    "partial_output_delay": 0,
+    "latch_loops": 0
+  },
+  "cdc": [
+    {
+      "rule": "CDC-3",
+      "severity": "Info",
+      "count": 342
+    },
+    {
+      "rule": "CDC-6",
+      "severity": "Warning",
+      "count": 6
+    },
+    {
+      "rule": "CDC-9",
+      "severity": "Info",
+      "count": 21
+    },
+    {
+      "rule": "CDC-15",
+      "severity": "Warning",
+      "count": 1062
+    }
+  ],
+  "minimum_bus_skew_slack_ns": 2.383,
+  "global_clock_nets_checked": 30,
+  "pcie_watchdog_endpoints_checked": 19,
+  "pcie_watchdog_minimum_setup_slack_ns": 0.881,
+  "pcie_watchdog_minimum_hold_slack_ns": 0.823,
+  "source_base_commit": "56dbe43be4349a12ba944325fc689f2446eddf65",
+  "hardware_source_files_checked": 87,
+  "board_timing_limitations": {
+    "no_input_delay": [
+      "jesd_sysref_p",
+      "pcie_perst_n",
+      "sync_fpga"
+    ],
+    "no_output_delay": [
+      "AD9694_SPI_SCLK",
+      "AD9694_SYNC1_P",
+      "AD9694_SYNC2_P",
+      "LMK04828_SPI_CLK",
+      "LMK04828_SPI_RESET",
+      "ddr4_rtl_0_reset_n",
+      "led_pcie_link",
+      "led_pcie_reset_released"
+    ]
+  },
+  "hardware_verified": false,
+  "native_style_gates_all_passed": false
+}

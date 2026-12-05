@@ -10,6 +10,14 @@
 - 窗口源N每路500MS/s，帧4N字节、N/8拍；源valid及JESD错误逐周期检查，首末周期也阻止坏帧发布。
 - 环满在J8检测沿判断；通过后延迟到期才预留。STOP取消延迟，已经开始则完成或故障排空。
 - 实际9位FIFO计数加full得到0..512观测，排除复位full；高水位完整握手跨UI，INIT先暂停并等待握手结束。
+- UI 域写超时与写应答错误分别经过两级 ADC 同步器，再在 ADC 域合并；首级 D 输入由源域寄存器直接驱动，正常数据通路和两级故障同步延迟不变。
+
+下图只示意写应答错误这一支；写超时使用独立、同结构的两级同步器。
+异步事件落在哪个 ADC 边沿被接受取决于相位，图中没有固定 UI 到 ADC 的绝对周期数。
+
+```wavedrom
+{"signal":[{"name":"clk_adc","wave":"p......."},{"name":"st_write_error","wave":"0.1....."},{"name":"error_sync_first","wave":"0..1...."},{"name":"error_sync_second","wave":"0...1..."},{"name":"timeout_sync_second","wave":"0......."},{"name":"capture_fault_adc","wave":"0...1..."},{"name":"take_sample_pair_adc","wave":"1...0..."}]}
+```
 
 ## 时钟与复位
 

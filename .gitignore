@@ -71,4 +71,8 @@ __pycache__/
 !/releases/polar_125m_spi4_20261203/board_files/H7_DAS_125M_20261203_spi4.bit
 !/releases/polar_125m_spi4_20261203/board_files/H7_DAS_125M_20261203_spi4.ltx
 
+# 双偏振完整构建的配套 BIT/LTX；仅在验证后纳入发布目录。
+!/releases/raw_xy_20261205/board_files/H7_DAS_RAW_XY_20261205.bit
+!/releases/raw_xy_20261205/board_files/H7_DAS_RAW_XY_20261205.ltx
+
 # RTL、XDC、BD、XCI、COE、MIF、MEM 和自定义 IP XML 不作全局忽略。

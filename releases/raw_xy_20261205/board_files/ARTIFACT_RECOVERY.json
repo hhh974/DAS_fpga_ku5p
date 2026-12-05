@@ -1,0 +1,29 @@
+{
+  "mode": "vendor_validated_after_bitgen_nonreturn",
+  "native_export_normal_exit": false,
+  "export_process_exit_code": -1,
+  "independent_vendor_exit_code": 0,
+  "payload_bytes_compared": 12436520,
+  "evidence": [
+    {
+      "name": "bitgen_nonreturn_observation.json",
+      "sha256": "c79c5eeaedfc837dc009ed6f4a56e03da4a1d29f10642b662f78307a10021c21"
+    },
+    {
+      "name": "build_export_retry1.log",
+      "sha256": "af9a484aed9516d4d78a5a1144bb3b362cd9f3981cb6b8064779732c60111221"
+    },
+    {
+      "name": "build_validate_bit.log",
+      "sha256": "7c6ae9aaa50494bbbb86e1478058fd4c57cdaaedfe6e6e94acff29f443bf1973"
+    },
+    {
+      "name": "output/H7_DAS_RAW_XY_20261205_recheck.bin",
+      "sha256": "c9b622ec0ecabb58033a15061c577d4c9d4fb2c3d7bcdfb9ccc09efee674dcea"
+    },
+    {
+      "name": "resume_export_inputs.json",
+      "sha256": "de81f638cc8774876f8b68c0baecdd2c76f7264e696b0e1b895ed385fa2c0985"
+    }
+  ]
+}

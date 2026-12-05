@@ -16,6 +16,8 @@
 /releases/polar_125m_spi4_20261203/board_files/*.bit binary
 /releases/polar_125m_spi4_20261203/board_files/*.bin binary
 /releases/polar_125m_spi4_20261203/board_files/*.ltx -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/releases/raw_xy_20261205/board_files/*.bit binary
+/releases/raw_xy_20261205/board_files/*.ltx -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 
 # 已使用构建流程的原样快照：保留字节，并将原有 CRLF 识别为合法换行。
 # 继续检查真正的行尾空白、文件尾空行及空格后 Tab；重新检出后来源 SHA-256 不变。

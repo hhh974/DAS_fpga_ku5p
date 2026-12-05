@@ -12,6 +12,7 @@ module tb_raw_xy_capture;
     reg sync_fpga=0, valid=1;
     reg raw_adc_valid=1;
     reg [7:0] source_error=0;
+    reg injected_write_error=0; // 模拟数据事务中途返回的一拍错误指示
     wire [31:0] cfg_mode_host,mode_ui;
     wire [1:0] mode_adc;
     wire [9:0] highwater;
@@ -51,7 +52,7 @@ module tb_raw_xy_capture;
     wire [31:0] samples_ui,slot_bytes_ui,slot_count_ui,first_addr_ui,last_addr_ui;
     wire [31:0] samples_adc,delay_adc,slot_count_adc,produced_ui,consumed_ui;
     wire armed_ui,overrun_ui,ready_ui,idle_ui;
-    wire fifo_overflow,sample_gap,capture_active,write_timeout,ring_full;
+    wire fifo_overflow,sample_gap,capture_active,write_timeout,ring_full,write_error;
     wire [1:0] writer_state;
     wire ack_error,mailbox_read_timeout,mailbox_write_timeout;
     capture_window_config #(.DATA_BYTES(CAPACITY), .EXTENDED_CONFIG(1)) control (
@@ -63,7 +64,7 @@ module tb_raw_xy_capture;
         .busy_host(busy_host), .ready_host(ready_host), .empty_host(empty_host), .status_host(status_host),
         .ui_clk(ui_clk), .ui_rstn(ui_rstn), .ready_ui(ready_ui), .idle_ui(idle_ui),
         .produced_ui(produced_ui), .consumed_ui(consumed_ui),
-        .fault_status_ui({1'b0,mailbox_write_timeout,mailbox_read_timeout,ack_error,ring_full,write_timeout,sample_gap,fifo_overflow}),
+        .fault_status_ui({write_error,mailbox_write_timeout,mailbox_read_timeout,ack_error,ring_full,write_timeout,sample_gap,fifo_overflow}),
         .armed_ui(armed_ui), .overrun_ui(overrun_ui), .cfg_apply_ui(cfg_apply_ui),
         .samples_ui(samples_ui), .slot_bytes_ui(slot_bytes_ui), .slot_count_ui(slot_count_ui),
         .first_addr_ui(first_addr_ui), .last_addr_ui(last_addr_ui),
@@ -79,7 +80,8 @@ module tb_raw_xy_capture;
         .cfg_raw_adc_adc(raw_adc_adc), .raw_adc_valid(raw_adc_valid),
         .raw_adc_sample0(raw_adc_sample0), .raw_adc_sample1(raw_adc_sample1),
         .cfg_raw_xy_adc(mode_adc==2), .raw_adc_y_sample0(~raw_adc_sample0), .raw_adc_y_sample1(~raw_adc_sample1),
-        .raw_adc_error(source_error), .fdma_werror(1'b0), .st_fifo_highwater(highwater),
+        .raw_adc_error(source_error), .fdma_werror(injected_write_error), .st_fifo_highwater(highwater),
+        .st_write_error(write_error),
         .ui_clk(ui_clk), .ui_rstn(ui_rstn), .consumed_blocks_ui(consumed_ui),
         .cfg_apply_ui(cfg_apply_ui), .cfg_samples_ui(samples_ui), .cfg_slot_bytes_ui(slot_bytes_ui),
         .cfg_first_addr_ui(first_addr_ui), .cfg_last_addr_ui(last_addr_ui),
@@ -98,7 +100,7 @@ module tb_raw_xy_capture;
     capture_ring_manager #(.WINDOW_MODE(1), .POLL_CYCLES(9), .TIMEOUT_CYCLES(300000)) manager (
         .clk(ui_clk), .rstn(ui_rstn), .produced_blocks(produced_ui), .capture_active(capture_active), .capture_idle(idle_ui),
         .command_sequence(16'd0), .capture_faults({ring_full,write_timeout,sample_gap,fifo_overflow}),
-        .raw_xy_mode(mode_ui==2), .write_error(1'b0),
+        .raw_xy_mode(mode_ui==2), .write_error(write_error),
         .window_slot_bytes(slot_bytes_ui), .window_slot_count(slot_count_ui),
         .window_flags({raw_adc_ui,config_busy_ui,config_error_ui,overrun_ui,armed_ui}),
         .consumed_blocks(consumed_ui), .ready(ready_ui), .ack_error(ack_error),
@@ -124,6 +126,7 @@ module tb_raw_xy_capture;
     integer expected_cycle[0:255],expected_samples[0:255];
     integer expected_raw[0:255],expected_stride[0:255];
     integer expected_frames=0,transactions=0,commits=0,word_index=0;
+    integer data_beats=0,zero_fill_beats=0; // 从外部实际握手统计写事务完整性
     integer write_phase=0,response_delay=0,ui_cycles=0,checked_beats=0,j,sample_number;
     reg [31:0] current_addr=0; reg [15:0] current_size=0;
     reg [255:0] mailbox_pending=0,expected_beat;
@@ -149,6 +152,10 @@ module tb_raw_xy_capture;
                 end
                 1: if(fdma_wvalid&&fdma_wready) begin
                     if(fdma_waddr!==current_addr||fdma_wsize!==current_size) $fatal(1,"Unstable transaction geometry");
+                    if(current_addr>=BASE) begin
+                        data_beats=data_beats+1;
+                        if(fdma_wdata===256'd0) zero_fill_beats=zero_fill_beats+1;
+                    end
                     if(current_addr>=BASE && check_data) begin
                         expected_beat=0;
                         if(expected_raw[transactions]) begin
@@ -313,8 +320,18 @@ module tb_raw_xy_capture;
             end
             if(fault_mode==4) begin wait(fifo_overflow);inject_stall=0;end
             if(fault_mode==1 || fault_mode==5) wait(sample_gap);
+            if(fault_mode==6) begin
+                wait(fdma_wbusy && current_addr>=BASE && word_index>=140);
+                @(negedge ui_clk); injected_write_error=1;
+                @(negedge ui_clk); injected_write_error=0;
+                wait(write_error);
+                repeat(8) @(negedge clk_adc);
+                if(capture_active) $fatal(1,"Write error did not stop ADC while input remained valid");
+            end
             stop_run();
             if(produced_ui!=0 || write_timeout) $fatal(1,"Fault published or did not drain");
+            if(fault_mode==6 && (data_beats!=625 || transactions!=1 || zero_fill_beats==0 || sample_gap || fifo_overflow))
+                $fatal(1,"Write error drain contract beats=%0d transactions=%0d zero=%0d",data_beats,transactions,zero_fill_beats);
             repeat(80) @(negedge clk_adc);
             if(fault_mode==4 && highwater!=512) $fatal(1,"Full FIFO highwater did not reach 512");
             $display("PASS raw XY fault=%0d drain, P unchanged, highwater=%0d",fault_mode,highwater);
